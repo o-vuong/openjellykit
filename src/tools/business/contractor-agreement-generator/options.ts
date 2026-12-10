@@ -1,3 +1,11 @@
+import {
+  attorneyFeesField,
+  countyField,
+  disputesField,
+  forceMajeureField,
+  juryWaiverField,
+  stateField,
+} from '@/engines/us-contract';
 import { field, type Fields, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
@@ -63,11 +71,32 @@ export const fields = {
   nonSolicit: field.toggle(s.nonSolicit, false, { help: s.nonSolicitHelp }),
   liabilityCap: field.toggle(s.liabilityCap, true, { help: s.liabilityCapHelp }),
   noticeDays: field.number(s.noticeDays, 14, { min: 0, max: 180, step: 1, unit: s.daysUnit }),
+  latePercent: field.number(s.latePercent, 1.5, {
+    min: 0,
+    max: 5,
+    step: 0.1,
+    unit: s.latePercentUnit,
+    help: s.latePercentHelp,
+  }),
+  indemnity: field.toggle(s.indemnity, true, { help: s.indemnityHelp }),
+  insurance: field.toggle(s.insurance, false, { help: s.insuranceHelp }),
+  insuranceAmount: field.text(s.insuranceAmount, '', {
+    placeholder: s.insurancePlaceholder,
+    maxLength: MAX_NAME,
+    when: (values) => values.insurance === true,
+  }),
+  forceMajeure: forceMajeureField(),
+  usState: stateField(),
   governingLaw: field.text(s.governingLaw, '', {
     placeholder: s.lawPlaceholder,
     maxLength: MAX_NAME,
     help: s.lawHelp,
+    when: (values) => values.usState === 'none',
   }),
+  county: countyField(),
+  disputes: disputesField(true),
+  attorneyFees: attorneyFeesField(),
+  juryWaiver: juryWaiverField(),
   clientSigner: field.text(s.clientSigner, '', {
     placeholder: s.signerPlaceholder,
     maxLength: MAX_NAME,

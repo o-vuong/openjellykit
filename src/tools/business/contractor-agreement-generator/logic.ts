@@ -9,6 +9,18 @@ import {
   writtenDate,
   type Agreement,
 } from '@/engines/agreement-document';
+import {
+  checkCounty,
+  closingClauses,
+  closingWarnings,
+  forceMajeureClause,
+  freelanceLaw,
+  isState,
+  noticesClause,
+  severabilityClause,
+  warn,
+} from '@/engines/us-contract';
+import { ToolError } from '@/lib/errors';
 import { MAX_NAME, MAX_TEXT, type Options } from './options';
 import { s } from './strings';
 
@@ -21,6 +33,7 @@ export function buildAgreement(values: Options): Agreement {
     [values.providerAddress, s.providerAddress],
     [values.fee, s.fee],
     [values.governingLaw, s.governingLaw],
+    [values.insuranceAmount, s.insuranceAmount],
     [values.clientSigner, s.clientSigner],
     [values.providerSigner, s.providerSigner],
   ] as const) {
@@ -29,6 +42,10 @@ export function buildAgreement(values: Options): Agreement {
   checkLength(values.services, s.services, MAX_TEXT);
   checkWhole(values.paymentDays, s.paymentDays, 0, 120);
   checkWhole(values.noticeDays, s.noticeDays, 0, 180);
+  checkCounty(values.county);
+  if (!Number.isFinite(values.latePercent) || values.latePercent < 0 || values.latePercent > 5) {
+    throw new ToolError(s.badLatePercent);
+  }
   const date = writtenDate(values.effectiveDate);
   const end = values.endDate.trim() === '' ? null : writtenDate(values.endDate);
 
@@ -42,6 +59,11 @@ export function buildAgreement(values: Options): Agreement {
     completion: s.invoicingCompletion,
   }[values.invoicing];
   const due = values.paymentDays === 0 ? s.dueOnReceipt : s.dueWithin(values.paymentDays);
+  const late =
+    values.latePercent === 0
+      ? s.lateStatutory(role)
+      : s.lateRate(role, String(Math.round(values.latePercent * 100) / 100));
+  const us = isState(values.usState);
 
   return {
     title,
@@ -71,12 +93,18 @@ export function buildAgreement(values: Options): Agreement {
               after: s.servicesTail(role),
             },
         { heading: s.termHeading, text: end === null ? s.termOpen : s.termFixed(end) },
-        { heading: s.feesHeading, text: s.fees(role, phrase(values.fee), invoicing, due) },
+        { heading: s.feesHeading, text: s.fees(role, phrase(values.fee), invoicing, due, late) },
         {
           heading: s.expensesHeading,
           text: values.expenses ? s.expensesRepaid(role) : s.expensesOwn(role),
         },
+        { heading: s.materialsHeading, text: s.materials(role) },
         { heading: s.statusHeading, text: s.status(role) },
+        { heading: s.subcontractHeading, text: s.subcontract(role) },
+        {
+          heading: s.complianceHeading,
+          text: s.compliance(role) + (us ? s.complianceUs(role) : ''),
+        },
         {
           heading: s.workHeading,
           text: values.ownership === 'client' ? s.workClient(role) : s.workProvider(role),
@@ -85,7 +113,17 @@ export function buildAgreement(values: Options): Agreement {
           heading: s.confidentialityHeading,
           text: s.confidentialityText,
         },
-        { heading: s.warrantiesHeading, text: s.warranties(role) },
+        { heading: s.dataHeading, text: s.dataText(role) },
+        { heading: s.warrantiesHeading, text: s.warranties(role) + s.warrantyRemedy(role) },
+        values.indemnity && {
+          heading: s.indemnityHeading,
+          text: s.indemnityText(role),
+          after: s.indemnityProcess,
+        },
+        values.insurance && {
+          heading: s.insuranceHeading,
+          text: s.insuranceText(role, phrase(values.insuranceAmount)),
+        },
         {
           heading: s.liabilityHeading,
           text: values.liabilityCap ? s.liabilityCapped : s.liabilityOpen,
@@ -98,7 +136,18 @@ export function buildAgreement(values: Options): Agreement {
               : s.terminationNotice(values.noticeDays, role),
         },
         values.nonSolicit && { heading: s.nonSolicitHeading, text: s.nonSolicitText },
-        { heading: s.lawHeading, text: s.law(filled(values.governingLaw)) },
+        values.forceMajeure && forceMajeureClause(s.agreementName),
+        noticesClause(s.agreementName),
+        ...closingClauses({
+          document: s.agreementName,
+          usState: values.usState,
+          governingLaw: values.governingLaw,
+          county: values.county,
+          disputes: values.disputes,
+          attorneyFees: values.attorneyFees,
+          juryWaiver: values.juryWaiver,
+        }),
+        severabilityClause(s.agreementName),
         { heading: s.generalHeading, text: s.general },
       ]),
       { kind: 'paragraph', text: s.signatureLead },
@@ -106,4 +155,16 @@ export function buildAgreement(values: Options): Agreement {
       { kind: 'signature', party: filled(values.provider), signer: filled(values.providerSigner) },
     ],
   };
+}
+
+/** What these answers run into under the chosen state's law. Shown beside the document. */
+export function warnings(values: Options): string[] {
+  const state = values.usState;
+  if (!isState(state)) return [];
+  const freelance = freelanceLaw(state);
+  return [
+    ...(state === 'CA' ? [s.warnCalifornia] : []),
+    ...(freelance ? [warn.freelance(freelance.law, freelance.threshold, freelance.keepYears)] : []),
+    ...closingWarnings(values),
+  ];
 }

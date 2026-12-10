@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { agreementToText, pdfProblems } from '@/engines/agreement-document';
 import { ToolError } from '@/lib/errors';
 import { defaultValues } from '@/lib/fields';
-import { buildAgreement } from './logic';
+import { buildAgreement, warnings } from './logic';
 import { fields, type Options } from './options';
 
 const defaults: Options = defaultValues(fields);
@@ -87,5 +87,33 @@ describe('buildAgreement', () => {
     ],
   ])('rejects %o', (input, message) => {
     expect(() => buildAgreement({ ...filledIn, ...input })).toThrow(new ToolError(message));
+  });
+});
+
+describe('United States terms', () => {
+  it('adds criteria, revisions, a warranty period and a cancellation right', () => {
+    const out = text({
+      ...filledIn,
+      basis: 'standalone',
+      acceptanceCriteria: 'Checkout completes on current browsers',
+      revisionRounds: 2,
+      warrantyDays: 30,
+      cancelDays: 14,
+      expenses: true,
+      usState: 'NY',
+      county: 'New York County',
+    });
+    expect(out).toContain('Checkout completes on current browsers');
+    expect(out).toContain('2 rounds of revisions');
+    expect(out).toContain('For 30 days after a Deliverable is accepted');
+    expect(out).toContain('14 days’ written notice');
+    expect(out).toContain('without a mark-up');
+    expect(out).toContain('the laws of the State of New York');
+  });
+
+  it('says nothing about law or courts under a master agreement', () => {
+    const values: Options = { ...filledIn, basis: 'master', usState: 'GA', juryWaiver: true };
+    expect(text(values)).not.toContain('State of Georgia');
+    expect(warnings(values)).toEqual([]);
   });
 });

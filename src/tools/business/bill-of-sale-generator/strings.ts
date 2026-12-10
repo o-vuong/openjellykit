@@ -32,7 +32,7 @@ export const s = defineStrings('business/bill-of-sale-generator', {
   payment: 'Paid by',
   payCash: 'Cash',
   payTransfer: 'Bank transfer',
-  payCheck: 'Cheque',
+  payCheck: 'Check',
   payOther: 'Another agreed method',
   condition: 'Sold',
   asIs: 'As is',
@@ -41,17 +41,32 @@ export const s = defineStrings('business/bill-of-sale-generator', {
   warrantyPlaceholder:
     'the engine and gearbox are free of defects for 30 days from the date of sale',
   warrantyHelp: 'Completes “The Seller warrants that…”. Only used with a warranty.',
+  odometerStatus: 'The odometer reading is',
+  odometerActual: 'The actual mileage',
+  odometerExceeds: 'Past the odometer’s limit',
+  odometerNotActual: 'Not the actual mileage',
+  lienHolder: 'Loan to be paid off',
+  lienHolderPlaceholder: 'First National Bank',
+  lienHolderHelp: 'The lender that holds a lien on the property. Leave empty if there is none.',
   governingLaw: 'Governing law',
   lawPlaceholder: 'the State of New York',
   lawHelp: 'The country, state or province whose law applies.',
   witness: 'Add a witness line',
   witnessHelp: 'Some places ask for a witness or a notary for vehicle sales.',
+  notarize: 'Valid only when notarized',
+  notarizeHelp:
+    'Adds a clause that makes notarization a condition, and a certificate for the notary to complete. Some places require the notary’s own certificate wording instead.',
+  notaryState: 'Notarized in (state or country)',
+  notaryStatePlaceholder: 'Texas',
+  notaryCounty: 'County or city',
+  notaryCountyPlaceholder: 'Travis County',
+  notaryOnly: 'Only used when notarization is switched on.',
   pageSize: 'PDF page size',
   letter: 'Letter',
   a4: 'A4',
   previewLabel: 'Bill of sale preview',
   notAdvice:
-    'This is a general template, not legal advice. Vehicles, boats and firearms usually need official transfer forms as well, and some places require a notarised bill of sale or a set odometer statement. Consumer law may also limit “as is” sales by a business. Check the rules where the sale takes place.',
+    'This is a general template, not legal advice. Vehicles, boats and firearms usually need official transfer forms as well, and some places require a notarized bill of sale or a set odometer statement. Consumer law may also limit “as is” sales by a business. Check the rules where the sale takes place.',
 
   // The document
   title: 'Bill of Sale',
@@ -68,17 +83,40 @@ export const s = defineStrings('business/bill-of-sale-generator', {
   vehicleExtras: 'The following are sold with the vehicle and form part of the Property:',
   odometerHeading: 'Odometer Statement',
   odometerStatement:
-    'The Seller states that, to the best of the Seller’s knowledge, the odometer reading above is the actual distance the vehicle has travelled, unless the Seller has told the Buyer otherwise in writing.',
+    'The Seller states that, to the best of the Seller’s knowledge, the odometer reading above is the actual distance the vehicle has traveled, unless the Seller has told the Buyer otherwise in writing.',
+  odometerFederal:
+    'Federal law (and State law, if applicable) requires that you state the mileage upon transfer of ownership. Failure to complete or providing a false statement may result in fines and/or imprisonment.',
+  odometerCertifyActual:
+    'The Seller certifies that, to the best of the Seller’s knowledge, the odometer reading stated above reflects the actual mileage of the vehicle.',
+  odometerCertifyExceeds:
+    'The Seller certifies that, to the best of the Seller’s knowledge, the odometer reading stated above reflects the amount of mileage in excess of the odometer’s mechanical limits.',
+  odometerCertifyNotActual:
+    'The Seller certifies that the odometer reading stated above is NOT the actual mileage of the vehicle. WARNING – ODOMETER DISCREPANCY.',
+  odometerBuyer:
+    'By signing below, the Buyer acknowledges the Seller’s odometer statement. The names and addresses of the Seller and the Buyer, the description of the vehicle and the date of transfer are stated above.',
+  claimsNone: 'free of any loan, lien or other claim',
+  claimsLien: (holder: string) =>
+    `free of any loan, lien or other claim except the lien of ${holder}, which the Seller shall pay off in full out of the price and have released within 10 business days of the sale`,
+  taxesHeading: 'Taxes and Fees',
+  taxes:
+    'The Buyer shall pay any sales, use or transfer tax on this sale and any fee for titling or registering the Property in the Buyer’s name.',
+  asIsUs:
+    'THE PROPERTY IS SOLD “AS IS” AND “WITH ALL FAULTS”, IN ITS PRESENT CONDITION. EXCEPT FOR THE CONFIRMATION OF OWNERSHIP ABOVE, THE SELLER MAKES NO WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING ANY IMPLIED WARRANTY OF MERCHANTABILITY OR OF FITNESS FOR A PARTICULAR PURPOSE, TO THE EXTENT THE LAW ALLOWS. The Buyer has had the chance to inspect the Property and relies on that inspection and not on anything the Seller has said about its condition.',
+  billName: 'this Bill of Sale',
   priceHeading: 'Price and Payment',
   priceText: (price: string, method: string) =>
     `The Buyer pays the Seller ${price} for the Property, ${method}. The Seller acknowledges receipt of payment in full.`,
+  priceCheck: (price: string) =>
+    `The Buyer pays the Seller ${price} for the Property by check. The Seller acknowledges receipt of the check.`,
   methodCash: 'in cash',
   methodTransfer: 'by bank transfer',
-  methodCheck: 'by cheque',
+  methodCheck: 'by check',
   methodOther: 'by the method the Parties have agreed',
   titleHeading: 'Ownership',
-  ownership:
-    'The Seller confirms that the Seller owns the Property and has the right to sell it, and that it is free of any loan, lien or other claim. Ownership and risk pass to the Buyer when this Bill of Sale is signed and the price is paid.',
+  ownership: (claims: string) =>
+    `The Seller confirms that the Seller owns the Property and has the right to sell it, and that it is ${claims}. The Seller shall defend the Buyer against any claim that someone else owned the Property or held a lien on it before the sale, and shall make good the Buyer’s loss if such a claim succeeds. Ownership and risk pass to the Buyer when this Bill of Sale is signed and the price is paid.`,
+  ownershipCheck: (claims: string) =>
+    `The Seller confirms that the Seller owns the Property and has the right to sell it, and that it is ${claims}. The Seller shall defend the Buyer against any claim that someone else owned the Property or held a lien on it before the sale, and shall make good the Buyer’s loss if such a claim succeeds. Ownership passes to the Buyer when this Bill of Sale is signed and the bank has paid the check. Risk passes to the Buyer when the Buyer takes the Property.`,
   conditionHeading: 'Condition',
   asIsText:
     'The Property is sold as is, in its present condition. The Buyer has had the chance to inspect it. Apart from the confirmation of ownership above, the Seller gives no warranty about its condition or fitness for any purpose, as far as the law allows.',
@@ -87,8 +125,7 @@ export const s = defineStrings('business/bill-of-sale-generator', {
   transferHeading: 'Transfer Documents',
   transferVehicle:
     'The Seller shall hand over the keys and the title or registration document, and each Party shall complete any official form needed to record the change of owner. The Buyer is responsible for registration, tax and insurance from the date of sale.',
-  lawHeading: 'Governing Law',
-  law: (place: string) => `This Bill of Sale is governed by the laws of ${place}.`,
+  notaryDocument: 'This Bill of Sale',
   signatureLead: 'Signed by the Parties on the dates below.',
   sellerRole: 'Seller',
   buyerRole: 'Buyer',

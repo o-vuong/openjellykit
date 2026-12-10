@@ -9,6 +9,20 @@ import {
   writtenDate,
   type Agreement,
 } from '@/engines/agreement-document';
+import {
+  atWillLimited,
+  checkCounty,
+  closingClauses,
+  closingWarnings,
+  customerNonSolicitVoid,
+  inventionStatute,
+  isState,
+  nonCompeteVoid,
+  noticesClause,
+  severabilityClause,
+  STATE_NAMES,
+  warn,
+} from '@/engines/us-contract';
 import { MAX_NAME, MAX_TEXT, type Options } from './options';
 import { s } from './strings';
 
@@ -24,6 +38,10 @@ export function buildAgreement(values: Options): Agreement {
     [values.pay, s.pay],
     [values.leave, s.leave],
     [values.governingLaw, s.governingLaw],
+    [values.bonus, s.bonus],
+    [values.equity, s.equity],
+    [values.benefits, s.benefits],
+    [values.nonCompeteArea, s.nonCompeteArea],
     [values.signer, s.signer],
   ] as const) {
     checkLength(text, label, MAX_NAME);
@@ -32,6 +50,18 @@ export function buildAgreement(values: Options): Agreement {
   checkWhole(values.hoursPerWeek, s.hoursPerWeek, 1, 60);
   checkWhole(values.probationMonths, s.probation, 0, 12);
   checkWhole(values.noticeWeeks, s.noticeWeeks, 1, 26);
+  checkWhole(values.nonCompeteMonths, s.nonCompeteMonths, 1, 24);
+  checkCounty(values.county);
+  const state = isState(values.usState) ? values.usState : null;
+  const statute = state ? inventionStatute(state) : null;
+  const classification = { none: '', exempt: s.payExempt, nonExempt: s.payNonExempt }[
+    values.classification
+  ];
+  const conditions = state
+    ? s.eligibility + (values.backgroundCheck ? s.background : '')
+    : values.backgroundCheck
+      ? s.backgroundOnly
+      : null;
   const start = writtenDate(values.startDate);
   const end = values.endDate.trim() === '' ? null : writtenDate(values.endDate);
 
@@ -75,21 +105,57 @@ export function buildAgreement(values: Options): Agreement {
         { heading: s.termHeading, text: end === null ? s.termPermanent : s.termFixed(end) },
         probation && {
           heading: s.probationHeading,
-          text: s.probationText(values.probationMonths),
+          text: atWill
+            ? s.probationAtWill(values.probationMonths)
+            : s.probationText(values.probationMonths),
         },
         { heading: s.placeHeading, text: s.place(phrase(values.location), values.hoursPerWeek) },
-        { heading: s.payHeading, text: s.payText(phrase(values.pay), frequency) },
+        { heading: s.payHeading, text: s.payText(phrase(values.pay), frequency) + classification },
+        values.bonus.trim() !== '' && {
+          heading: s.bonusHeading,
+          text: s.bonusText(phrase(values.bonus)),
+        },
+        values.equity.trim() !== '' && {
+          heading: s.equityHeading,
+          text: s.equityText(phrase(values.equity)),
+        },
         {
           heading: s.leaveHeading,
-          text: values.leave.trim() ? s.leaveStated(phrase(values.leave)) : s.leaveByPolicy,
+          text:
+            (values.leave.trim() ? s.leaveStated(phrase(values.leave)) : s.leaveByPolicy) +
+            (values.benefits.trim() ? s.benefitsNamed(phrase(values.benefits)) : ''),
         },
+        conditions !== null && { heading: s.eligibilityHeading, text: conditions },
         { heading: s.confidentialityHeading, text: s.confidentialityText },
-        values.inventions && { heading: s.inventionsHeading, text: s.inventionsText },
+        values.inventions && {
+          heading: s.inventionsHeading,
+          text: s.inventionsText + (statute ? s.inventionsNotice(statute) : ''),
+        },
         { heading: s.conflictsHeading, text: s.conflicts },
         { heading: s.endingHeading, text: ending },
         { heading: s.returnHeading, text: s.returnText },
         values.nonSolicit && { heading: s.nonSolicitHeading, text: s.nonSolicitText },
-        { heading: s.lawHeading, text: s.law(filled(values.governingLaw)) },
+        values.customerNonSolicit &&
+          !(state && customerNonSolicitVoid(state)) && {
+            heading: s.customerHeading,
+            text: s.customerText,
+          },
+        values.nonCompete &&
+          !(state && nonCompeteVoid(state)) && {
+            heading: s.nonCompeteHeading,
+            text: s.nonCompeteText(values.nonCompeteMonths, phrase(values.nonCompeteArea)),
+          },
+        noticesClause(s.agreementName),
+        ...closingClauses({
+          document: s.agreementName,
+          usState: values.usState,
+          governingLaw: values.governingLaw,
+          county: values.county,
+          juryWaiver: values.juryWaiver,
+          courts: state !== null,
+          lawTail: s.lawTail,
+        }),
+        severabilityClause(s.agreementName),
         { heading: s.generalHeading, text: s.general },
       ]),
       { kind: 'paragraph', text: s.signatureLead },
@@ -97,4 +163,21 @@ export function buildAgreement(values: Options): Agreement {
       { kind: 'signature', party: filled(values.employee), role: s.employeeRole },
     ],
   };
+}
+
+/** What these answers run into under the chosen state's law. Shown beside the document. */
+export function warnings(values: Options): string[] {
+  const state = values.usState;
+  if (!isState(state)) return values.nonCompete ? [warn.nonCompeteGeneral] : [];
+  const name = STATE_NAMES[state];
+  return [
+    ...(values.nonCompete
+      ? [nonCompeteVoid(state) ? warn.nonCompete(name) : warn.nonCompeteGeneral]
+      : []),
+    ...(values.customerNonSolicit && customerNonSolicitVoid(state)
+      ? [warn.customerNonSolicit(name)]
+      : []),
+    ...(values.ending === 'atWill' && atWillLimited(state) ? [warn.atWill] : []),
+    ...closingWarnings(values),
+  ];
 }

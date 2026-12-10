@@ -9,7 +9,8 @@ supplies:
 
 - the block model: `title`, `paragraph`, `lines`, `clause`, `signature`;
 - answer helpers: `filled` and `phrase` (blanks for empty answers), `writtenDate`, `partyText`,
-  `answerLines`, `checkLength`, `checkWhole`, `numberClauses`;
+  `answerLines`, `checkLength`, `checkWhole`, `numberClauses`, and `notarization` (a clause that
+  makes notarization in a named place a condition, plus the notary’s certificate);
 - three writers: `agreementToText`, `agreementToPdf` (Times, numbered pages, pdf-lib) and
   `agreementToDocx` (docx). The last two load their libraries on first use;
 - `pdfProblems`, which lists characters the PDF's standard fonts cannot draw.

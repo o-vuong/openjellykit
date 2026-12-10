@@ -7,6 +7,13 @@ import {
   writtenDate,
   type Agreement,
 } from '@/engines/agreement-document';
+import {
+  checkCounty,
+  closingClauses,
+  closingWarnings,
+  noticesClause,
+  severabilityClause,
+} from '@/engines/us-contract';
 import { ToolError } from '@/lib/errors';
 import { MAX_NAME, MAX_PURPOSE, type Options } from './options';
 import { s } from './strings';
@@ -31,6 +38,7 @@ export function buildAgreement(values: Options): Agreement {
   ) {
     throw new ToolError(s.badSurvival);
   }
+  checkCounty(values.county);
   const date = writtenDate(values.effectiveDate);
   const mutual = values.kind === 'mutual';
   const first = partyText(values.firstParty, values.firstAddress);
@@ -69,16 +77,29 @@ export function buildAgreement(values: Options): Agreement {
           items: [s.obligationUse, s.obligationShare, s.obligationCare, s.obligationNotify],
           after: s.obligationsTail,
         },
+        { heading: s.reverseHeading, text: s.reverse },
         { heading: s.requiredHeading, text: s.required },
         { heading: s.returnHeading, text: s.returnText },
         { heading: s.ownershipHeading, text: s.ownership },
+        values.independent && { heading: s.independentHeading, text: s.independentText },
         { heading: s.termHeading, text: s.termText(values.termYears, values.survivalYears) },
         values.nonSolicit && {
           heading: s.nonSolicitHeading,
           text: mutual ? s.nonSolicitMutual : s.nonSolicitOneWay,
         },
         { heading: s.remediesHeading, text: s.remedies },
-        { heading: s.lawHeading, text: s.law(filled(values.governingLaw)) },
+        values.individual && { heading: s.dtsaHeading, text: s.dtsa },
+        noticesClause(s.agreementName),
+        ...closingClauses({
+          document: s.agreementName,
+          usState: values.usState,
+          governingLaw: values.governingLaw,
+          county: values.county,
+          disputes: values.disputes,
+          attorneyFees: values.attorneyFees,
+          juryWaiver: values.juryWaiver,
+        }),
+        severabilityClause(s.agreementName),
         { heading: s.generalHeading, text: s.general },
       ]),
       { kind: 'paragraph', text: s.signatureLead },
@@ -87,3 +108,6 @@ export function buildAgreement(values: Options): Agreement {
     ],
   };
 }
+
+/** What these answers run into under the chosen state's law. Shown beside the document. */
+export const warnings = (values: Options): string[] => closingWarnings(values);

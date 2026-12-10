@@ -8,6 +8,7 @@ import {
   writtenDate,
   type Agreement,
 } from '@/engines/agreement-document';
+import { severabilityClause } from '@/engines/us-contract';
 import { MAX_NAME, MAX_TEXT, type Options } from './options';
 import { s } from './strings';
 
@@ -26,6 +27,8 @@ export function buildAgreement(values: Options): Agreement {
   checkLength(values.changes, s.changes, MAX_TEXT);
   const date = writtenDate(values.effectiveDate);
   const agreementDate = writtenDate(values.agreementDate);
+  const changeDate =
+    values.changesEffective.trim() === '' ? null : writtenDate(values.changesEffective);
 
   const title = {
     none: s.titleNone,
@@ -52,11 +55,14 @@ export function buildAgreement(values: Options): Agreement {
         { heading: s.definitionsHeading, text: s.definitions },
         {
           heading: s.changesHeading,
-          text: s.changesLead,
+          text: changeDate === null ? s.changesLead : s.changesLeadDated(changeDate),
           items: changes.length > 0 ? changes : [BLANK, BLANK, BLANK],
         },
         { heading: s.remainsHeading, text: s.remains },
         { heading: s.conflictHeading, text: s.conflict },
+        { heading: s.authorityHeading, text: s.authority },
+        values.noWaiver && { heading: s.noWaiverHeading, text: s.noWaiverText },
+        severabilityClause(s.amendmentName),
         { heading: s.generalHeading, text: s.general },
       ]),
       { kind: 'paragraph', text: s.signatureLead },
