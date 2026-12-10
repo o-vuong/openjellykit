@@ -1,7 +1,6 @@
 import { pdfText, wrapText } from '@/engines/ledger-document';
 import { ToolError } from '@/lib/errors';
-import { pdfProblems, signatureLines, type Agreement } from './agreement';
-import type { Options } from './options';
+import { pdfProblems, signatureLines, type Agreement, type PageSize } from './document';
 import { s } from './strings';
 
 const PAGE = { letter: [612, 792], a4: [595.28, 841.89] } as const;
@@ -9,7 +8,7 @@ const PAGE = { letter: [612, 792], a4: [595.28, 841.89] } as const;
 /** The agreement as a PDF, in Times, with numbered pages. */
 export async function agreementToPdf(
   agreement: Agreement,
-  pageSize: Options['pageSize'],
+  pageSize: PageSize,
 ): Promise<Uint8Array> {
   const problems = pdfProblems(agreement);
   if (problems.length > 0) throw new ToolError(s.cannotWritePdf(problems.join(' ')));
@@ -66,6 +65,9 @@ export async function agreementToPdf(
       gap(14);
     } else if (block.kind === 'paragraph') {
       write(block.text);
+      gap(8);
+    } else if (block.kind === 'lines') {
+      for (const line of block.lines) write(line);
       gap(8);
     } else if (block.kind === 'clause') {
       // Keep a heading with at least two lines of its clause.
@@ -131,6 +133,15 @@ export async function agreementToDocx(agreement: Agreement): Promise<Uint8Array>
       ];
     }
     if (block.kind === 'paragraph') return [body(block.text)];
+    if (block.kind === 'lines') {
+      return block.lines.map(
+        (line, index, all) =>
+          new Paragraph({
+            children: [new TextRun({ text: line })],
+            spacing: { after: index === all.length - 1 ? 160 : 0 },
+          }),
+      );
+    }
     if (block.kind === 'signature') {
       const [heading = '', ...rest] = signatureLines(block);
       return [

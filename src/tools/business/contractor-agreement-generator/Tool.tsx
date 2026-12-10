@@ -1,0 +1,20 @@
+'use client';
+
+import { code } from '@/lib/strings';
+import { VisualShell } from '@/shells';
+import { agreementPanels } from '@/ui/agreement';
+import { buildAgreement } from './logic';
+import { fields, type Options } from './options';
+import { s } from './strings';
+
+const panels = agreementPanels<Options>({
+  build: buildAgreement,
+  fileName: (values) =>
+    values.role === 'consultant' ? code`consulting-agreement` : code`contractor-agreement`,
+  pageSize: (values) => values.pageSize,
+  notice: s.notAdvice,
+});
+
+export default function ContractorAgreementGenerator() {
+  return <VisualShell fields={fields} persist="none" {...panels} />;
+}

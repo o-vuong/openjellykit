@@ -4,7 +4,6 @@ const years = (count: number) => plural(count, { one: `${count} year`, other: `$
 
 export const s = defineStrings('business/nda-generator', {
   // Controls
-  agreement: 'Agreement',
   kind: 'Type',
   mutual: 'Mutual',
   oneWay: 'One-way',
@@ -36,25 +35,15 @@ export const s = defineStrings('business/nda-generator', {
   pageSize: 'PDF page size',
   letter: 'Letter',
   a4: 'A4',
-  previewLabel: 'Agreement preview',
-  downloadWord: 'Download Word (.docx)',
-  downloadPdf: 'Download PDF',
-  downloadText: 'Download text',
   notAdvice:
     'This is a general template, not legal advice. Have a lawyer check it before you rely on it, especially across borders or for valuable information.',
-  cannotWritePdf: (characters: string) =>
-    `The PDF can only use Western European letters, so it cannot include ${characters}. The Word and text downloads keep every character.`,
   // Errors
-  badDate: (text: string) => `“${text}” is not a date. Write it as YYYY-MM-DD, or leave it empty.`,
-  tooLong: (field: string, max: number) => `${field} is longer than ${max} characters.`,
   badTerm: 'Enter a disclosure period of 1 to 20 whole years.',
   badSurvival: 'Enter 0 to 20 whole years for how long confidentiality lasts.',
 
   // The agreement
-  blank: '____________________',
   titleMutual: 'Mutual Non-Disclosure Agreement',
   titleOneWay: 'Non-Disclosure Agreement',
-  partyWithAddress: (name: string, address: string) => `${name}, of ${address}`,
   openingMutual: (date: string, first: string, second: string) =>
     `This Mutual Non-Disclosure Agreement (the “Agreement”) is made on ${date} (the “Effective Date”) between ${first} and ${second} (each a “Party” and together the “Parties”).`,
   openingOneWay: (date: string, first: string, second: string) =>
@@ -117,11 +106,4 @@ export const s = defineStrings('business/nda-generator', {
   general:
     'This Agreement is the entire agreement between the Parties about its subject and replaces any earlier understanding about it. It may be changed only in writing signed by both Parties. Neither Party may transfer it without the other’s written consent. If any part of it is found unenforceable, the rest remains in force. It may be signed in counterparts and by electronic signature, each of which counts as an original.',
   signatureLead: 'Signed by the Parties on the dates below.',
-  signatureFor: (party: string) => `For ${party}`,
-  signatureLine: 'Signature: ____________________',
-  signatureName: (name: string) => `Name and title: ${name}`,
-  signatureDate: 'Date: ____________________',
-  pageNumber: (page: number, total: number) => `${page} / ${total}`,
-  clauseNumber: (number: number) => `${number}.`,
-  itemLetter: (index: number) => `(${'abcdefghij'[index] ?? ''})`,
 });

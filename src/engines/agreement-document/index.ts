@@ -1,0 +1,49 @@
+/**
+ * Agreement-document engine: the shared core of documents made of a title, paragraphs, numbered
+ * clauses and signature blocks (contracts, letters, notices), and their plain-text, PDF and Word
+ * forms.
+ *
+ * A tool supplies the wording and the order of the blocks; the engine supplies the block model,
+ * the helpers that turn answers into text (blanks, dates, lengths) and the three writers. The PDF
+ * and Word writers load their libraries, and their own code, on first use.
+ */
+import type { Agreement, PageSize } from './document';
+
+export {
+  BLANK,
+  agreementToText,
+  answerLines,
+  checkLength,
+  checkWhole,
+  clauseLabel,
+  contractDate,
+  filled,
+  itemLabel,
+  numberClauses,
+  partyText,
+  pdfProblemMessage,
+  pdfProblems,
+  phrase,
+  signatureLines,
+  writtenDate,
+  type Agreement,
+  type Block,
+  type Clause,
+  type ClauseDraft,
+  type PageSize,
+} from './document';
+
+/** The document as a PDF, in Times, with numbered pages. */
+export async function agreementToPdf(
+  agreement: Agreement,
+  pageSize: PageSize,
+): Promise<Uint8Array> {
+  const { agreementToPdf: write } = await import('./export');
+  return write(agreement, pageSize);
+}
+
+/** The document as a Word file. */
+export async function agreementToDocx(agreement: Agreement): Promise<Uint8Array> {
+  const { agreementToDocx: write } = await import('./export');
+  return write(agreement);
+}

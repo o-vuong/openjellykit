@@ -1,0 +1,145 @@
+import { parseDate, toDayNumber, type CalendarDate } from '@/engines/calendar-date';
+import { unwritableCharacters } from '@/engines/ledger-document';
+import { ToolError } from '@/lib/errors';
+import { charCount } from '@/lib/text';
+import { s } from './strings';
+
+/** One block of a document, in reading order. */
+export type Block =
+  | { kind: 'title'; text: string }
+  | { kind: 'paragraph'; text: string }
+  /** Short lines kept apart and left-aligned: an address, a letter's sign-off. */
+  | { kind: 'lines'; lines: string[] }
+  | {
+      kind: 'clause';
+      number: number;
+      heading: string;
+      text?: string;
+      items?: string[];
+      after?: string;
+    }
+  /**
+   * A place to sign. `role` names the signer's part ("Landlord"); without it the block reads
+   * "For <party>". `signer` adds a "Name and title" line, for someone signing for a company.
+   */
+  | { kind: 'signature'; party: string; signer?: string; role?: string };
+
+export type Agreement = { title: string; blocks: Block[] };
+export type Clause = Extract<Block, { kind: 'clause' }>;
+/** A clause before it has its number. */
+export type ClauseDraft = Omit<Clause, 'kind' | 'number'>;
+export type PageSize = 'letter' | 'a4';
+
+/** What stands in for an answer left empty: a line to complete by hand. */
+export const BLANK = s.blank;
+
+/** "March 2, 2026": the documents are written in English, so their dates are too. */
+export function contractDate(date: CalendarDate): string {
+  return new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(
+    toDayNumber(date) * 86_400_000,
+  );
+}
+
+/** The trimmed answer, or a blank line when there is none. */
+export const filled = (text: string): string => (text.trim() === '' ? s.blank : text.trim());
+
+/** An answer that completes a sentence: one line, no full stop of its own, or a blank. */
+export const phrase = (text: string): string =>
+  filled(text.replace(/\s+/g, ' ').replace(/[.\s]+$/u, ''));
+
+/** Refuses an answer longer than `max` characters. */
+export function checkLength(text: string, label: string, max: number): void {
+  if (charCount(text) > max) throw new ToolError(s.tooLong(label, max));
+}
+
+/** Refuses a number that is not whole or lies outside `min` to `max`. */
+export function checkWhole(value: number, label: string, min: number, max: number): void {
+  if (!Number.isInteger(value) || value < min || value > max) {
+    throw new ToolError(s.notWholeNumber(label, min, max));
+  }
+}
+
+/** A YYYY-MM-DD answer as a written date; a blank when empty; an error when it is not a date. */
+export function writtenDate(text: string): string {
+  if (text.trim() === '') return s.blank;
+  try {
+    return contractDate(parseDate(text));
+  } catch {
+    throw new ToolError(s.badDate(text.trim()));
+  }
+}
+
+/** "Northwind Ltd, of 1 Harbour Road": a party as the opening names it. */
+export function partyText(name: string, address: string): string {
+  const who = filled(name);
+  return address.trim() === '' ? who : s.partyWithAddress(who, address.trim());
+}
+
+/** The lines of a free-text answer, trimmed, empty ones dropped, at most `max`. */
+export function answerLines(text: string, max = 40): string[] {
+  return text
+    .split(/\r\n|\r|\n/u)
+    .map((line) => line.trim().replace(/^[-*•]\s*/u, ''))
+    .filter((line) => line !== '')
+    .slice(0, max);
+}
+
+/** Clauses numbered from 1 in the order given; `false` and `null` entries are left out. */
+export function numberClauses(drafts: readonly (ClauseDraft | false | null)[]): Clause[] {
+  return drafts
+    .filter((draft): draft is ClauseDraft => Boolean(draft))
+    .map((draft, index) => ({ kind: 'clause', number: index + 1, ...draft }));
+}
+
+export const clauseLabel = (number: number): string => s.clauseNumber(number);
+export const itemLabel = (index: number): string => s.itemLetter(index);
+
+/** The lines of a signature block. */
+export function signatureLines(block: Extract<Block, { kind: 'signature' }>): string[] {
+  return [
+    block.role ? s.signatureRole(block.role, block.party) : s.signatureFor(block.party),
+    s.signatureLine,
+    ...(block.signer === undefined ? [] : [s.signatureName(block.signer)]),
+    s.signatureDate,
+  ];
+}
+
+/** The document as plain text, wrapped by the reader's editor. */
+export function agreementToText(agreement: Agreement): string {
+  const parts: string[] = [];
+  for (const block of agreement.blocks) {
+    if (block.kind === 'title') parts.push(block.text.toUpperCase());
+    else if (block.kind === 'paragraph') parts.push(block.text);
+    else if (block.kind === 'lines') parts.push(block.lines.join('\n'));
+    else if (block.kind === 'signature') parts.push(signatureLines(block).join('\n'));
+    else {
+      const lines = [`${s.clauseNumber(block.number)} ${block.heading}`];
+      if (block.text) lines.push(block.text);
+      block.items?.forEach((item, index) => lines.push(`   ${s.itemLetter(index)} ${item}`));
+      if (block.after) lines.push(block.after);
+      parts.push(lines.join('\n'));
+    }
+  }
+  return `${parts.join('\n\n')}\n`;
+}
+
+/** Every piece of text the PDF would draw. */
+function agreementTexts(agreement: Agreement): string[] {
+  return agreement.blocks.flatMap((block) => {
+    if (block.kind === 'signature') return signatureLines(block);
+    if (block.kind === 'lines') return block.lines;
+    if (block.kind === 'clause') {
+      return [block.heading, block.text ?? '', ...(block.items ?? []), block.after ?? ''];
+    }
+    return [block.text];
+  });
+}
+
+/** Characters the PDF's standard fonts cannot draw. Empty when the PDF can be made. */
+export function pdfProblems(agreement: Agreement): string[] {
+  return unwritableCharacters(agreementTexts(agreement));
+}
+
+/** The sentence that says which characters keep the PDF from being made. */
+export const pdfProblemMessage = (problems: readonly string[]): string =>
+  s.cannotWritePdf(problems.join(' '));

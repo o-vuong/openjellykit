@@ -6,10 +6,9 @@ import {
   agreementToDocx,
   agreementToPdf,
   agreementToText,
-  buildAgreement,
-  contractDate,
   pdfProblems,
-} from './logic';
+} from '@/engines/agreement-document';
+import { buildAgreement } from './logic';
 import { fields, type Options } from './options';
 
 const defaults: Options = defaultValues(fields);
@@ -105,13 +104,6 @@ describe('buildAgreement', () => {
   it('keeps hostile text as text', () => {
     const text = agreementToText(buildAgreement({ ...filledIn, firstParty: '<script>__proto__' }));
     expect(text).toContain('<script>__proto__');
-  });
-});
-
-describe('contractDate', () => {
-  it('writes the long English date whatever the time zone', () => {
-    expect(contractDate({ year: 2026, month: 1, day: 1 })).toBe('January 1, 2026');
-    expect(contractDate({ year: 2024, month: 2, day: 29 })).toBe('February 29, 2024');
   });
 });
 

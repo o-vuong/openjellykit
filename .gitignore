@@ -22,3 +22,6 @@ coverage/
 .vercel
 .DS_Store
 *.log
+
+# Operator run records
+/runs/
