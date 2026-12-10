@@ -1,36 +1,31 @@
-import { code } from '@/lib/strings';
+import {
+  bullets as list,
+  formatDate,
+  isEmail,
+  listLines,
+  paragraph as p,
+  type PolicyBlock,
+  type PolicyResult,
+  type PolicySection,
+} from '@/engines/policy-document';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type PolicyBlock = { kind: 'p'; text: string } | { kind: 'list'; items: string[] };
-export type PolicySection = { heading: string; blocks: PolicyBlock[] };
-export type Policy = { title: string; effective: string; sections: PolicySection[] };
-export type PolicyResult = { policy: Policy; warnings: string[] };
-
-/** A date as it is written in the policy: 5 December 2026. */
-export function formatDate(date: Date): string {
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(date);
-}
-
-export function isEmail(value: string): boolean {
-  return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/u.test(value);
-}
+export {
+  escapeMarkdown,
+  formatDate,
+  isEmail,
+  toHtmlDocument,
+  toMarkdown,
+  toPlainText,
+  type Policy,
+  type PolicyBlock,
+  type PolicyResult,
+  type PolicySection,
+} from '@/engines/policy-document';
 
 /** Lines of the named-providers box, trimmed, blank ones dropped, at most 50. */
-export function providerLines(text: string): string[] {
-  return text
-    .split(/\r\n|\r|\n/u)
-    .map((line) => line.trim().replace(/^[-*•]\s*/u, ''))
-    .filter((line) => line.length > 0)
-    .slice(0, 50);
-}
-
-const p = (text: string): PolicyBlock => ({ kind: 'p', text });
-const list = (items: string[]): PolicyBlock => ({ kind: 'list', items });
+export const providerLines = (text: string): string[] => listLines(text);
 
 export function buildPolicy(options: Options, today: Date): PolicyResult {
   const warnings: string[] = [];
@@ -151,72 +146,4 @@ export function buildPolicy(options: Options, today: Date): PolicyResult {
 
   const date = options.effectiveDate.trim() || formatDate(today);
   return { policy: { title: s.docTitle, effective: s.effective(date), sections }, warnings };
-}
-
-/** Escapes characters Markdown would read as formatting. */
-export function escapeMarkdown(text: string): string {
-  return text.replace(/[\\`*_[\]<>#|~]/gu, (char) => `\\${char}`);
-}
-
-export function toMarkdown(policy: Policy): string {
-  const out = [
-    code`# ${escapeMarkdown(policy.title)}`,
-    code`_${escapeMarkdown(policy.effective)}_`,
-  ];
-  policy.sections.forEach((section, index) => {
-    out.push(code`## ${index + 1}. ${escapeMarkdown(section.heading)}`);
-    for (const block of section.blocks) {
-      if (block.kind === 'p') out.push(escapeMarkdown(block.text));
-      else out.push(block.items.map((item) => code`- ${escapeMarkdown(item)}`).join('\n'));
-    }
-  });
-  return `${out.join('\n\n')}\n`;
-}
-
-export function toPlainText(policy: Policy): string {
-  const out = [policy.title.toUpperCase(), policy.effective];
-  policy.sections.forEach((section, index) => {
-    out.push(code`${index + 1}. ${section.heading}`);
-    for (const block of section.blocks) {
-      if (block.kind === 'p') out.push(block.text);
-      else out.push(block.items.map((item) => code`- ${item}`).join('\n'));
-    }
-  });
-  return `${out.join('\n\n')}\n`;
-}
-
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-/** A complete, unstyled HTML page holding the policy, every value escaped. */
-export function toHtmlDocument(policy: Policy): string {
-  const body: string[] = [
-    code`<h1>${escapeHtml(policy.title)}</h1>`,
-    code`<p><em>${escapeHtml(policy.effective)}</em></p>`,
-  ];
-  policy.sections.forEach((section, index) => {
-    body.push(code`<h2>${index + 1}. ${escapeHtml(section.heading)}</h2>`);
-    for (const block of section.blocks) {
-      if (block.kind === 'p') body.push(code`<p>${escapeHtml(block.text)}</p>`);
-      else
-        body.push(
-          code`<ul>${block.items.map((item) => code`<li>${escapeHtml(item)}</li>`).join('')}</ul>`,
-        );
-    }
-  });
-  return [
-    code`<!doctype html>`,
-    code`<html lang="en">`,
-    code`<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(policy.title)}</title></head>`,
-    code`<body>`,
-    ...body,
-    code`</body>`,
-    code`</html>`,
-    '',
-  ].join('\n');
 }

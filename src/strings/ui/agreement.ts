@@ -7,4 +7,8 @@ export const s = defineStrings('ui/agreement', {
   downloadWord: 'Download Word (.docx)',
   downloadPdf: 'Download PDF',
   downloadText: 'Download text',
+  policyPreviewLabel: (title: string) => `${title} preview`,
+  markdown: 'Markdown',
+  plainText: 'Plain text',
+  downloadHtml: 'Download HTML page',
 });
