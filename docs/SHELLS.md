@@ -768,11 +768,12 @@ The rule, which lint enforces:
 
 Areas so far:
 
-| Area                 | Gives                                                                                                                                                                                                                                                     |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@/ui/pdf-pages`     | The page desk: the pages of one or more PDFs as thumbnails to select, drag, rotate and delete, and the way to write the result ([below](#uipdf-pages-the-page-desk)).                                                                                     |
-| `@/ui/image-formats` | `useEncodeTypes()` (what this browser writes, probed once per visit), `useWritableFormat(fields, key, typeOf, preferred)` (a format choice narrowed to those, starting at the best) and `WritableFormatNotice` (says what was left out, before any work). |
-| `@/ui/pdf-stage`     | The page stage: one page of a PDF drawn to fit its column, with boxes on it that a person places, drags, resizes and removes by pointer, finger or keyboard; opening a file with its password; page navigation ([below](#uipdf-stage-the-page-stage)).    |
+| Area                 | Gives                                                                                                                                                                                                                                                                                   |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@/ui/pdf-pages`     | The page desk: the pages of one or more PDFs as thumbnails to select, drag, rotate and delete, and the way to write the result ([below](#uipdf-pages-the-page-desk)).                                                                                                                   |
+| `@/ui/image-formats` | `useEncodeTypes()` (what this browser writes, probed once per visit), `useWritableFormat(fields, key, typeOf, preferred)` (a format choice narrowed to those, starting at the best) and `WritableFormatNotice` (says what was left out, before any work).                               |
+| `@/ui/pdf-stage`     | The page stage: one page of a PDF drawn to fit its column, with boxes on it that a person places, drags, resizes and removes by pointer, finger or keyboard; opening a file with its password; page navigation ([below](#uipdf-stage-the-page-stage)).                                  |
+| `@/ui/agreement`     | `agreementPanels()` (the preview, Word, PDF and text downloads and notices of a document built with `@/engines/agreement-document`) and `policyPanels()` (the same for a website policy built with `@/engines/policy-document`), each returned as props to spread into a `VisualShell`. |
 
 ### `@/ui/pdf-pages`: the page desk
 
