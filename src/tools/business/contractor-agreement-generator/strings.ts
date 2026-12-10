@@ -1,6 +1,7 @@
 import { defineStrings, plural } from '@/lib/strings';
 
 const days = (count: number) => plural(count, { one: `${count} day`, other: `${count} days` });
+const daysOf = (count: number) => plural(count, { one: `${count} day’s`, other: `${count} days’` });
 
 export const s = defineStrings('business/contractor-agreement-generator', {
   // Controls
@@ -108,7 +109,7 @@ export const s = defineStrings('business/contractor-agreement-generator', {
     'Neither Party is liable to the other for loss of profit or for indirect or consequential loss. Nothing in this Agreement limits liability for fraud, for deliberate wrongdoing, or for anything that the law does not allow to be limited.',
   terminationHeading: 'Termination',
   terminationNotice: (count: number, role: string) =>
-    `Either Party may end this Agreement by giving the other ${days(count)}’ written notice. Either Party may end it immediately by written notice if the other commits a serious breach and does not put it right within 14 days of being asked to. When this Agreement ends, the Client shall pay for the Services provided up to the end date, and the ${role} shall hand over all Work Product that has been paid for and return the Client’s property.`,
+    `Either Party may end this Agreement by giving the other ${daysOf(count)} written notice. Either Party may end it immediately by written notice if the other commits a serious breach and does not put it right within 14 days of being asked to. When this Agreement ends, the Client shall pay for the Services provided up to the end date, and the ${role} shall hand over all Work Product that has been paid for and return the Client’s property.`,
   terminationImmediate: (role: string) =>
     `Either Party may end this Agreement at any time by written notice to the other. When this Agreement ends, the Client shall pay for the Services provided up to the end date, and the ${role} shall hand over all Work Product that has been paid for and return the Client’s property.`,
   nonSolicitHeading: 'No Solicitation of Staff',

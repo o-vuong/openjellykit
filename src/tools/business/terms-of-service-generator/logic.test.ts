@@ -63,7 +63,7 @@ describe('buildPolicy', () => {
     expect(text({ ...defaults, noticeDays: 0 })).toContain(
       'take effect when the new terms are posted',
     );
-    expect(text({ ...defaults, noticeDays: 1 })).toContain('at least 1 day’ notice');
+    expect(text({ ...defaults, noticeDays: 1 })).toContain('at least 1 day’s notice');
     expect(text({ ...defaults, effectiveDate: '1 May 2027' })).toContain(
       'Effective date: 1 May 2027',
     );

@@ -1,6 +1,6 @@
 import { defineStrings, plural } from '@/lib/strings';
 
-const days = (count: number) => plural(count, { one: `${count} day`, other: `${count} days` });
+const daysOf = (count: number) => plural(count, { one: `${count} day’s`, other: `${count} days’` });
 
 export const s = defineStrings('business/terms-of-service-generator', {
   // Controls
@@ -100,7 +100,7 @@ export const s = defineStrings('business/terms-of-service-generator', {
     `These terms are governed by the laws of ${place}. If you are a consumer, you also keep the protection of the mandatory laws of the country where you live, and you may be able to bring a claim in its courts.`,
   hChanges: 'Changes to these terms',
   changesNotice: (count: number) =>
-    `We may update these terms. For changes that matter, we will give at least ${days(count)}’ notice on the Service or by email before they take effect. If you keep using the Service after that, you accept the new terms; if you do not agree, stop using it before they take effect.`,
+    `We may update these terms. For changes that matter, we will give at least ${daysOf(count)} notice on the Service or by email before they take effect. If you keep using the Service after that, you accept the new terms; if you do not agree, stop using it before they take effect.`,
   changesPosted:
     'We may update these terms. Changes take effect when the new terms are posted on the Service, and the date at the top shows when they were last changed. If you keep using the Service after that, you accept the new terms.',
   hContact: 'Contact',

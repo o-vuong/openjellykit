@@ -51,7 +51,7 @@ describe('buildAgreement', () => {
     expect(text(filledIn)).toContain('continues until either Party ends it');
     expect(text({ ...filledIn, endDate: '2026-12-31' })).toContain('ends on December 31, 2026');
     expect(text({ ...filledIn, noticeDays: 1 })).toContain(
-      'giving the other 1 day’ written notice',
+      'giving the other 1 day’s written notice',
     );
     expect(text({ ...filledIn, noticeDays: 0 })).toContain('at any time by written notice');
     expect(text({ ...filledIn, paymentDays: 0 })).toContain('Each invoice is due on receipt.');
