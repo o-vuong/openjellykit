@@ -88,6 +88,134 @@ export const s = defineStrings('engines/us-contract', {
   severabilityHeading: 'Severability',
   severability: (document: string) =>
     `If a court or other authority finds any part of ${document} illegal, invalid or unenforceable, that part shall be enforced as far as the law allows and is otherwise treated as removed, and the rest of ${document} remains in full force.`,
+  // Powers of attorney: who may not witness or notarize
+  whoAgent: 'The agent may not be a witness.',
+  whoWA:
+    'A witness may not be related to the principal or the agent by blood, marriage or registered domestic partnership, or be a home care provider or a care provider at a home or facility where the principal lives.',
+  whoPoaAZ:
+    'The witness may not be the agent, the agent’s spouse or child, or the notary, and swears before the notary.',
+  whoPoaDE:
+    'The witness may not be related to the principal by blood, marriage or adoption, or stand to receive anything under the principal’s will or trust.',
+  whoPoaFL:
+    'The statute does not say whether the notary may be a witness, so use two other people.',
+  whoPoaGA:
+    'The witness and the notary must be different people, and neither may be named as an agent.',
+  whoPoaIL:
+    'Neither the witness nor the notary may be an agent, the principal’s physician or mental health provider, an owner or operator of a care facility where the principal lives, a parent, sibling or descendant of the principal or of an agent, or a spouse or relative of any of these. The notary may not also sign as the witness.',
+  whoPoaMD: 'The notary may be one of the witnesses.',
+  whoPoaMI: 'An agent may not be a witness. The notary may be one of the witnesses.',
+  whoPoaNY:
+    'A witness may not be an agent or a person who may receive gifts under the document. The notary may be one of the two witnesses.',
+  whoPoaPA:
+    'The witnesses must be 18 or older and may not be the agent, the notary or anyone who signed for the principal. The notary may not be the agent.',
+  whoPoaSC:
+    'The witnesses sign as they would for a will. The statute does not say whether the notary may be a witness, so use two other people.',
+
+  whoHealthAZ:
+    'The witness or notary may not be the agent or anyone providing the principal’s health care. A sole witness may not be related to the principal or stand to inherit.',
+  whoHealthCA:
+    'A witness may not be the agent, the principal’s health care provider or its employee, or the operator or an employee of a care facility. One witness must be unrelated to the principal and not stand to inherit.',
+  whoHealthDE:
+    'The witness may not be the agent, the agent’s spouse or partner, or staff of a facility where the principal lives.',
+  whoHealthFL:
+    'The agent may not be a witness, and one witness must be neither the principal’s spouse nor a blood relative.',
+  whoHealthGA:
+    'A witness may not be the agent, stand to inherit or gain from the principal’s death, or be directly involved in the principal’s care, and only one may work for the facility treating the principal.',
+  whoHealthIL:
+    'The witness may not be the agent, the principal’s physician or other health professional, an owner or operator of a facility where the principal is a patient, a parent, sibling or descendant of the principal or of an agent, or a spouse or relative of any of these.',
+  whoHealthMI:
+    'A witness may not be the principal’s spouse, parent, child, grandchild, sibling or heir, the principal’s physician, the patient advocate, or an employee of the principal’s insurer or of a facility treating or housing the principal.',
+  whoHealthNC:
+    'A witness may not be closely related to the principal or the principal’s spouse, stand to inherit, have a claim against the estate, or be the principal’s physician or a paid employee of a provider or facility caring for the principal.',
+  whoHealthOH:
+    'A witness may not be related to the principal by blood, marriage or adoption, or be the agent, the attending physician or the administrator of a nursing home where the principal lives.',
+  whoHealthPA: 'A person who signs for the principal may not be a witness.',
+  whoHealthTX:
+    'One of the two witnesses may not be the agent, a relative, an heir, the attending physician or an employee of that physician, or a direct-care or office employee of a facility where the principal is a patient.',
+
+  // Powers of attorney: cautions
+  warnSigningBoth: (state: string, witnesses: string, who: string, source: string) =>
+    `${state} requires a notary and ${witnesses} for this document. ${who}${who === '' ? '' : ' '}(${source})`,
+  warnSigningNotary: (state: string, source: string) =>
+    `${state} requires this document to be notarized. (${source})`,
+  warnSigningEither: (state: string, witnesses: string, who: string, source: string) =>
+    `${state} accepts either a notary or ${witnesses} for this document. ${who}${who === '' ? '' : ' '}(${source})`,
+  signingBothSafer: ' Using both is safer, and banks and land records expect a notary.',
+  warnSigningWitnesses: (state: string, witnesses: string, who: string, source: string) =>
+    `${state} requires ${witnesses} for this document. ${who}${who === '' ? '' : ' '}(${source})`,
+  warnSigningPresumed: (state: string, source: string) =>
+    `${state} does not require a notary, but only a notarized signature is presumed genuine there, and banks and land records expect one. (${source})`,
+  warnSigningUnknown: (state: string) =>
+    `The signing rules of ${state} for this document have not been checked for this template. Two adult witnesses who are not the agent, plus a notary, meet the rules of most states. Confirm before you sign.`,
+  witnessCount: (count: number) => (count === 1 ? 'one witness' : 'two witnesses'),
+  warnSpringing: (state: string) =>
+    `${state} gives no effect to a power of attorney that waits for a future event, so this document takes effect on signing (Florida Statutes section 709.2108).`,
+  warnAgentMustSign: (state: string, source: string) =>
+    `${state} requires the agent to sign an acknowledgment of the agent’s duties before acting. Switch the agent’s acceptance back on. (${source})`,
+  warnHealthImmediate: (state: string, source: string) =>
+    `${state} lets a health care agent act only once the principal is found unable to make decisions, so this document says so (${source}).`,
+  poaAZ:
+    'requires the witness to swear before the notary in a combined certificate, whose wording this document does not use',
+  poaCA:
+    'requires a form given to people who have no lawyer to carry two statutory warnings in bold type of at least 10 points. A durable power from this template prints them, but cannot print bold type',
+
+  poaDE:
+    'provides for a notice signed by the principal at the start of the document, which this document does not include, so that without it the agent must show that the power of attorney is valid. It also requires the agent to sign a certification before acting; this document prints a general acceptance, not wording taken from the Delaware statute',
+  poaFL:
+    'gives no effect to general words such as “all acts I could do”, requires the principal to sign or initial beside each power to make gifts or to change trusts, survivorship rights or beneficiaries, lets only certain agents be paid, such as a spouse, an heir or a Florida trust company, and allows only an individual aged 18 or older, or a financial institution with trust powers and a place of business in Florida, to be the agent',
+
+  poaIL:
+    'publishes a statutory short form that banks there expect. A document that departs from it is valid when witnessed and notarized, but may be refused more easily',
+  poaLA:
+    'treats a power of attorney as a civil-law mandate with its own rules on form and on what must be granted expressly. Have a Louisiana notary or lawyer prepare it',
+  poaMA:
+    'asks only for a signed writing with durability wording for a durable power of attorney, on the statute read, which was not confirmed against the full current code. Have it notarized and witnessed anyway, so that banks and land records accept it',
+
+  poaMI:
+    'treats a power of attorney as durable only if it is notarized or signed before two witnesses, and requires the agent under a durable power to sign an acknowledgment of duties before acting. A durable power from this template prints the statutory acknowledgment while the agent’s acceptance is switched on',
+
+  poaMO:
+    'requires a durable power of attorney to carry a statutory statement in capital letters, which this document does not use',
+  poaNY:
+    'requires type of at least 12 points, the principal’s initials, and each agent’s signature before a notary. This document prints the statutory caution and agent information, and a notary’s certificate for each agent while the agent’s acceptance is switched on. Banks there need only honor the statutory short form, which this document is not',
+
+  poaPA:
+    'requires a statutory notice in capital letters at the start, signed by the principal, and gives the agent no authority until the agent signs the statutory acknowledgment. This document prints the notice, and the acknowledgment while the agent’s acceptance is switched on',
+
+  poaTX:
+    'ends the agent’s powers when a court appoints a permanent guardian of the estate, and publishes a statutory form that third parties there are used to',
+  recordNC:
+    'requires the power of attorney to be registered with the register of deeds before the agent transfers real estate',
+  recordOH:
+    'requires the power of attorney to be notarized before the deed or mortgage is signed and recorded with the county recorder before that document',
+  poaSC:
+    'lets the agent act after the principal’s incapacity only if the power of attorney has been recorded like a deed in the county where the principal lives',
+  recordTX:
+    'requires a power of attorney used for a deed or mortgage to be recorded with the county clerk where the property is, within 30 days after that document is filed',
+  healthCA:
+    'requires each witness to sign a statutory declaration under penalty of perjury, which this document does not use, requires a patient advocate or ombudsman to witness when the principal is in a skilled nursing facility, and lets the principal remove an agent only by a signed writing or by telling the supervising health care provider in person. A notary avoids the witness declarations',
+
+  healthFL:
+    'lets an agent consent to abortion, sterilization, electroshock therapy, psychosurgery or experimental treatment only if the document says so expressly, and restricts withholding life support from a pregnant patient',
+
+  healthGA:
+    'revokes an agent who is not the principal’s spouse if the principal later marries, unless the document says otherwise',
+  healthIL:
+    'publishes a statutory short form with a notice that hospitals there expect. Another form is valid when witnessed',
+  healthMI:
+    'calls this document a patient advocate designation, lets the advocate act only once two clinicians find the patient unable to take part in decisions, and requires the advocate to sign an acceptance first. This document follows those rules',
+  healthNY:
+    'does not allow a health care proxy on the same form as a power of attorney over property, and lets the agent decide on artificial nutrition and hydration only if the agent knows the principal’s wishes',
+  healthOH:
+    'requires a printed form to carry a statutory notice that this document does not carry, and limits when an agent may refuse life support, food and water, including during pregnancy. Use the Ohio statutory form',
+
+  healthPA:
+    'presumes the principal wants artificial nutrition and hydration continued unless the document says otherwise in so many words, and restricts refusing life support during pregnancy',
+  healthTX:
+    'requires a medical power of attorney to follow its statutory form in substance, including a disclosure statement that this document does not carry. Use the Texas statutory form instead',
+  healthVA:
+    'revokes an agent when a divorce or annulment between the principal and the agent is filed, or a custody or visitation petition over their child, whatever the document says',
+
   warnStateNote: (state: string, note: string, source: string) => `${state} ${note} (${source}).`,
   warnTexasRemedies:
     'Texas requires a lease to state the tenant’s repair remedies in bold or underlined print (Texas Property Code section 92.056), which this document does not do.',

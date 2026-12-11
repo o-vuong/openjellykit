@@ -16,6 +16,7 @@ import {
   type ClauseDraft,
 } from '@/engines/agreement-document';
 import { field, type FieldValue } from '@/lib/fields';
+import type { SigningRule } from './poa';
 import { juryWaiverVoid, ownNotaryCertificate } from './rules';
 import { STATE_NAMES, isState, stateLaw, stateName, type StateChoice } from './states';
 import { s } from './strings';
@@ -39,6 +40,21 @@ export {
   type LateFeeRule,
   type StateNote,
 } from './rules';
+export * as statutory from './statutory';
+export {
+  agentMustSign,
+  healthImmediateAllowed,
+  healthImmediateVoid,
+  healthNote,
+  healthSigning,
+  healthWitnessesUnrelated,
+  patientAdvocateState,
+  poaNote,
+  poaRecordingNote,
+  poaSigning,
+  springingPoaVoid,
+  type SigningRule,
+} from './poa';
 export {
   STATE_NAMES,
   isState,
@@ -232,13 +248,46 @@ export function closingWarnings(options: {
   return warnings;
 }
 
-/** The wording of the warnings a single generator raises, so they read alike everywhere. */
+/**
+ * The caution for how a state wants a power of attorney signed, or none when the document already
+ * meets a rule that needs no explaining. `notarize` is whether the document has a notary block.
+ */
+export function signingWarning(
+  usState: StateChoice,
+  rule: SigningRule | null,
+  notarize: boolean,
+  kind: 'property' | 'health' = 'property',
+): string[] {
+  if (!isState(usState)) return [];
+  const state = STATE_NAMES[usState];
+  if (!rule) return [s.warnSigningUnknown(state)];
+  const witnesses = s.witnessCount(rule.witnesses);
+  if (rule.notary === 'required') {
+    return [
+      rule.witnesses > 0
+        ? s.warnSigningBoth(state, witnesses, rule.who, rule.source)
+        : s.warnSigningNotary(state, rule.source),
+    ];
+  }
+  if (rule.notary === 'either') {
+    return [
+      s.warnSigningEither(state, witnesses, rule.who, rule.source) +
+        (kind === 'property' ? s.signingBothSafer : ''),
+    ];
+  }
+  const out: string[] = [];
+  if (rule.witnesses > 0) out.push(s.warnSigningWitnesses(state, witnesses, rule.who, rule.source));
+  if (rule.notary === 'presumed' && !notarize) out.push(s.warnSigningPresumed(state, rule.source));
+  return out;
+}
+
 /** Keeps the rest of the document alive when one part is struck down. */
 export const severabilityClause = (document: string) => ({
   heading: s.severabilityHeading,
   text: s.severability(document),
 });
 
+/** The wording of the warnings a single generator raises, so they read alike everywhere. */
 export const warn = {
   nonCompete: s.warnNonCompete,
   customerNonSolicit: s.warnCustomerNonSolicit,
@@ -252,4 +301,7 @@ export const warn = {
   stateNote: s.warnStateNote,
   assistanceAnimals: s.warnAssistanceAnimals,
   texasRemedies: s.warnTexasRemedies,
+  springing: s.warnSpringing,
+  agentMustSign: s.warnAgentMustSign,
+  healthImmediate: s.warnHealthImmediate,
 };
