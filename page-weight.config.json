@@ -200,5 +200,66 @@
     "own": 45056,
     "perToolInCategory": 48
   },
-  "exceptions": {}
+  "exceptions": {
+    "/business/bill-of-sale-generator/": {
+      "why": "Measured 199.2 KB total, 51.3 KB own (2026-12-12, analytics build). The document preview renders on load with the governing-state controls, so the us-contract engine (state names, state rules and their cautions) loads with the page.",
+      "total": 205568,
+      "own": 54272
+    },
+    "/business/consulting-agreement-generator/": {
+      "why": "Measured 202.0 KB total, 54.2 KB own (2026-12-12, analytics build). The document preview renders on load with the governing-state controls, so the us-contract engine (state names, state rules and their cautions) loads with the page.",
+      "total": 208640,
+      "own": 57088
+    },
+    "/business/contract-amendment-generator/": {
+      "why": "Measured 197.4 KB total, 49.5 KB own (2026-12-12, analytics build). The document preview renders on load with the governing-state controls, so the us-contract engine (state names, state rules and their cautions) loads with the page.",
+      "total": 203776,
+      "own": 52480
+    },
+    "/business/contractor-agreement-generator/": {
+      "why": "Measured 202.0 KB total, 54.2 KB own (2026-12-12, analytics build). The document preview renders on load with the governing-state controls, so the us-contract engine (state names, state rules and their cautions) loads with the page.",
+      "total": 208640,
+      "own": 57088
+    },
+    "/business/employment-agreement-generator/": {
+      "why": "Measured 201.4 KB total, 53.5 KB own (2026-12-12, analytics build). The document preview renders on load with the governing-state controls, so the us-contract engine (state names, state rules and their cautions) loads with the page.",
+      "total": 207872,
+      "own": 56576
+    },
+    "/business/healthcare-power-of-attorney-generator/": {
+      "why": "Measured 208.4 KB total, 60.6 KB own (2026-12-12, analytics build). The power of attorney preview renders on load, so the state signing rules, cautions and the wording PA, NY, CA and MI prescribe (us-contract poa.ts, statutory.ts) load with the page.",
+      "total": 215040,
+      "own": 63744
+    },
+    "/business/lease-agreement-generator/": {
+      "why": "Measured 205.6 KB total, 57.8 KB own (2026-12-12, analytics build). The document preview renders on load with the governing-state controls, so the us-contract engine (state names, state rules and their cautions) loads with the page.",
+      "total": 212224,
+      "own": 60928
+    },
+    "/business/limited-power-of-attorney-generator/": {
+      "why": "Measured 212.1 KB total, 64.2 KB own (2026-12-12, analytics build). The power of attorney preview renders on load, so the state signing rules, cautions and the wording PA, NY, CA and MI prescribe (us-contract poa.ts, statutory.ts) load with the page.",
+      "total": 218880,
+      "own": 67328
+    },
+    "/business/nda-generator/": {
+      "why": "Measured 199.6 KB total, 51.8 KB own (2026-12-12, analytics build). The document preview renders on load with the governing-state controls, so the us-contract engine (state names, state rules and their cautions) loads with the page.",
+      "total": 206080,
+      "own": 54784
+    },
+    "/business/power-of-attorney-generator/": {
+      "why": "Measured 212.1 KB total, 64.2 KB own (2026-12-12, analytics build). The power of attorney preview renders on load, so the state signing rules, cautions and the wording PA, NY, CA and MI prescribe (us-contract poa.ts, statutory.ts) load with the page.",
+      "total": 218880,
+      "own": 67328
+    },
+    "/business/promissory-note-generator/": {
+      "why": "Measured 199.7 KB total, 51.9 KB own (2026-12-12, analytics build). The document preview renders on load with the governing-state controls, so the us-contract engine (state names, state rules and their cautions) loads with the page.",
+      "total": 206080,
+      "own": 54784
+    },
+    "/business/statement-of-work-generator/": {
+      "why": "Measured 200.2 KB total, 52.4 KB own (2026-12-12, analytics build). The document preview renders on load with the governing-state controls, so the us-contract engine (state names, state rules and their cautions) loads with the page.",
+      "total": 206592,
+      "own": 55296
+    }
+  }
 }
