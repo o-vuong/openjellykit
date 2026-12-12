@@ -147,7 +147,7 @@ export function agreementToText(agreement: Agreement): string {
 
 /** Every piece of text the PDF would draw. */
 function agreementTexts(agreement: Agreement): string[] {
-  return agreement.blocks.flatMap((block) => {
+  const texts = agreement.blocks.flatMap((block) => {
     if (block.kind === 'signature') return signatureLines(block);
     if (block.kind === 'lines') return block.lines;
     if (block.kind === 'clause') {
@@ -155,6 +155,8 @@ function agreementTexts(agreement: Agreement): string[] {
     }
     return [block.text];
   });
+  // The title is drawn too: in the footer and on the signature page.
+  return [agreement.title, ...texts];
 }
 
 /** Characters the PDF's standard fonts cannot draw. Empty when the PDF can be made. */

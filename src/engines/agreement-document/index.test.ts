@@ -148,6 +148,8 @@ describe('Word', () => {
     expect(xml).toContain('Sample Agreement');
     expect(xml).toContain('Łódź 株式会社 &amp; &lt;Co&gt;');
     expect(xml).toContain('1 Harbour Road');
-    expect(xml).toContain('Tenant: Sam Lee');
+    expect(xml).toContain('Sam Lee');
+    expect(xml).toContain('Signature page');
+    expect(xml).toContain('Name and title');
   });
 });
