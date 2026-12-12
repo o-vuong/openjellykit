@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { agreementToText, pdfProblems } from '@/engines/agreement-document';
 import { ToolError } from '@/lib/errors';
 import { defaultValues } from '@/lib/fields';
-import { buildAgreement } from './logic';
+import { buildAgreement, warnings } from './logic';
 import { fields, type Options } from './options';
 
 const defaults: Options = defaultValues(fields);
@@ -92,5 +92,32 @@ describe('buildAgreement', () => {
     [{ paymentDays: 1.5 }, 'Invoices are due within must be a whole number from 0 to 120.'],
   ])('rejects %o', (input, message) => {
     expect(() => buildAgreement({ ...filledIn, ...input })).toThrow(new ToolError(message));
+  });
+});
+
+describe('United States terms', () => {
+  it('adds indemnities, insurance and a stated late rate', () => {
+    const out = text({
+      ...filledIn,
+      indemnity: true,
+      insurance: true,
+      insuranceAmount: 'USD 1,000,000',
+      latePercent: 1.5,
+    });
+    expect(out).toContain('USD 1,000,000');
+    expect(out).toContain('1.5%');
+    expect(out).toContain('Indemnities');
+    expect(text({ ...filledIn, indemnity: false, insurance: false })).not.toContain(
+      'USD 1,000,000',
+    );
+    expect(() => buildAgreement({ ...filledIn, latePercent: 9 })).toThrow(ToolError);
+  });
+
+  it('warns about the freelance and worker-status laws of the state', () => {
+    expect(warnings({ ...filledIn, usState: 'CA' }).join(' ')).toContain(
+      'Freelance Worker Protection Act',
+    );
+    expect(warnings({ ...filledIn, usState: 'TX' })).toEqual([]);
+    expect(warnings(filledIn)).toEqual([]);
   });
 });

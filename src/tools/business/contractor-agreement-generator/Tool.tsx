@@ -3,7 +3,7 @@
 import { code } from '@/lib/strings';
 import { VisualShell } from '@/shells';
 import { agreementPanels } from '@/ui/agreement';
-import { buildAgreement } from './logic';
+import { buildAgreement, warnings } from './logic';
 import { fields, type Options } from './options';
 import { s } from './strings';
 
@@ -13,6 +13,7 @@ const panels = agreementPanels<Options>({
     values.role === 'consultant' ? code`consulting-agreement` : code`contractor-agreement`,
   pageSize: (values) => values.pageSize,
   notice: s.notAdvice,
+  warnings,
 });
 
 export default function ContractorAgreementGenerator() {

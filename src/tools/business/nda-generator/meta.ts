@@ -28,7 +28,7 @@ export default defineTool({
     'business/email-signature-generator',
   ],
   howItWorks: [
-    'The agreement is assembled from a fixed set of clauses: purpose, what counts as confidential, the usual exclusions, the receiving side’s duties, disclosure required by law, return of information, no licence, term, remedies, governing law and general terms.',
+    'The agreement is assembled from a fixed set of clauses: purpose, what counts as confidential, the usual exclusions, the receiving side’s duties, disclosure required by law, return of information, no license, term, remedies, governing law and general terms.',
     'In a mutual agreement each side is the disclosing party for what it shares and the receiving party for what it is given. In a one-way agreement the first party discloses and the second receives throughout.',
     'The optional no-poaching clause stops a side from directly recruiting the other’s staff it met through the project while the agreement runs; general job adverts stay allowed.',
     'The Word and PDF files are built in this tab. The PDF uses the standard Times font, which covers Western European letters only; for other scripts, use the Word download.',

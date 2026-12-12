@@ -8,6 +8,17 @@ export const s = defineStrings('engines/agreement-document', {
   signatureLine: 'Signature: ____________________',
   signatureName: (name: string) => `Name and title: ${name}`,
   signatureDate: 'Date: ____________________',
+  notaryHeading: 'Notarization',
+  notaryClause: (document: string, place: string) =>
+    `${document} takes effect only when every signature on it has been acknowledged before a notary public in ${place}. Until then it binds no one.`,
+  notaryPlace: (county: string, state: string) => `${county}, ${state}`,
+  notaryTitle: 'Notary’s Certificate',
+  notaryPlaceLine: (place: string) => `Place: ${place}`,
+  notaryCertificate:
+    'On ____________________, before me, the notary public named below, personally appeared ____________________, proved to me on satisfactory evidence to be the person or persons whose names are signed on this document, and acknowledged that they signed it.',
+  notaryRole: 'Notary Public',
+  notaryCommission: 'Commission expires: ____________________',
+  notarySeal: 'Seal:',
   pageNumber: (page: number, total: number) => `${page} / ${total}`,
   clauseNumber: (number: number) => `${number}.`,
   itemLetter: (index: number) => `(${'abcdefghijklmnopqrstuvwxyz'[index] ?? ''})`,

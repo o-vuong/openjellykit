@@ -1,3 +1,4 @@
+import { formatNumber } from '@/lib/format';
 import { defineStrings } from '@/lib/strings';
 
 /** Every word this tool shows. Use them as s.<key>; lint rejects text written anywhere else. */
@@ -76,6 +77,18 @@ export const s = defineStrings('business/email-signature-generator', {
   copied: 'Signature copied. Paste it into your mail app’s signature settings.',
   copyFailed:
     'This browser would not copy formatted text. Select the preview and copy it, or paste the HTML code instead.',
+  importTitle: 'Already have a signature? Edit it here',
+  importLabel: 'Your signature’s HTML',
+  importHint:
+    'Paste the HTML code of the signature you use now, or its plain text. It is read in this page: nothing in it is run or loaded, and nothing is sent anywhere.',
+  importPlaceholder: '<table><tr><td>Jordan Okafor</td></tr>…</table>',
+  importButton: 'Fill in the form',
+  importDone: (count: number) =>
+    `Filled in ${count} ${count === 1 ? 'detail' : 'details'} from your signature. It is rebuilt in this tool’s layout, so check each field below.`,
+  importNothing:
+    'No name, email, phone number or link could be found in that. Check that you pasted the whole signature.',
+  importTooLong: (limit: number) =>
+    `That is longer than ${formatNumber(limit, 0)} characters, which is more than a signature needs. Paste only the signature.`,
   htmlCode: 'HTML',
   plainText: 'Plain text',
 });

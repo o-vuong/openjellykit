@@ -1,3 +1,10 @@
+import {
+  attorneyFeesField,
+  countyField,
+  disputesField,
+  juryWaiverField,
+  stateField,
+} from '@/engines/us-contract';
 import { field, type Fields, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
@@ -36,11 +43,19 @@ export const fields = {
   }),
   termYears: field.number(s.term, 2, { min: 1, max: 20, step: 1, unit: s.yearsUnit }),
   survivalYears: field.number(s.survival, 3, { min: 0, max: 20, step: 1, unit: s.yearsUnit }),
+  individual: field.toggle(s.individual, false, { help: s.individualHelp }),
+  independent: field.toggle(s.independent, true, { help: s.independentHelp }),
+  usState: stateField(),
   governingLaw: field.text(s.governingLaw, '', {
     placeholder: s.lawPlaceholder,
     maxLength: MAX_NAME,
     help: s.lawHelp,
+    when: (values) => values.usState === 'none',
   }),
+  county: countyField(),
+  disputes: disputesField(true),
+  attorneyFees: attorneyFeesField(),
+  juryWaiver: juryWaiverField(),
   nonSolicit: field.toggle(s.nonSolicit, false, { help: s.nonSolicitHelp }),
   firstSigner: field.text(s.firstSigner, '', {
     placeholder: s.signerPlaceholder,

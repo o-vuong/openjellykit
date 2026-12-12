@@ -1,11 +1,12 @@
 'use client';
 
-import { Copy } from 'lucide-react';
-import { createElement, type CSSProperties, type ReactNode } from 'react';
+import { Copy, FileInput } from 'lucide-react';
+import { createElement, useState, type CSSProperties, type ReactNode } from 'react';
 import { code } from '@/lib/strings';
 import { VisualShell } from '@/shells';
-import { Button, Notice, toast } from '@/ui';
+import { Button, Card, Notice, TextArea, toast } from '@/ui';
 import { copyFormatted } from './clipboard';
+import { MAX_IMPORT, readSignature } from './import';
 import { buildSignature, toHtml, toPlainText, type SigNode } from './logic';
 import type { Options } from './options';
 import { fields } from './options';
@@ -97,10 +98,80 @@ function Footer({ values }: { values: Options }) {
   );
 }
 
+type Outcome = { tone: 'ok' | 'warn'; text: string };
+
+/** Where someone who already has a signature pastes it, to edit it with the form. */
+function ImportPanel({ onImport }: { onImport: (values: Partial<Options>) => void }) {
+  const [html, setHtml] = useState('');
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const read = () => {
+    if (html.length > MAX_IMPORT) {
+      setOutcome({ tone: 'warn', text: s.importTooLong(MAX_IMPORT) });
+      return;
+    }
+    const { values, found } = readSignature(html);
+    if (found === 0) {
+      setOutcome({ tone: 'warn', text: s.importNothing });
+      return;
+    }
+    onImport(values);
+    setOutcome({ tone: 'ok', text: s.importDone(found) });
+  };
+  return (
+    <Card>
+      <details>
+        <summary className="cursor-pointer font-medium">{s.importTitle}</summary>
+        <div className="mt-3 flex flex-col gap-3">
+          <TextArea
+            label={s.importLabel}
+            hint={s.importHint}
+            placeholder={s.importPlaceholder}
+            value={html}
+            onChange={setHtml}
+            rows={6}
+            spellCheck={false}
+          />
+          <div>
+            <Button
+              icon={<FileInput aria-hidden="true" />}
+              disabled={html.trim() === ''}
+              onClick={read}
+            >
+              {s.importButton}
+            </Button>
+          </div>
+          {/* Always in the page, so that what appears in it is announced. */}
+          <div role="status">
+            {outcome ? (
+              <Notice tone={outcome.tone === 'ok' ? 'info' : 'warn'}>{outcome.text}</Notice>
+            ) : null}
+          </div>
+        </div>
+      </details>
+    </Card>
+  );
+}
+
 export default function EmailSignatureGenerator() {
+  // The form keeps its own answers, so a pasted signature starts it again from what was read.
+  const [imported, setImported] = useState<{ round: number; values: Partial<Options> } | null>(
+    null,
+  );
+  return (
+    <div className="flex flex-col gap-4">
+      <ImportPanel
+        onImport={(values) => setImported((last) => ({ round: (last?.round ?? 0) + 1, values }))}
+      />
+      <Shell key={imported?.round ?? 0} {...(imported ? { initialValues: imported.values } : {})} />
+    </div>
+  );
+}
+
+function Shell({ initialValues }: { initialValues?: Partial<Options> }) {
   return (
     <VisualShell
       fields={fields}
+      {...(initialValues ? { initialValues } : {})}
       // Names, phone numbers and addresses stay out of the address bar.
       persist="none"
       preview={(values) => {

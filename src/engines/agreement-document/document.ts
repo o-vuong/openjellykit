@@ -91,6 +91,28 @@ export function numberClauses(drafts: readonly (ClauseDraft | false | null)[]): 
     .map((draft, index) => ({ kind: 'clause', number: index + 1, ...draft }));
 }
 
+/**
+ * A requirement that the signatures be notarized in a named place: the clause that makes it a
+ * condition, and the certificate the notary completes, which goes after the signature blocks.
+ * `document` is how the document names itself ("This Note"). An empty place becomes a blank.
+ */
+export function notarization(
+  document: string,
+  state: string,
+  county: string,
+): { clause: ClauseDraft; blocks: Block[] } {
+  const place = county.trim() === '' ? filled(state) : s.notaryPlace(county.trim(), filled(state));
+  return {
+    clause: { heading: s.notaryHeading, text: s.notaryClause(document, place) },
+    blocks: [
+      { kind: 'lines', lines: [s.notaryTitle, s.notaryPlaceLine(place)] },
+      { kind: 'paragraph', text: s.notaryCertificate },
+      { kind: 'signature', party: s.blank, role: s.notaryRole },
+      { kind: 'lines', lines: [s.notaryCommission, s.notarySeal] },
+    ],
+  };
+}
+
 export const clauseLabel = (number: number): string => s.clauseNumber(number);
 export const itemLabel = (index: number): string => s.itemLetter(index);
 

@@ -8,6 +8,18 @@ import {
   writtenDate,
   type Agreement,
 } from '@/engines/agreement-document';
+import {
+  checkCounty,
+  closingClauses,
+  closingWarnings,
+  isState,
+  severabilityClause,
+  STATE_NAMES,
+  stateLaw,
+  stateNotarization,
+  usuryCeiling,
+  warn,
+} from '@/engines/us-contract';
 import { ToolError } from '@/lib/errors';
 import { MAX_NAME, type Options } from './options';
 import { s } from './strings';
@@ -28,6 +40,10 @@ export function buildAgreement(values: Options): Agreement {
     [values.installment, s.installment],
     [values.collateral, s.collateral],
     [values.governingLaw, s.governingLaw],
+    [values.notaryState, s.notaryState],
+    [values.notaryCounty, s.notaryCounty],
+    [values.paymentMethod, s.paymentMethod],
+    [values.guarantorName, s.guarantorName],
   ] as const) {
     checkLength(text, label, MAX_NAME);
   }
@@ -38,6 +54,13 @@ export function buildAgreement(values: Options): Agreement {
   ) {
     throw new ToolError(s.badRate);
   }
+  if (!Number.isFinite(values.lateCharge) || values.lateCharge < 0 || values.lateCharge > 10) {
+    throw new ToolError(s.badLateCharge);
+  }
+  if (!Number.isFinite(values.defaultRate) || values.defaultRate < 0 || values.defaultRate > 100) {
+    throw new ToolError(s.badDefaultRate);
+  }
+  checkCounty(values.county);
   checkWhole(values.demandDays, s.demandDays, 1, 365);
   checkWhole(values.graceDays, s.graceDays, 0, 60);
   const date = writtenDate(values.noteDate);
@@ -50,6 +73,15 @@ export function buildAgreement(values: Options): Agreement {
     demand: () => s.repayDemandText(values.demandDays),
   }[values.repayment]();
   const secured = values.collateral.trim() !== '';
+
+  const state = isState(values.usState) ? values.usState : null;
+  const late = [
+    ...(values.lateCharge > 0 ? [s.lateChargeText(rateText(values.lateCharge))] : []),
+    ...(values.defaultRate > 0 ? [s.defaultRateText(rateText(values.defaultRate))] : []),
+  ].join(' ');
+  const notary = values.notarize
+    ? stateNotarization(s.notaryDocument, values.usState, values.notaryState, values.notaryCounty)
+    : null;
 
   return {
     title: s.title,
@@ -73,6 +105,12 @@ export function buildAgreement(values: Options): Agreement {
               : s.interestText(rateText(values.interestRate)),
         },
         { heading: s.repaymentHeading, text: repayment },
+        {
+          heading: s.paymentsHeading,
+          text: s.payments(
+            values.paymentMethod.trim() === '' ? s.paymentsAtAddress : phrase(values.paymentMethod),
+          ),
+        },
         { heading: s.prepaymentHeading, text: s.prepayment },
         {
           heading: s.defaultHeading,
@@ -80,11 +118,30 @@ export function buildAgreement(values: Options): Agreement {
             (values.graceDays === 0 ? s.defaultNoGrace : s.defaultGrace(values.graceDays)) +
             s.costs,
         },
+        late !== '' && { heading: s.lateHeading, text: late },
         secured
-          ? { heading: s.securityHeading, text: s.securityText(phrase(values.collateral)) }
+          ? {
+              heading: s.securityHeading,
+              text:
+                s.securityText(phrase(values.collateral)) +
+                (state ? s.securityUcc(stateLaw(state)) : ''),
+            }
           : { heading: s.unsecuredHeading, text: s.unsecured },
         { heading: s.transferHeading, text: s.transfer },
-        { heading: s.lawHeading, text: s.law(filled(values.governingLaw)) },
+        notary && notary.clause,
+        values.guarantor && {
+          heading: s.guarantyHeading,
+          text: s.guaranty(filled(values.guarantorName)),
+        },
+        ...closingClauses({
+          document: s.noteName,
+          usState: values.usState,
+          governingLaw: values.governingLaw,
+          county: values.county,
+          juryWaiver: values.juryWaiver,
+          courts: state !== null,
+        }),
+        severabilityClause(s.noteName),
         { heading: s.generalHeading, text: s.general },
       ]),
       { kind: 'paragraph', text: values.lenderSigns ? s.signatureLeadBoth : s.signatureLead },
@@ -92,6 +149,30 @@ export function buildAgreement(values: Options): Agreement {
       ...(values.lenderSigns
         ? [{ kind: 'signature', party: filled(values.lender), role: s.lenderRole } as const]
         : []),
+      ...(values.guarantor
+        ? [
+            {
+              kind: 'signature',
+              party: filled(values.guarantorName),
+              role: s.guarantorRole,
+            } as const,
+          ]
+        : []),
+      ...(notary ? notary.blocks : []),
     ],
   };
+}
+
+/** What these answers run into under the chosen state's law. Shown beside the document. */
+export function warnings(values: Options): string[] {
+  const state = values.usState;
+  if (!isState(state)) return [];
+  const ceiling = usuryCeiling(state);
+  const highest = Math.max(values.interestRate, values.defaultRate);
+  return [
+    ...(ceiling && highest > ceiling.percent
+      ? [warn.usury(STATE_NAMES[state], ceiling.percent, ceiling.source)]
+      : []),
+    ...closingWarnings(values),
+  ];
 }
