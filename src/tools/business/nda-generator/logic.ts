@@ -1,1 +1,1 @@
-export { buildAgreement } from './agreement';
+export { buildAgreement, warnings } from './agreement';

@@ -28,6 +28,10 @@ export const s = defineStrings('business/contract-amendment-generator', {
   firstSigner: 'First party signs as',
   secondSigner: 'Second party signs as',
   signerPlaceholder: 'Name, Title',
+  changesEffective: 'Changes take effect on',
+  changesEffectiveHelp: 'Leave empty if they take effect on the date of the amendment.',
+  noWaiver: 'Keep rights over earlier breaches',
+  noWaiverHelp: 'Says that signing this does not forgive anything that already went wrong.',
   pageSize: 'PDF page size',
   letter: 'Letter',
   a4: 'A4',
@@ -53,15 +57,25 @@ export const s = defineStrings('business/contract-amendment-generator', {
   definitions:
     'Words defined in the Agreement have the same meaning in this Amendment unless this Amendment says otherwise.',
   changesHeading: 'Amendments',
-  changesLead: 'From the Amendment Date, the Agreement is amended as follows:',
+  changesLead:
+    'In return for the promises each Party makes in this Amendment, the receipt and sufficiency of which each Party acknowledges, the Parties agree that the Agreement is amended as follows, with effect from the Amendment Date:',
+  changesLeadDated: (date: string) =>
+    `In return for the promises each Party makes in this Amendment, the receipt and sufficiency of which each Party acknowledges, the Parties agree that the Agreement is amended as follows, with effect from ${date} (the “Change Date”):`,
   remainsHeading: 'Rest of the Agreement',
   remains:
     'Except as changed by this Amendment, the Agreement remains in full force and unchanged. From the Amendment Date, references to the Agreement mean the Agreement as amended by this Amendment.',
+  authorityHeading: 'Authority and Confirmation',
+  authority:
+    'Each Party confirms that it has the power and authority to enter into this Amendment, that the person signing for it is authorized to do so, and that the Agreement as amended is its valid and binding obligation. The Parties ratify and confirm the Agreement as amended.',
+  noWaiverHeading: 'No Waiver',
+  noWaiverText:
+    'This Amendment does not waive any breach of the Agreement that happened before the Amendment Date, or any right or remedy that arises from one, unless it says so expressly.',
+  amendmentName: 'this Amendment',
   conflictHeading: 'Conflict',
   conflict:
     'If this Amendment conflicts with the Agreement, this Amendment prevails for the matters it deals with.',
   generalHeading: 'General',
   general:
-    'This Amendment is governed by the same law as the Agreement, and disputes about it are resolved in the same way. It may be signed in counterparts and by electronic signature, each of which counts as an original.',
+    'This Amendment is governed by the same law as the Agreement, and disputes about it are resolved in the same way. It is the whole of what the Parties have agreed about the changes it makes, and may itself be changed only in the way the Agreement allows. It binds and benefits each Party’s successors and permitted assigns. It may be signed in counterparts and by electronic signature, each of which counts as an original.',
   signatureLead: 'Signed by the Parties on the dates below.',
 });

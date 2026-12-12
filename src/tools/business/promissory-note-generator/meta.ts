@@ -7,7 +7,7 @@ export default defineTool({
   description:
     'Write a promissory note for a personal or business loan with the amount, interest, repayment schedule and security, as Word, PDF or text.',
   intro:
-    'Name the borrower and the lender, the amount lent and the interest rate, then choose how the loan is repaid: in one payment on a date, in monthly instalments, or when the lender asks. Add a grace period for late payments and, if the loan is secured, describe the property that backs it.\n\nThe note is the borrower’s written promise to repay. It updates as you type, and empty answers become blanks to complete by hand. Download a Word document to edit, a PDF to sign, or plain text.',
+    'Name the borrower and the lender, the amount lent and the interest rate, then choose how the loan is repaid: in one payment on a date, in monthly installments, or when the lender asks. Add a grace period for late payments and, if the loan is secured, describe the property that backs it.\n\nThe note is the borrower’s written promise to repay. It updates as you type, and empty answers become blanks to complete by hand. Download a Word document to edit, a PDF to sign, or plain text.',
   keywords: [
     'loan agreement template',
     'iou template',
@@ -29,7 +29,7 @@ export default defineTool({
   howItWorks: [
     'The note opens with the promise to pay, then sets out interest, repayment, early repayment, default, security, transfer, governing law and general terms.',
     'Interest is simple interest on the unpaid amount. A rate of 0 writes an interest-free note, and any rate is limited by the note to the highest the law allows.',
-    'Each repayment choice uses its own fields: a due date for one payment, an instalment amount and first date for monthly payments, and a notice period for repayment on demand.',
+    'Each repayment choice uses its own fields: a due date for one payment, an installment amount and first date for monthly payments, and a notice period for repayment on demand.',
     'Only the borrower needs to sign. You can add a line for the lender to acknowledge the note.',
   ],
   faq: [

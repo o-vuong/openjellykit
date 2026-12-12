@@ -12,11 +12,15 @@ const panels = agreementPanels({
   fileName: () => code`lease-agreement`,
   pageSize: (values) => values.pageSize,
   notice: s.notAdvice,
+  warnings, // optional: (values) => string[], cautions about these answers
 });
 
 export default function LeaseAgreementGenerator() {
   return <VisualShell fields={fields} persist="none" {...panels} />;
 }
 ```
+
+`warnings` is for what the answers themselves run into, such as a clause the chosen state does not
+enforce. Each is shown as a caution above the standing notice, and none is written into the document.
 
 Use `persist="none"`: names, addresses and terms do not belong in the page address.

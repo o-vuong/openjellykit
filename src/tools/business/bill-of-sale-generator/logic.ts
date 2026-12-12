@@ -10,6 +10,13 @@ import {
   type Agreement,
   type ClauseDraft,
 } from '@/engines/agreement-document';
+import {
+  closingClauses,
+  closingWarnings,
+  isState,
+  severabilityClause,
+  stateNotarization,
+} from '@/engines/us-contract';
 import { MAX_NAME, MAX_TEXT, type Options } from './options';
 import { s } from './strings';
 
@@ -26,6 +33,9 @@ export function buildAgreement(values: Options): Agreement {
     [values.price, s.price],
     [values.warranty, s.warranty],
     [values.governingLaw, s.governingLaw],
+    [values.notaryState, s.notaryState],
+    [values.notaryCounty, s.notaryCounty],
+    [values.lienHolder, s.lienHolder],
   ] as const) {
     checkLength(text, label, MAX_NAME);
   }
@@ -49,6 +59,20 @@ export function buildAgreement(values: Options): Agreement {
     check: s.methodCheck,
     other: s.methodOther,
   }[values.payment];
+  // A check is not money until the bank pays it, so the Seller acknowledges only the check.
+  const byCheck = values.payment === 'check';
+
+  const us = isState(values.usState);
+  const claims =
+    values.lienHolder.trim() === '' ? s.claimsNone : s.claimsLien(phrase(values.lienHolder));
+  const odometer = {
+    actual: s.odometerCertifyActual,
+    exceeds: s.odometerCertifyExceeds,
+    notActual: s.odometerCertifyNotActual,
+  }[values.odometerStatus];
+  const notary = values.notarize
+    ? stateNotarization(s.notaryDocument, values.usState, values.notaryState, values.notaryCounty)
+    : null;
 
   return {
     title,
@@ -65,15 +89,43 @@ export function buildAgreement(values: Options): Agreement {
       ...numberClauses([
         property,
         vehicle && items.length > 0 && { heading: s.extrasHeading, text: s.vehicleExtras, items },
-        vehicle && { heading: s.odometerHeading, text: s.odometerStatement },
-        { heading: s.priceHeading, text: s.priceText(phrase(values.price), method) },
-        { heading: s.titleHeading, text: s.ownership },
+        vehicle &&
+          (us
+            ? {
+                heading: s.odometerHeading,
+                text: s.odometerFederal,
+                after: `${odometer} ${s.odometerBuyer}`,
+              }
+            : { heading: s.odometerHeading, text: s.odometerStatement }),
+        {
+          heading: s.priceHeading,
+          text: byCheck
+            ? s.priceCheck(phrase(values.price))
+            : s.priceText(phrase(values.price), method),
+        },
+        {
+          heading: s.titleHeading,
+          text: byCheck ? s.ownershipCheck(claims) : s.ownership(claims),
+        },
         {
           heading: s.conditionHeading,
-          text: values.condition === 'asIs' ? s.asIsText : s.warrantyText(phrase(values.warranty)),
+          text:
+            values.condition !== 'asIs'
+              ? s.warrantyText(phrase(values.warranty))
+              : us
+                ? s.asIsUs
+                : s.asIsText,
         },
         vehicle && { heading: s.transferHeading, text: s.transferVehicle },
-        { heading: s.lawHeading, text: s.law(filled(values.governingLaw)) },
+        notary && notary.clause,
+        { heading: s.taxesHeading, text: s.taxes },
+        ...closingClauses({
+          document: s.billName,
+          usState: values.usState,
+          governingLaw: values.governingLaw,
+          courts: false,
+        }),
+        severabilityClause(s.billName),
       ]),
       { kind: 'paragraph', text: s.signatureLead },
       { kind: 'signature', party: filled(values.seller), role: s.sellerRole },
@@ -81,6 +133,10 @@ export function buildAgreement(values: Options): Agreement {
       ...(values.witness
         ? [{ kind: 'signature', party: BLANK, role: s.witnessRole } as const]
         : []),
+      ...(notary ? notary.blocks : []),
     ],
   };
 }
+
+/** What these answers run into under the chosen state's law. Shown beside the document. */
+export const warnings = (values: Options): string[] => closingWarnings(values);

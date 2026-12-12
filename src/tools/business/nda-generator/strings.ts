@@ -24,6 +24,12 @@ export const s = defineStrings('business/nda-generator', {
   term: 'Disclosure period',
   survival: 'Confidentiality lasts after it for',
   yearsUnit: 'years',
+  individual: 'A person, not a company, receives information',
+  individualHelp:
+    'Adds the notice of whistleblower immunity that United States trade secret law asks for when an individual signs.',
+  independent: 'Allow independent development',
+  independentHelp:
+    'Each side stays free to build or buy similar things, as long as it does not use the other’s information.',
   governingLaw: 'Governing law',
   lawPlaceholder: 'the State of New York',
   lawHelp: 'The country, state or province whose law and courts apply.',
@@ -55,7 +61,7 @@ export const s = defineStrings('business/nda-generator', {
     `The Disclosing Party intends to share information with the Receiving Party for the purpose of ${purpose} (the “Purpose”).`,
   definitionHeading: 'Confidential Information',
   definition:
-    '“Confidential Information” means any information that is not public, in any form, that the Disclosing Party or anyone acting for it makes available to the Receiving Party in connection with the Purpose, whether before or after the Effective Date, and that is marked as confidential or that a reasonable person would understand to be confidential from its nature or the circumstances in which it is shared. It includes business plans, financial information, customer and supplier details, products, designs, software, know-how and trade secrets, and any notes or analyses that contain or reflect them.',
+    '“Confidential Information” means any information that is not public, in any form, that the Disclosing Party or anyone acting for it makes available to the Receiving Party in connection with the Purpose, whether before or after the Effective Date, and that is marked as confidential or that a reasonable person would understand to be confidential from its nature or the circumstances in which it is shared. It includes business plans, financial information, customer and supplier details, products, designs, software, know-how and trade secrets, and any notes or analyzes that contain or reflect them.',
   exclusionsHeading: 'Exclusions',
   exclusionsLead:
     'Information is not Confidential Information if the Receiving Party can show that it:',
@@ -77,15 +83,23 @@ export const s = defineStrings('business/nda-generator', {
     'tell the Disclosing Party promptly after becoming aware of any use or disclosure of it that this Agreement does not allow.',
   obligationsTail:
     'The Receiving Party is responsible for any act or omission of the people it shares Confidential Information with that would breach this Agreement if it were the Receiving Party’s own.',
+  reverseHeading: 'No Reverse Engineering',
+  reverse:
+    'The Receiving Party shall not reverse engineer, decompile or disassemble any software, product, prototype or sample that is Confidential Information, or analyze its composition, and shall not remove any notice of confidentiality or ownership from it.',
   requiredHeading: 'Disclosure Required by Law',
   required:
-    'The Receiving Party may disclose Confidential Information to the extent required by law, regulation, a court or a stock exchange. Where the law allows, it shall first tell the Disclosing Party so that the Disclosing Party can seek to protect the information, and it shall disclose no more than is required.',
+    'The Receiving Party may disclose Confidential Information to the extent required by law, regulation, a court or a stock exchange. Where the law allows, it shall first tell the Disclosing Party so that the Disclosing Party can seek to protect the information, and it shall disclose no more than is required. Nothing in this Agreement stops anyone from reporting a suspected breach of the law to a public authority or from making any other disclosure that the law protects.',
   returnHeading: 'Return and Destruction',
   returnText:
-    'When the Disclosing Party asks, and in any case when the Purpose ends, the Receiving Party shall promptly return or destroy the Confidential Information. It may keep copies that the law requires it to keep or that sit in routine electronic backups, and those copies remain subject to this Agreement.',
-  ownershipHeading: 'No Licence or Warranty',
+    'When the Disclosing Party asks, and in any case when the Purpose ends, the Receiving Party shall promptly return or destroy the Confidential Information and, if asked, confirm in writing that it has done so. It may keep copies that the law requires it to keep or that sit in routine electronic backups, and those copies remain subject to this Agreement.',
+  ownershipHeading: 'No License or Warranty',
   ownership:
-    'All Confidential Information remains the property of the Disclosing Party. This Agreement grants no licence or other right in it beyond the use permitted for the Purpose. Confidential Information is provided as it is, without any warranty of accuracy or completeness. Neither Party is obliged to share any particular information or to enter into any further agreement.',
+    'All Confidential Information remains the property of the Disclosing Party. This Agreement grants no license or other right in it beyond the use permitted for the Purpose. Confidential Information is provided as it is, without any warranty of accuracy or completeness. Neither Party is obliged to share any particular information or to enter into any further agreement.',
+  independentHeading: 'Independent Development',
+  independentText:
+    'Each Party may already have, or may later develop or receive, information, products or plans that are similar to or compete with the other’s. Nothing in this Agreement stops a Party from doing so, or from working with others, provided it does not use or disclose the other Party’s Confidential Information in breach of this Agreement.',
+  dtsaHeading: 'Notice of Immunity',
+  dtsa: 'Under the Defend Trade Secrets Act (18 U.S.C. § 1833(b)), an individual shall not be held criminally or civilly liable under any federal or state trade secret law for the disclosure of a trade secret that is made (a) in confidence to a federal, state or local government official, either directly or indirectly, or to an attorney, solely for the purpose of reporting or investigating a suspected violation of law; or (b) in a complaint or other document filed in a lawsuit or other proceeding, if the filing is made under seal. An individual who files a lawsuit for retaliation by an employer for reporting a suspected violation of law may disclose the trade secret to the individual’s attorney and use the trade secret information in the court proceeding, if the individual files any document containing the trade secret under seal and does not disclose the trade secret, except pursuant to court order.',
   termHeading: 'Term',
   termText: (term: number, survival: number) =>
     survival === 0
@@ -98,12 +112,10 @@ export const s = defineStrings('business/nda-generator', {
     'During the period this Agreement covers, the Receiving Party shall not directly solicit for employment any employee of the Disclosing Party whom it met through the Purpose. General recruitment advertising that does not target those employees is not solicitation.',
   remediesHeading: 'Remedies',
   remedies:
-    'Unauthorised use or disclosure of Confidential Information may cause harm that money alone cannot put right. The Disclosing Party may therefore seek an injunction or other court order to prevent or stop a breach, in addition to any other remedy available to it.',
-  lawHeading: 'Governing Law',
-  law: (place: string) =>
-    `This Agreement is governed by the laws of ${place}, and the courts of ${place} have exclusive jurisdiction over any dispute arising from it.`,
+    'Unauthorized use or disclosure of Confidential Information may cause harm that money alone cannot put right. The Disclosing Party may therefore seek an injunction or other court order to prevent or stop a breach, in addition to any other remedy available to it, and without having to post a bond or other security, to the extent the law allows.',
+  agreementName: 'this Agreement',
   generalHeading: 'General',
   general:
-    'This Agreement is the entire agreement between the Parties about its subject and replaces any earlier understanding about it. It may be changed only in writing signed by both Parties. Neither Party may transfer it without the other’s written consent. If any part of it is found unenforceable, the rest remains in force. It may be signed in counterparts and by electronic signature, each of which counts as an original.',
+    'This Agreement is the entire agreement between the Parties about its subject and replaces any earlier understanding about it. It may be changed only in writing signed by both Parties. Neither Party may transfer it without the other’s written consent, which shall not be unreasonably withheld. A delay or failure to enforce a right is not a waiver of it. This Agreement binds and benefits each Party’s successors and permitted assigns. It may be signed in counterparts and by electronic signature, each of which counts as an original.',
   signatureLead: 'Signed by the Parties on the dates below.',
 });

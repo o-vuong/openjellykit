@@ -24,6 +24,8 @@ export type AgreementPanelsOptions<V extends object> = {
   pageSize?: (values: V) => PageSize;
   /** The standing notice under the preview: what the template is and is not. */
   notice: string;
+  /** Things to know about these answers, shown above the standing notice: a state rule, say. */
+  warnings?: (values: V) => string[];
   /** The preview's accessible name. Default "Agreement preview". */
   previewLabel?: string;
 };
@@ -120,6 +122,11 @@ export function agreementPanels<V extends object>(
               {pdfProblemMessage(problems)}
             </Notice>
           ) : null}
+          {(options.warnings?.(values) ?? []).map((warning) => (
+            <Notice key={warning} tone="warn" role="status">
+              {warning}
+            </Notice>
+          ))}
           <Notice tone="info">{options.notice}</Notice>
         </div>
       );

@@ -14,6 +14,7 @@ export default defineTool({
     'outlook signature',
     'apple mail signature',
     'signature template',
+    'edit html signature',
     'professional signature',
     'email footer',
     'contact card',
@@ -28,9 +29,14 @@ export default defineTool({
     'Your details become a table with inline styles and web-safe fonts, with no style sheet and no classes, because Gmail and Outlook strip both.',
     'Phone numbers become tel: links and the email address a mailto: link. Website and profile addresses must be web addresses; anything else, such as a script link, is left out with a warning.',
     'Everything you type is escaped, so a name with < or & in it shows as written and cannot turn into code.',
+    'If you already have a signature, paste its HTML or plain text and the form is filled in from it: name, role, phone numbers, email, website, social profiles, image address, accent color and font. Only text and addresses are read; none of the pasted code is run, loaded or reused.',
     'Copy signature puts formatted HTML and a plain-text version on the clipboard together, so the mail app pastes whichever it understands.',
   ],
   faq: [
+    {
+      q: 'Can I edit a signature I already have?',
+      a: 'Yes. Open “Already have a signature?”, paste its HTML code or its text, and press Fill in the form. The details are read into the controls and the signature is rebuilt in this tool’s layout, so the original design is not kept. Check each field afterwards, since a line the reader cannot place goes into the address.',
+    },
     {
       q: 'Why does my photo show as a grey box in the preview?',
       a: 'This page loads nothing from other sites, so it shows where the image will sit instead. The copied signature points to your https address, and your mail app loads the picture from there. Use a small square image, around twice the size you set, so it stays sharp on high-resolution screens.',

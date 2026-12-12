@@ -9,6 +9,13 @@ import {
   writtenDate,
   type Agreement,
 } from '@/engines/agreement-document';
+import {
+  checkCounty,
+  closingClauses,
+  closingWarnings,
+  noticesClause,
+  severabilityClause,
+} from '@/engines/us-contract';
 import { MAX_NAME, MAX_TEXT, type Options } from './options';
 import { s } from './strings';
 
@@ -27,6 +34,8 @@ export function buildAgreement(values: Options): Agreement {
     [values.provider, s.provider],
     [values.fee, s.fee],
     [values.governingLaw, s.governingLaw],
+    [values.clientLead, s.clientLead],
+    [values.providerLead, s.providerLead],
     [values.clientSigner, s.clientSigner],
     [values.providerSigner, s.providerSigner],
   ] as const) {
@@ -39,11 +48,18 @@ export function buildAgreement(values: Options): Agreement {
     [values.milestones, s.milestones],
     [values.outOfScope, s.outOfScope],
     [values.assumptions, s.assumptions],
+    [values.acceptanceCriteria, s.acceptanceCriteria],
   ] as const) {
     checkLength(text, label, MAX_TEXT);
   }
   checkWhole(values.paymentDays, s.paymentDays, 0, 120);
   checkWhole(values.acceptanceDays, s.acceptanceDays, 1, 60);
+  checkWhole(values.revisionRounds, s.revisionRounds, 0, 10);
+  checkWhole(values.warrantyDays, s.warrantyDays, 0, 365);
+  checkWhole(values.cancelDays, s.cancelDays, 0, 180);
+  checkCounty(values.county);
+  const criteria = answerLines(values.acceptanceCriteria);
+  const leads = values.clientLead.trim() !== '' || values.providerLead.trim() !== '';
   const date = writtenDate(values.effectiveDate);
   const end = writtenDate(values.endDate);
   const masterDate = writtenDate(values.masterDate);
@@ -92,7 +108,21 @@ export function buildAgreement(values: Options): Agreement {
           heading: s.feesHeading,
           text: values.feeKind === 'fixed' ? s.feesFixed(fee, due) : s.feesTime(fee, due),
         },
-        { heading: s.acceptanceHeading, text: s.acceptance(values.acceptanceDays) },
+        values.expenses && { heading: s.expensesHeading, text: s.expensesText },
+        {
+          heading: s.acceptanceHeading,
+          text: s.acceptance(values.acceptanceDays) + (criteria.length > 0 ? s.criteriaLead : ''),
+          ...(criteria.length > 0 ? { items: criteria } : {}),
+          ...(values.revisionRounds > 0 ? { after: s.revisions(values.revisionRounds) } : {}),
+        },
+        values.warrantyDays > 0 && {
+          heading: s.warrantyHeading,
+          text: s.warranty(values.warrantyDays),
+        },
+        leads && {
+          heading: s.leadsHeading,
+          text: s.leads(filled(values.clientLead), filled(values.providerLead)),
+        },
         assumptions.length > 0
           ? {
               heading: s.responsibilitiesHeading,
@@ -102,8 +132,22 @@ export function buildAgreement(values: Options): Agreement {
             }
           : { heading: s.responsibilitiesHeading, text: s.responsibilitiesOnly },
         { heading: s.changesHeading, text: s.changes },
-        standalone && { heading: s.lawHeading, text: s.law(filled(values.governingLaw)) },
+        standalone &&
+          values.cancelDays > 0 && { heading: s.cancelHeading, text: s.cancel(values.cancelDays) },
+        standalone && severabilityClause(s.sowName),
         standalone && { heading: s.generalHeading, text: s.general },
+        standalone && noticesClause(s.sowName),
+        ...(standalone
+          ? closingClauses({
+              document: s.sowName,
+              usState: values.usState,
+              governingLaw: values.governingLaw,
+              county: values.county,
+              disputes: values.disputes,
+              attorneyFees: values.attorneyFees,
+              juryWaiver: values.juryWaiver,
+            })
+          : []),
       ]),
       { kind: 'paragraph', text: s.signatureLead },
       { kind: 'signature', party: client, signer: filled(values.clientSigner) },
@@ -111,3 +155,7 @@ export function buildAgreement(values: Options): Agreement {
     ],
   };
 }
+
+/** What these answers run into under the chosen state's law. Shown beside the document. */
+export const warnings = (values: Options): string[] =>
+  values.basis === 'standalone' ? closingWarnings(values) : [];

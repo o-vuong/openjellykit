@@ -19,6 +19,7 @@ export {
   contractDate,
   filled,
   itemLabel,
+  notarization,
   numberClauses,
   partyText,
   pdfProblemMessage,

@@ -8,7 +8,7 @@ import {
   agreementToText,
   pdfProblems,
 } from '@/engines/agreement-document';
-import { buildAgreement } from './logic';
+import { buildAgreement, warnings } from './logic';
 import { fields, type Options } from './options';
 
 const defaults: Options = defaultValues(fields);
@@ -145,5 +145,41 @@ describe('Word', () => {
     expect(xml).toContain('Mutual Non-Disclosure Agreement');
     expect(xml).toContain('Łódź 株式会社 &amp; &lt;Co&gt;');
     expect(xml).toContain('England and Wales');
+  });
+});
+
+describe('United States terms', () => {
+  const us = (extra: Partial<Options>) =>
+    agreementToText(buildAgreement({ ...filledIn, ...extra }));
+
+  it('names the state, the county and the arbitration body', () => {
+    const text = us({
+      usState: 'CA',
+      county: 'Alameda',
+      disputes: 'arbitration',
+      attorneyFees: true,
+    });
+    expect(text).toContain('governed by the laws of the State of California, without regard to');
+    expect(text).toContain('administered by the American Arbitration Association');
+    expect(text).toContain('in Alameda, California');
+    expect(text).toContain('Attorneys’ Fees');
+  });
+
+  it('gives an individual the trade secret immunity notice', () => {
+    expect(us({ individual: true })).toContain('Defend Trade Secrets Act (18 U.S.C. § 1833(b))');
+    expect(us({ individual: false })).not.toContain('Defend Trade Secrets Act');
+  });
+
+  it('leaves a jury waiver out where the courts refuse it, and says so', () => {
+    const georgia: Options = { ...filledIn, usState: 'GA', juryWaiver: true };
+    expect(agreementToText(buildAgreement(georgia))).not.toMatch(/jury/i);
+    expect(warnings(georgia)).toEqual([expect.stringContaining('Georgia courts do not enforce')]);
+    const texas: Options = { ...filledIn, usState: 'TX', juryWaiver: true };
+    expect(agreementToText(buildAgreement(texas))).toMatch(/jury/i);
+    expect(warnings(texas)).toEqual([]);
+  });
+
+  it('checks the county like any other answer', () => {
+    expect(() => buildAgreement({ ...filledIn, county: 'x'.repeat(500) })).toThrow();
   });
 });

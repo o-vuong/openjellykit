@@ -4,6 +4,8 @@ const days = (count: number) => plural(count, { one: `${count} day`, other: `${c
 const businessDays = (count: number) =>
   plural(count, { one: `${count} business day`, other: `${count} business days` });
 
+const daysOf = (count: number) => plural(count, { one: `${count} day’s`, other: `${count} days’` });
+
 export const s = defineStrings('business/statement-of-work-generator', {
   // Controls
   basis: 'This statement of work',
@@ -53,6 +55,20 @@ export const s = defineStrings('business/statement-of-work-generator', {
   acceptanceDays: 'Client reviews each deliverable within',
   businessDaysUnit: 'business days',
   acceptanceHelp: 'A deliverable counts as accepted if the Client says nothing in this time.',
+  acceptanceCriteria: 'Acceptance criteria',
+  criteriaPlaceholder:
+    'Checkout completes on current Chrome, Safari and Firefox\nPages load in under two seconds',
+  revisionRounds: 'Rounds of revisions included',
+  revisionHelp: 'Per deliverable. Set to 0 to say nothing about revisions.',
+  warrantyDays: 'Provider fixes faults for',
+  warrantyHelp: 'Counted from acceptance of each deliverable. Set to 0 for no warranty period.',
+  expenses: 'Client repays approved expenses',
+  expensesHelp: 'Only expenses the Client approved in writing beforehand.',
+  clientLead: 'Client’s project lead',
+  providerLead: 'Provider’s project lead',
+  leadPlaceholder: 'Name, email',
+  cancelDays: 'Client may cancel with notice of',
+  cancelHelp: 'Set to 0 if the project cannot be canceled without a breach.',
   governingLaw: 'Governing law',
   lawPlaceholder: 'the State of New York',
   lawHelp: 'Only used when the statement of work stands alone.',
@@ -106,7 +122,23 @@ export const s = defineStrings('business/statement-of-work-generator', {
   dueWithin: (count: number) => `Each invoice is due within ${days(count)} of its date.`,
   acceptanceHeading: 'Acceptance',
   acceptance: (count: number) =>
-    `The Client shall review each Deliverable within ${businessDays(count)} of receiving it and either accept it or tell the Provider in writing how it fails to meet this SOW. The Provider shall correct any such failure and deliver it again. A Deliverable is accepted if the Client does not respond within that time or uses it in its business.`,
+    `The Client shall review each Deliverable within ${businessDays(count)} of receiving it and either accept it or tell the Provider in writing how it fails to meet this SOW. The Provider shall correct any such failure and deliver it again. A Deliverable is accepted if the Client does not respond within that time or uses it for anything other than testing.`,
+  criteriaLead: ' A Deliverable meets this SOW when it satisfies the following:',
+  revisions: (count: number) =>
+    `The fees include ${count === 1 ? 'one round' : `${count} rounds`} of revisions to each Deliverable, where a round is one consolidated set of comments from the Client. Further rounds, and changes to anything the Client has already accepted, are extra work under the Changes clause.`,
+  warrantyHeading: 'Warranty',
+  warranty: (count: number) =>
+    `For ${days(count)} after a Deliverable is accepted, the Provider shall correct, at no charge, any failure of it to meet this SOW that the Client reports in writing. This does not cover a fault caused by a change the Provider did not make, by use other than as intended, or by materials or systems the Client or a third party supplied. This is the Client’s only remedy for a Deliverable that has been accepted, apart from any remedy the law does not allow to be excluded.`,
+  expensesHeading: 'Expenses',
+  expensesText:
+    'The Client shall repay the reasonable out-of-pocket expenses the Provider incurs for the Project, provided the Client approved them in writing beforehand and the Provider supplies receipts. The Provider shall invoice them at cost, without a mark-up.',
+  leadsHeading: 'Project Leads',
+  leads: (client: string, provider: string) =>
+    `Each Party names a person to manage the Project day to day and to give and receive approvals under this SOW: for the Client, ${client}; for the Provider, ${provider}. A Party may replace its lead by written notice to the other.`,
+  cancelHeading: 'Cancellation',
+  cancel: (count: number) =>
+    `The Client may cancel this SOW by giving the Provider ${daysOf(count)} written notice. On cancellation the Client shall pay for the work done up to the end date, at the agreed rates or as a fair proportion of a fixed fee, and for any costs the Provider has reasonably committed to and cannot cancel. The Provider shall hand over the work in progress that has been paid for.`,
+  sowName: 'this SOW',
   responsibilitiesHeading: 'Assumptions and Client Responsibilities',
   responsibilitiesLead: 'This SOW is based on the following assumptions:',
   responsibilitiesTail:
@@ -116,11 +148,8 @@ export const s = defineStrings('business/statement-of-work-generator', {
   changesHeading: 'Changes',
   changes:
     'Either Party may ask for a change to this SOW. A change takes effect only when both Parties have agreed in writing what changes and its effect on the fees and the dates. The Provider need not start changed work before then.',
-  lawHeading: 'Governing Law',
-  law: (place: string) =>
-    `This SOW is governed by the laws of ${place}, and the courts of ${place} have exclusive jurisdiction over any dispute arising from it.`,
   generalHeading: 'General',
   general:
-    'The Provider acts as an independent contractor. Each Party shall keep the other’s non-public information confidential and use it only for the Project. Once paid for in full, the Deliverables belong to the Client; the Provider keeps its tools, methods and earlier work and licenses the Client to use any of them that form part of the Deliverables. Either Party may end this SOW by written notice if the other commits a serious breach and does not put it right within 14 days of being asked to, and the Client shall pay for work done up to the end date. This SOW is the entire agreement between the Parties about the Project and may be changed only in writing signed by both. It may be signed in counterparts and by electronic signature.',
+    'The Provider acts as an independent contractor. Each Party shall keep the other’s non-public information confidential and use it only for the Project. Once paid for in full, the Deliverables belong to the Client; the Provider keeps its tools, methods and earlier work and licenses the Client to use any of them that form part of the Deliverables, and shall sign any document reasonably needed to record the Client’s ownership. Neither Party is liable to the other for loss of profit or for indirect or consequential loss, and each Party’s total liability under this SOW is limited to the fees paid and payable under it; these limits do not reduce the fees the Client owes and do not apply to fraud, deliberate wrongdoing or anything the law does not allow to be limited. Either Party may end this SOW by written notice if the other commits a serious breach and does not put it right within 14 days of being asked to, and the Client shall pay for work done up to the end date. The terms on payment, ownership, confidentiality and liability continue after this SOW ends. This SOW is the entire agreement between the Parties about the Project and may be changed only in writing signed by both. It may be signed in counterparts and by electronic signature.',
   signatureLead: 'Signed by the Parties on the dates below.',
 });

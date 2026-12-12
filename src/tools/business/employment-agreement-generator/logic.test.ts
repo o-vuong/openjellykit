@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { agreementToText, pdfProblems } from '@/engines/agreement-document';
 import { ToolError } from '@/lib/errors';
 import { defaultValues } from '@/lib/fields';
-import { buildAgreement } from './logic';
+import { buildAgreement, warnings } from './logic';
 import { fields, type Options } from './options';
 
 const defaults: Options = defaultValues(fields);
@@ -32,7 +32,7 @@ describe('buildAgreement', () => {
     expect(out).toContain('The first 3 months of the employment are a probationary period');
     expect(out).toContain('Normal working hours are 40 hours a week');
     expect(out).toContain('shall pay the Employee GBP 52,000 per year, paid monthly, less tax');
-    expect(out).toContain('paid holiday under the Employer’s policies');
+    expect(out).toContain('paid vacation under the Employer’s policies');
     expect(out).toContain('giving the other 4 weeks’ written notice');
     expect(out).toContain(
       'During the probationary period, either Party may end the employment by giving 1 week’s written notice',
@@ -87,5 +87,59 @@ describe('buildAgreement', () => {
     [{ duties: 'x'.repeat(1201) }, 'Main duties is longer than 1200 characters.'],
   ])('rejects %o', (input, message) => {
     expect(() => buildAgreement({ ...filledIn, ...input })).toThrow(new ToolError(message));
+  });
+
+  it('calls probation an introductory period when the employment is at will', () => {
+    const out = text({ ...filledIn, ending: 'atWill', probationMonths: 3 });
+    expect(out).toContain('The first 3 months of the employment are an introductory period');
+    expect(out).toContain('The employment is at will during this period and after it');
+    expect(out).not.toContain('The Employer may extend the period once');
+  });
+});
+
+describe('United States terms', () => {
+  it('leaves restraints out where the state voids them, and says so', () => {
+    const values: Options = {
+      ...filledIn,
+      usState: 'CA',
+      nonCompete: true,
+      customerNonSolicit: true,
+      inventions: true,
+    };
+    const out = text(values);
+    expect(out).not.toContain('Non-Competition');
+    expect(out).not.toContain('No Solicitation of Customers');
+    expect(out).toContain('California Labor Code section 2870');
+    expect(out).toContain('Form I-9');
+    expect(warnings(values).join(' ')).toContain('non-compete agreement with a worker void');
+    expect(warnings(values).join(' ')).toContain('solicit a former employer’s customers');
+  });
+
+  it('writes the non-compete elsewhere, with a caution', () => {
+    const values: Options = {
+      ...filledIn,
+      usState: 'TX',
+      nonCompete: true,
+      nonCompeteMonths: 6,
+      nonCompeteArea: 'within 50 miles of Austin, Texas',
+    };
+    expect(text(values)).toContain('For 6 months after the employment ends');
+    expect(text(values)).toContain('within 50 miles of Austin, Texas');
+    expect(warnings(values)).toEqual([expect.stringContaining('differ sharply between states')]);
+  });
+
+  it('states the overtime class, bonus and equity, and warns about Montana', () => {
+    const out = text({
+      ...filledIn,
+      classification: 'exempt',
+      bonus: 'an annual bonus of up to 10% of base salary',
+      equity: 'an option to buy 10,000 shares of common stock',
+    });
+    expect(out).toContain('exempt from the overtime rules of the Fair Labor Standards Act');
+    expect(out).toContain('eligible for an annual bonus of up to 10% of base salary');
+    expect(out).toContain('granted an option to buy 10,000 shares of common stock');
+    expect(warnings({ ...filledIn, usState: 'MT', ending: 'atWill' })).toEqual([
+      expect.stringContaining('Montana does not allow at-will dismissal'),
+    ]);
   });
 });

@@ -9,9 +9,15 @@ supplies:
 
 - the block model: `title`, `paragraph`, `lines`, `clause`, `signature`;
 - answer helpers: `filled` and `phrase` (blanks for empty answers), `writtenDate`, `partyText`,
-  `answerLines`, `checkLength`, `checkWhole`, `numberClauses`;
-- three writers: `agreementToText`, `agreementToPdf` (Times, numbered pages, pdf-lib) and
-  `agreementToDocx` (docx). The last two load their libraries on first use;
+  `answerLines`, `checkLength`, `checkWhole`, `numberClauses`, and `notarization` (a clause that
+  makes notarization in a named place a condition, plus the notary’s certificate);
+- three writers: `agreementToText`, `agreementToPdf` (pdf-lib) and `agreementToDocx` (docx). The
+  last two load their libraries on first use and share one layout: a centred title in capitals over
+  a rule, justified Times text, clause numbers in a gutter beside Helvetica headings, lettered items
+  indented under their clause, and a footer with the title and “Page N of M”. A document with
+  numbered clauses that is signed after them gets a signature page: everything after the last clause
+  starts a new page under “Signature page”, with signature blocks side by side in two columns.
+  Letters and notices, which have no clauses, are signed where the text ends;
 - `pdfProblems`, which lists characters the PDF's standard fonts cannot draw.
 
 The interface for these documents is `@/ui/agreement`.

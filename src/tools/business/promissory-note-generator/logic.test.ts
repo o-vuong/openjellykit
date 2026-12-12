@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { agreementToText, pdfProblems } from '@/engines/agreement-document';
 import { ToolError } from '@/lib/errors';
 import { defaultValues } from '@/lib/fields';
-import { buildAgreement, rateText } from './logic';
+import { buildAgreement, rateText, warnings } from './logic';
 import { fields, type Options } from './options';
 
 const defaults: Options = defaultValues(fields);
@@ -35,7 +35,7 @@ describe('buildAgreement', () => {
   });
 
   it('follows the interest, repayment, security and signature choices', () => {
-    const instalments = text({
+    const installments = text({
       ...filledIn,
       interestRate: 5.5,
       repayment: 'installments',
@@ -45,12 +45,14 @@ describe('buildAgreement', () => {
       collateral: 'the Borrower’s 2019 Honda Civic.',
       lenderSigns: true,
     });
-    expect(instalments).toContain('simple interest at 5.5% a year');
-    expect(instalments).toContain('instalments of USD 450 each month, the first on April 1, 2026');
-    expect(instalments).toContain('is due on March 2, 2027 (the “Due Date”)');
-    expect(instalments).toContain('not made on the date it is due');
-    expect(instalments).toContain('secured by the Borrower’s 2019 Honda Civic (the “Collateral”)');
-    expect(instalments).toContain('Lender: Sam Lee\nSignature');
+    expect(installments).toContain('simple interest at 5.5% a year');
+    expect(installments).toContain(
+      'installments of USD 450 each month, the first on April 1, 2026',
+    );
+    expect(installments).toContain('is due on March 2, 2027 (the “Due Date”)');
+    expect(installments).toContain('not made on the date it is due');
+    expect(installments).toContain('secured by the Borrower’s 2019 Honda Civic (the “Collateral”)');
+    expect(installments).toContain('Lender: Sam Lee\nSignature');
     const demand = text({ ...filledIn, repayment: 'demand', demandDays: 1 });
     expect(demand).toContain('within 1 day of the Lender’s written demand');
     expect(demand).not.toContain('Due Date');
@@ -73,5 +75,61 @@ describe('buildAgreement', () => {
     }
     expect(() => buildAgreement({ ...filledIn, dueDate: 'x' })).toThrow(ToolError);
     expect(() => buildAgreement({ ...filledIn, graceDays: 61 })).toThrow(ToolError);
+  });
+
+  it('makes notarization in a named place a condition, with a certificate for the notary', () => {
+    const out = text({
+      ...filledIn,
+      notarize: true,
+      notaryState: 'Texas',
+      notaryCounty: 'Travis County',
+    });
+    expect(out).toContain(
+      'Notarization\nThis Note takes effect only when every signature on it has been acknowledged before a notary public in Travis County, Texas.',
+    );
+    expect(out).toContain('Notary’s Certificate\nPlace: Travis County, Texas');
+    expect(out).toContain('Notary Public: ____________________');
+    expect(out.trimEnd().endsWith('Seal:')).toBe(true);
+    const blank = text({ ...filledIn, notarize: true });
+    expect(blank).toContain('before a notary public in ____________________.');
+    expect(text(filledIn)).not.toContain('notary');
+    const clauses = buildAgreement({ ...filledIn, notarize: true }).blocks.filter(
+      (block) => block.kind === 'clause',
+    );
+    expect(clauses.map((block) => block.number)).toEqual(clauses.map((_, index) => index + 1));
+    expect(() => buildAgreement({ ...filledIn, notaryState: 'x'.repeat(201) })).toThrow(ToolError);
+  });
+});
+
+describe('United States terms', () => {
+  it('adds late charges, default interest and a security interest under the UCC', () => {
+    const out = text({
+      ...filledIn,
+      usState: 'TX',
+      county: 'Travis County',
+      lateCharge: 5,
+      defaultRate: 12,
+      collateral: 'a 2019 Honda Civic',
+      guarantor: true,
+      guarantorName: 'Lee Park',
+    });
+    expect(out).toContain('a late charge of 5% of that payment');
+    expect(out).toContain('bears interest at 12% a year instead of the rate above');
+    expect(out).toContain('Uniform Commercial Code as in force in the State of Texas');
+    expect(out).toContain('This is a guaranty of payment, not only of collection');
+    expect(out).toContain('Guarantor: Lee Park');
+    expect(out).toContain('Travis County, Texas');
+    expect(() => buildAgreement({ ...filledIn, lateCharge: 11 })).toThrow(ToolError);
+  });
+
+  it('warns when the rate is above the state’s general ceiling', () => {
+    expect(warnings({ ...filledIn, usState: 'CA', interestRate: 12 })).toEqual([
+      expect.stringContaining('above 10% a year'),
+    ]);
+    expect(warnings({ ...filledIn, usState: 'CA', interestRate: 5, defaultRate: 15 })).toHaveLength(
+      1,
+    );
+    expect(warnings({ ...filledIn, usState: 'CA', interestRate: 5 })).toEqual([]);
+    expect(warnings({ ...filledIn, interestRate: 50 })).toEqual([]);
   });
 });

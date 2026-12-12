@@ -1,3 +1,4 @@
+import { countyField, juryWaiverField, stateField } from '@/engines/us-contract';
 import { field, type Fields, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
@@ -42,9 +43,50 @@ export const fields = {
     help: s.demandHelp,
   }),
   graceDays: field.number(s.graceDays, 10, { min: 0, max: 60, step: 1, unit: s.daysUnit }),
+  paymentMethod: name(s.paymentMethod, s.paymentMethodPlaceholder, s.paymentMethodHelp),
+  lateCharge: field.number(s.lateCharge, 0, {
+    min: 0,
+    max: 10,
+    step: 0.5,
+    unit: s.percentOfPayment,
+    help: s.lateChargeHelp,
+  }),
+  defaultRate: field.number(s.defaultRate, 0, {
+    min: 0,
+    max: 100,
+    step: 0.01,
+    unit: s.percentPerYear,
+    help: s.defaultRateHelp,
+  }),
   collateral: name(s.collateral, s.collateralPlaceholder, s.collateralHelp),
-  governingLaw: name(s.governingLaw, s.lawPlaceholder, s.lawHelp),
+  guarantor: field.toggle(s.guarantor, false, { help: s.guarantorHelp }),
+  guarantorName: field.text(s.guarantorName, '', {
+    placeholder: s.personPlaceholder,
+    maxLength: MAX_NAME,
+    when: (values) => values.guarantor === true,
+  }),
+  usState: stateField(),
+  governingLaw: field.text(s.governingLaw, '', {
+    placeholder: s.lawPlaceholder,
+    maxLength: MAX_NAME,
+    help: s.lawHelp,
+    when: (values) => values.usState === 'none',
+  }),
+  county: countyField(),
+  juryWaiver: juryWaiverField(),
   lenderSigns: field.toggle(s.lenderSigns, false, { help: s.lenderSignsHelp }),
+  notarize: field.toggle(s.notarize, false, { help: s.notarizeHelp }),
+  notaryState: field.text(s.notaryState, '', {
+    placeholder: s.notaryStatePlaceholder,
+    maxLength: MAX_NAME,
+    help: s.notaryOnly,
+    when: (values) => values.notarize === true && values.usState === 'none',
+  }),
+  notaryCounty: field.text(s.notaryCounty, '', {
+    placeholder: s.notaryCountyPlaceholder,
+    maxLength: MAX_NAME,
+    when: (values) => values.notarize === true,
+  }),
   pageSize: field.segmented(s.pageSize, { letter: s.letter, a4: s.a4 }, 'letter'),
 } satisfies Fields;
 

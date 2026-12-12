@@ -28,7 +28,7 @@ export default defineTool({
   ],
   howItWorks: [
     'The agreement is assembled from a fixed set of clauses: services, term, fees and payment, expenses, independent contractor status, work product, confidentiality, warranties, liability, termination, governing law and general terms.',
-    'With ownership set to Client, the work passes to the client once it is paid for and the contractor keeps its own tools and know-how. Set to Contractor, the contractor keeps the work and the client receives a permanent licence to use it.',
+    'With ownership set to Client, the work passes to the client once it is paid for and the contractor keeps its own tools and know-how. Set to Contractor, the contractor keeps the work and the client receives a permanent license to use it.',
     'Optional clauses are numbered in sequence when switched on, so the numbering never has gaps.',
     'The Word and PDF files are built in this tab. The PDF uses the standard Times font, which covers Western European letters only; for other scripts, use the Word download.',
   ],
@@ -39,7 +39,7 @@ export default defineTool({
     },
     {
       q: 'Who should own the finished work?',
-      a: 'Clients usually expect to own what they pay for, and that is the default here. Contractors who reuse their work across clients, such as photographers or template designers, often keep ownership and grant a licence instead.',
+      a: 'Clients usually expect to own what they pay for, and that is the default here. Contractors who reuse their work across clients, such as photographers or template designers, often keep ownership and grant a license instead.',
     },
     {
       q: 'Can I change the wording?',

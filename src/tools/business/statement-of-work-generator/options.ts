@@ -1,4 +1,13 @@
+import {
+  attorneyFeesField,
+  countyField,
+  disputesField,
+  juryWaiverField,
+  stateField,
+} from '@/engines/us-contract';
 import { field, type Fields, type FieldValues } from '@/lib/fields';
+
+const standalone = (values: Record<string, unknown>) => values.basis === 'standalone';
 import { s } from './strings';
 
 export const MAX_NAME = 200;
@@ -51,11 +60,48 @@ export const fields = {
     unit: s.businessDaysUnit,
     help: s.acceptanceHelp,
   }),
+  acceptanceCriteria: list(s.acceptanceCriteria, s.criteriaPlaceholder, s.optionalListHelp),
+  revisionRounds: field.number(s.revisionRounds, 2, {
+    min: 0,
+    max: 10,
+    step: 1,
+    help: s.revisionHelp,
+  }),
+  warrantyDays: field.number(s.warrantyDays, 30, {
+    min: 0,
+    max: 365,
+    step: 1,
+    unit: s.daysUnit,
+    help: s.warrantyHelp,
+  }),
+  expenses: field.toggle(s.expenses, false, { help: s.expensesHelp }),
+  clientLead: field.text(s.clientLead, '', { placeholder: s.leadPlaceholder, maxLength: MAX_NAME }),
+  providerLead: field.text(s.providerLead, '', {
+    placeholder: s.leadPlaceholder,
+    maxLength: MAX_NAME,
+  }),
+  cancelDays: field.number(s.cancelDays, 0, {
+    min: 0,
+    max: 180,
+    step: 1,
+    unit: s.daysUnit,
+    help: s.cancelHelp,
+    when: standalone,
+  }),
+  usState: { ...stateField(), when: standalone },
   governingLaw: field.text(s.governingLaw, '', {
     placeholder: s.lawPlaceholder,
     maxLength: MAX_NAME,
     help: s.lawHelp,
+    when: (values) => standalone(values) && values.usState === 'none',
   }),
+  county: { ...countyField(), when: (values) => standalone(values) && values.usState !== 'none' },
+  disputes: { ...disputesField(true), when: standalone },
+  attorneyFees: { ...attorneyFeesField(), when: standalone },
+  juryWaiver: {
+    ...juryWaiverField(),
+    when: (values) => standalone(values) && values.disputes !== 'arbitration',
+  },
   clientSigner: field.text(s.clientSigner, '', {
     placeholder: s.signerPlaceholder,
     maxLength: MAX_NAME,

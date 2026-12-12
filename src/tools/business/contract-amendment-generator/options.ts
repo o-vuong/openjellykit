@@ -24,6 +24,7 @@ export const fields = {
     'none',
   ),
   effectiveDate: date(s.effectiveDate, s.dateHelp),
+  changesEffective: date(s.changesEffective, s.changesEffectiveHelp),
   changes: field.text(s.changes, '', {
     multiline: true,
     maxLength: MAX_TEXT,
@@ -35,6 +36,7 @@ export const fields = {
     placeholder: s.reasonPlaceholder,
     help: s.reasonHelp,
   }),
+  noWaiver: field.toggle(s.noWaiver, true, { help: s.noWaiverHelp }),
   firstSigner: name(s.firstSigner, s.signerPlaceholder),
   secondSigner: name(s.secondSigner, s.signerPlaceholder),
   pageSize: field.segmented(s.pageSize, { letter: s.letter, a4: s.a4 }, 'letter'),

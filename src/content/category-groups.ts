@@ -914,6 +914,8 @@ export const categoryGroups: Readonly<Record<CategoryId, readonly CategoryGroup[
         'lease-agreement-generator',
         'promissory-note-generator',
         'bill-of-sale-generator',
+        'power-of-attorney-generator',
+        'healthcare-power-of-attorney-generator',
         'demand-letter-generator',
         'public-records-request',
         'privacy-policy-generator',

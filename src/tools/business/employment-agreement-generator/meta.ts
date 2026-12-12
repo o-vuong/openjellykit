@@ -43,7 +43,7 @@ export default defineTool({
     },
     {
       q: 'What is the difference between this and an offer letter?',
-      a: 'An offer letter invites someone to take the job and summarises the main terms. The employment agreement is the full contract both sides sign. Some employers use only one of the two.',
+      a: 'An offer letter invites someone to take the job and summarizes the main terms. The employment agreement is the full contract both sides sign. Some employers use only one of the two.',
     },
     {
       q: 'Are the employee’s details stored or sent anywhere?',
