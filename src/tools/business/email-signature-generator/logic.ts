@@ -65,7 +65,7 @@ export function displayUrl(href: string): string {
 }
 
 export function isEmail(value: string): boolean {
-  return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/u.test(value.trim());
+  return /^[^\s@<>"?#]+@[^\s@<>"?#]+\.[^\s@<>"?#]+$/u.test(value.trim());
 }
 
 /** A tel: link for a phone number as written, keeping a leading + and the digits. */
