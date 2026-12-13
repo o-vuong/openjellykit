@@ -50,6 +50,8 @@
     "indexnow": "node scripts/indexnow.mjs",
     "sitemap:lastmod": "node scripts/sitemap-lastmod.mjs",
     "check:deploy": "node scripts/check-deploy.mjs",
+    "cloudflare:headers": "node scripts/cloudflare-headers.mjs",
+    "deploy:cloudflare": "pnpm build && pnpm cloudflare:headers && cf deploy out",
     "guard:tool-branch": "node scripts/guard-tool-branch.mjs"
   },
   "dependencies": {
@@ -171,6 +173,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/turndown": "^5.0.6",
     "@types/utif": "^3.0.6",
+    "cf": "1.1.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.0",
     "eslint-config-prettier": "^10.1.9",

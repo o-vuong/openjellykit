@@ -1036,6 +1036,12 @@ serve `out/` with directory indexes, `404.html` as the not-found page, the heade
 `vercel.json`, and `application/wasm` for `.wasm` files. `/sw.js` must not be cached without
 revalidation (`vercel.json` sets `no-cache` on it).
 
+On Cloudflare, `pnpm deploy:cloudflare` deploys `out/` as a Worker with static assets and no
+script (`cloudflare.config.ts`). `scripts/cloudflare-headers.mjs` translates the `vercel.json`
+header rules into `out/_headers` before the upload, so `vercel.json` stays the one source of the
+headers. `htmlHandling: "auto-trailing-slash"` matches `trailingSlash: true`, and
+`notFoundHandling: "404-page"` serves `out/404.html`.
+
 After every production deploy, run `pnpm check:deploy https://<host>`. It fails unless `/sw.js`
 answers 200 with a revalidating `Cache-Control`, and the home page and a tool page end with the
 offline annotation. Every local suite serves `out/` and cannot see what the host does. For a

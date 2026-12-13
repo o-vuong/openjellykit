@@ -64,6 +64,7 @@ Copy `.env.example` to `.env.local` (values are read at build time):
 `pnpm build` writes a complete static site to `out/`.
 
 - **Vercel:** `vercel.json` configures the build command, serves `out/` directly (`"framework": null`), and attaches the security headers (`CSP`, `COOP`, `CORP`, `HSTS`, `Permissions-Policy`, `/sw.js` `no-cache`).
+- **Cloudflare Workers:** `pnpm deploy:cloudflare` builds, writes `out/_headers` from `vercel.json`, and uploads `out/` as an assets-only Worker configured by `cloudflare.config.ts` (trailing-slash HTML handling, `404.html` as the not-found page). Sign in first with `pnpm exec cf auth login`, or set `CLOUDFLARE_API_TOKEN` in CI. Set `NEXT_PUBLIC_SITE_URL` (and `NEXT_PUBLIC_ALLOW_INDEXING`) in the build environment.
 - **Other static hosts:** Serve `out/` with directory indexes, `404.html`, `application/wasm` for `.wasm`, and the headers from `vercel.json`. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#deploying).
 - **Verify a live deploy:** Run `pnpm check:deploy https://<your-host>` to confirm `/sw.js` revalidation headers and offline annotations.
 
