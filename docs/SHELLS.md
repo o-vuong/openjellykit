@@ -585,7 +585,7 @@ Render nothing until there is a run to speak of: the bar has no empty state.
 
 Import it as `LazyResultBar`, as above and as the shells do. The bar is only needed once a tool has
 made something, so its code is fetched on demand and is not part of what the page downloads to
-start with (`pnpm weight` holds every tool page to a budget). Call `preloadResultBar()` when a
+start with (`pnpm weight` compares every tool page with a budget). Call `preloadResultBar()` when a
 result becomes likely, such as when a file is added, so the bar is there by the time the run ends;
 never on mount. If the code arrives after a run has finished, the bar still brings a phone to the
 result; if it cannot be fetched at all, a notice says so and offers to try again.

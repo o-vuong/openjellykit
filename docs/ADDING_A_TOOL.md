@@ -705,13 +705,14 @@ uses it, at the moment it is needed.
 The libraries in [DEPENDENCIES.md](./DEPENDENCIES.md) are already installed. **Do not add
 dependencies in a tool branch**; see [When the kit is not enough](#when-the-kit-is-not-enough).
 
-This is enforced twice. `pnpm weight`, the last step of `pnpm check`, measures the JavaScript your
-tool's page names in the build and fails when the tool's own share is over budget (42 KB gzipped,
+This is checked twice, as a report: a page over budget is a warning, never a failure (`pnpm weight
+--strict` fails instead). `pnpm weight`, the last step of `pnpm check`, measures the JavaScript your
+tool's page names in the build and warns when the tool's own share is over budget (42 KB gzipped,
 on top of the code every page shares; the exact figures are in `page-weight.config.json`). The
 table it prints shows your page. If it is over, something heavy is being imported at the top of a
 file: move the import inside the function that needs it. `pnpm e2e` then opens your page in a
-browser and counts every script it fetched before anyone touched it, against the same budget. A
-lazy import that runs as soon as the page mounts (in an effect, or to compute the output shown on
+browser and counts every script it fetched before anyone touched it, against the same budget, and notes
+any overage on the test. A lazy import that runs as soon as the page mounts (in an effect, or to compute the output shown on
 load) counts there, so load heavy code on an action, not on arrival. Do not edit the budget.
 
 **Never import a module only for what it does when it loads** (`import './setup';`). The project
@@ -984,7 +985,7 @@ files.
       Safari's engine and Firefox; a missing browser feature is reported in words.
 - [ ] The folder is `category/slug`, and every `related` id points to a real tool id.
 - [ ] `pnpm test:tool` and `pnpm e2e:tool` pass for your tools.
-- [ ] `pnpm check` passes, including the page-weight budget at its end.
+- [ ] `pnpm check` passes, and the page-weight report at its end shows no warning for your tools.
 - [ ] `pnpm guard:tool-branch --allow <category>` passes: nothing outside your tool folders (and
       any engines named with `--engine`) changed.
 

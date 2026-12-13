@@ -44,7 +44,7 @@ vendor/                 the one dependency installed from a committed tarball (x
 vendor-manifest.json    size and SHA-256 of every file under public/vendor/
 e2e/                    Playwright specs shared by the whole site (a tool's own is tool.e2e.ts)
 planning/               the build plan: data and notes, never shipped (planning/README.md)
-page-weight.config.json the JavaScript budgets enforced by `pnpm weight`
+page-weight.config.json the JavaScript budgets reported by `pnpm weight`
 public/vendor/          engine assets copied from node_modules (gitignored)
 public/notices/         one licence notice per package, generated (gitignored)
 ```
@@ -282,6 +282,9 @@ is running).
 
 ## Page weight
 
+The budgets are a report, not a gate: a page over budget prints a warning and is noted on its
+smoke test, but nothing fails. `pnpm weight --strict` restores the failing check.
+
 `pnpm weight` (`scripts/page-weight.mjs`, the last step of `pnpm check`, and run in CI on both
 builds) measures, from `out/`, the JavaScript each page names: every `<script src>` in the page's
 HTML, plus, on a tool page, the chunks the tool host loads as soon as it mounts. Figures are gzip at
@@ -291,7 +294,7 @@ code a tool imports on first use, CSS and fonts.
 Reading the build cannot tell an `import()` that waits for a click from one that runs as soon as the
 page mounts (in an effect, or to compute the output shown on load), nor see a worker or engine
 started on load. So the smoke test (`e2e/smoke.spec.ts`, at desktop width) also counts every
-same-origin script the browser fetched on each page before any interaction and holds that to the
+same-origin script the browser fetched on each page before any interaction and compares that with the
 same budgets (`checkLoaded` in `scripts/page-weight.mjs`). A page that really must load more on
 arrival gets an entry under `exceptions` in `page-weight.config.json`, with the measurement and the
 reason; the password generator has one, for the strength checker that scores the password shown

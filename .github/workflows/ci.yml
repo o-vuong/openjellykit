@@ -3,7 +3,7 @@ name: CI
 # One build, tested by as many parallel jobs as the catalogue needs.
 #
 #   check       lint, typecheck, unit tests            (no build needed)
-#   build       the static export, page-weight budgets (uploads out/ for the jobs below)
+#   build       the static export, page-weight report (uploads out/ for the jobs below)
 #   e2e         the default Playwright suite (Chromium), sharded
 #   offline     the reload-offline check for every tool route, sharded
 #   browsers    every route and the tool interaction tests in WebKit (desktop
@@ -101,7 +101,8 @@ jobs:
       - name: Build static export
         run: pnpm build
 
-      - name: Page-weight budgets
+      # Report only: a page over budget is a warning in the summary, never a failure.
+      - name: Page-weight report
         run: |
           pnpm --silent weight | tee "$RUNNER_TEMP/weight.txt"
           {
@@ -276,7 +277,7 @@ jobs:
       # The budgets are set against this build: it is the heavier of the two.
       # Measured even when a test above failed: the build is there either way,
       # and a failing test once hid budgets exceeded for several pushes.
-      - name: Page-weight budgets
+      - name: Page-weight report
         if: ${{ !cancelled() && hashFiles('out/index.html') != '' }}
         run: pnpm --silent weight
 

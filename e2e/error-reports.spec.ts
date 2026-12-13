@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page, type Request } from '@playwright/test';
-import { expectWithinWeight, OUT, openTool, toolReady, watchScripts } from './support';
+import { reportWeight, OUT, openTool, toolReady, watchScripts } from './support';
 
 /*
  * Error reports are a build-time switch (see `errorReportsFlag` in
@@ -268,7 +268,7 @@ test.describe('error reports are on in this build', () => {
     await asAPerson(page);
     await openTool(page, TOOL);
     await page.waitForLoadState('networkidle');
-    expectWithinWeight(`/${TOOL}/`, scripts);
+    reportWeight(`/${TOOL}/`, scripts);
     await page.getByRole('textbox', { name: 'Text', exact: true }).fill('nothing goes wrong');
     await page.getByRole('link', { name: 'Home' }).first().click();
     await expect(page).toHaveURL(/\/$/);

@@ -1,4 +1,4 @@
-/** Types for page-weight.mjs, so the end-to-end tests can hold loaded pages to the budgets. */
+/** Types for page-weight.mjs, so the end-to-end tests can compare loaded pages with the budgets. */
 export function loadBudgets(root?: string): {
   shared: { total: number };
   home: { total: number };

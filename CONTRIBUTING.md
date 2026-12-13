@@ -28,7 +28,7 @@ Before opening a pull request, run:
 pnpm check
 ```
 
-`pnpm check` runs ESLint (zero warnings), Prettier, TypeScript strict typechecking, the licence gate (`pnpm licenses:check`), unit tests, a full static production build, and page-weight budget checks.
+`pnpm check` runs ESLint (zero warnings), Prettier, TypeScript strict typechecking, the licence gate (`pnpm licenses:check`), unit tests, a full static production build, and a page-weight report (over budget warns, never fails).
 
 For tool-only branches, also verify branch boundaries:
 
@@ -41,5 +41,5 @@ pnpm guard:tool-branch --allow <category>
 - **100% client-side:** Tools and engines must never make network requests. ESLint enforces a strict ban on `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `RTCPeerConnection`, `WebTransport`, and `sendBeacon` inside `src/tools/` and `src/engines/`.
 - **Permissive licensing:** All bundled dependencies must carry an approved permissive licence (see [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) and `scripts/licenses/policy.mjs`). Any dependency change must pass `pnpm licenses:check`.
 - **Strings & i18n readiness:** All user-facing copy inside a tool belongs in its `strings.ts` table, and the product name lives only in `src/site.config.ts`.
-- **Page-weight budgets:** Keep heavy libraries behind dynamic `import()` so initial page weight stays within `page-weight.config.json`.
+- **Page-weight budgets:** Keep heavy libraries behind dynamic `import()` so initial page weight stays within `page-weight.config.json`. `pnpm weight` warns when a page is over; `pnpm weight --strict` fails instead.
 - **Tests:** Include unit tests (`logic.test.ts`) covering edge cases, invalid inputs, and error messages.

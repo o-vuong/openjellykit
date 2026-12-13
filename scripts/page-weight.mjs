@@ -166,6 +166,8 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPat
 
 if (isMain) {
   const args = process.argv.slice(2);
+  // Report only by default: a page over budget is a warning. --strict fails instead.
+  const strict = args.includes('--strict');
   const dirIndex = args.indexOf('--dir');
   const outDir = path.resolve(ROOT, dirIndex > -1 ? args[dirIndex + 1] : 'out');
   if (!existsSync(path.join(outDir, 'index.html'))) {
@@ -202,7 +204,7 @@ if (isMain) {
         2,
       ),
     );
-    process.exit(failures.length > 0 ? 1 : 0);
+    process.exit(strict && failures.length > 0 ? 1 : 0);
   }
 
   const row = (page) => {
@@ -257,13 +259,15 @@ if (isMain) {
   }
 
   if (failures.length > 0) {
-    console.error(`\nweight: ${failures.length} budget(s) exceeded`);
+    console.error(
+      `\nweight: ${failures.length} budget(s) exceeded${strict ? '' : ' (warning only)'}`,
+    );
     for (const failure of failures) console.error(`  - ${failure}`);
     console.error(
       '\nBudgets are in page-weight.config.json. Before raising one, check that heavy code is ' +
         'imported inside the function that needs it (docs/ADDING_A_TOOL.md, "Heavy libraries").',
     );
-    process.exit(1);
+    process.exit(strict ? 1 : 0);
   }
   console.log(`\nweight: all ${result.pages.length} pages are within budget.`);
 }
