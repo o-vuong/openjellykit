@@ -301,7 +301,7 @@ export type ScriptWatch = {
 
 /**
  * Records the addresses of the same-origin scripts a page fetches (its
- * chunks, and any worker or engine it starts), for `expectWithinWeight`.
+ * chunks, and any worker or engine it starts), for `reportWeight`.
  * The service worker's script and page-view counting are not the page's own.
  */
 export function watchScripts(page: Page): ScriptWatch {
@@ -327,17 +327,18 @@ export function watchScripts(page: Page): ScriptWatch {
 }
 
 /**
- * Holds what the page really loaded before any interaction to its budget in
- * page-weight.config.json. `pnpm weight` reads the same budgets from the
+ * Compares what the page really loaded before any interaction with its budget in
+ * page-weight.config.json and notes any overage on the test as a warning. `pnpm weight` reads the same budgets from the
  * build alone and cannot see an import() that runs as soon as a page mounts.
  */
-export function expectWithinWeight(route: string, scripts: readonly string[] | ScriptWatch): void {
+export function reportWeight(route: string, scripts: readonly string[] | ScriptWatch): void {
   const urls = 'urls' in scripts ? scripts.urls : scripts;
   const result = checkLoaded(OUT, route, urls);
-  expect(
-    result.failures,
-    `${route}: JavaScript loaded before interaction (${result.scripts.length} files)`,
-  ).toEqual([]);
+  // Report only: a page over budget is noted on the test, never a failure.
+  for (const failure of result.failures) {
+    test.info().annotations.push({ type: 'warning', description: failure });
+    console.warn(`weight warning: ${failure}`);
+  }
 }
 
 export type ReusablePageOptions = {

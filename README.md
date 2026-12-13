@@ -8,7 +8,7 @@ Every tool runs 100% on your device in the browser—no uploads, no accounts, an
 
 - **Privacy by construction:** A strict Content Security Policy (`connect-src 'self' blob: data:`) and ESLint rules prevent tool and engine code from calling network APIs.
 - **Works offline:** A service worker caches each page you visit along with its JavaScript chunks and self-hosted WebAssembly engines (`pdf.js`, `Tesseract.js`, `qpdf`, `libheif`, `LAME`).
-- **Fast static export:** Built with Next.js (`output: 'export'`), strict per-route JavaScript weight budgets (`page-weight.config.json`), and zero-JS static tool chrome.
+- **Fast static export:** Built with Next.js (`output: 'export'`), per-route JavaScript weight budgets, reported on every build (`page-weight.config.json`), and zero-JS static tool chrome.
 - **Automated licence compliance:** Every shipped dependency is verified by `pnpm licenses:check` and published on `/licenses/`. LGPL WebAssembly codecs (`LAME`, `libheif-js`) are served strictly as unmodified separate files under `/vendor/`, never bundled into application chunks.
 
 ## Getting started
@@ -30,7 +30,7 @@ pnpm e2e:browsers  # WebKit (desktop, iPhone) and Firefox suites against out/
 pnpm e2e:offline   # verify every tool route reloads offline
 pnpm e2e:affected  # build, then run only browser tests affected by your diff
 pnpm serve         # serve out/ on http://localhost:4173 with production headers
-pnpm weight        # check JavaScript weight budgets in out/
+pnpm weight        # report JavaScript weight against budgets in out/ (--strict fails when over)
 pnpm site-health   # validate headings, meta ranges, canonicals, and JSON-LD in out/
 ```
 

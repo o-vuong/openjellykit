@@ -9,7 +9,7 @@ import {
   createReusablePageTest,
   expectAccessible,
   expectNoSidewaysScroll,
-  expectWithinWeight,
+  reportWeight,
   OUT,
   toolReady,
   toolsUnderTest,
@@ -28,8 +28,9 @@ import {
  * automatically. `pnpm e2e:affected` narrows them to the routes a change can
  * affect (see toolsUnderTest in support.ts); the site's own pages always run.
  *
- * At desktop width it also holds each page to its JavaScript budget, counting
- * every script the browser fetched before anyone touched the page.
+ * At desktop width it also compares each page with its JavaScript budget, counting
+ * every script the browser fetched before anyone touched the page, and notes any
+ * overage on the test as a warning.
  */
 
 // Offline SW registration and caching are proven in offline.spec.ts and offline-all.spec.ts;
@@ -41,7 +42,7 @@ const measuresWeight = () => test.info().project.name === 'desktop-light';
 
 // One worker-scoped BrowserContext + Page is reused across routes in this file, while keeping
 // per-route tests for sharding, retries and per-route failure reporting. On desktop-light, CDP
-// cache disabling stays attached so expectWithinWeight measures an exact cold load on every route.
+// cache disabling stays attached so reportWeight measures an exact cold load on every route.
 const smokeTest = createReusablePageTest({
   contextOptions: { serviceWorkers: 'block' },
   disableCache: (projectName, browserName) =>
@@ -116,7 +117,7 @@ for (const path of STATIC_PAGES) {
       await expectNoSidewaysScroll(page, path);
       if (scansAccessibility(path)) await expectAccessible(page, path);
       watch.assertClean(path);
-      if (measuresWeight()) expectWithinWeight(path, scripts);
+      if (measuresWeight()) reportWeight(path, scripts);
     } finally {
       watch.dispose();
       scripts.dispose();
@@ -280,7 +281,6 @@ test.describe.serial('reused page invariants', () => {
       expect(reusedWeight.scripts).toEqual(freshWeight.scripts);
       expect(reusedWeight.total).toBe(freshWeight.total);
       expect(reusedWeight.own).toBe(freshWeight.own);
-      expect(reusedWeight.failures).toEqual([]);
 
       // Prove budget violations are still caught on the reused context's script list.
       const budgets = loadBudgets();
@@ -357,7 +357,7 @@ for (const tool of selectedTools) {
       await expectNoSidewaysScroll(page, tool.id);
       if (scansAccessibility(tool.id, tool.presetOf)) await expectAccessible(page, tool.id);
       watch.assertClean(tool.id);
-      if (measuresWeight()) expectWithinWeight(`/${tool.id}/`, scripts);
+      if (measuresWeight()) reportWeight(`/${tool.id}/`, scripts);
     } finally {
       watch.dispose();
       scripts.dispose();

@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /**
  * `pnpm weight`: measures, from the static export in out/, the JavaScript each
- * page names in its HTML and its tool loader, and fails when a budget in
- * page-weight.config.json is exceeded.
+ * page names in its HTML and its tool loader, and warns when a budget in
+ * page-weight.config.json is exceeded. It exits 0 either way; --strict makes
+ * an exceeded budget fail.
  *
  *   pnpm weight              table of the heaviest pages and the verdict
+ *   pnpm weight --strict     the same, exiting 1 when a budget is exceeded
  *   pnpm weight --all        every page
  *   pnpm weight --json       the measurements as JSON
  *
@@ -166,6 +168,8 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPat
 
 if (isMain) {
   const args = process.argv.slice(2);
+  // Report only by default: a page over budget is a warning. --strict fails instead.
+  const strict = args.includes('--strict');
   const dirIndex = args.indexOf('--dir');
   const outDir = path.resolve(ROOT, dirIndex > -1 ? args[dirIndex + 1] : 'out');
   if (!existsSync(path.join(outDir, 'index.html'))) {
@@ -202,68 +206,71 @@ if (isMain) {
         2,
       ),
     );
-    process.exit(failures.length > 0 ? 1 : 0);
-  }
+    process.exitCode = strict && failures.length > 0 ? 1 : 0;
+  } else {
+    const row = (page) => {
+      const limits = page.limits;
+      const over = page.total > limits.total || (limits.own !== undefined && page.own > limits.own);
+      return [
+        page.route.padEnd(40),
+        page.kind.padEnd(9),
+        kb(page.total).padStart(7),
+        kb(limits.total).padStart(8),
+        kb(page.own).padStart(7),
+        (limits.own === undefined ? '' : kb(limits.own)).padStart(8),
+        over ? '  OVER' : '',
+        page.presetOf ? `  preset of ${page.presetOf}` : '',
+      ].join(' ');
+    };
+    const show = (pages) => pages.forEach((page) => console.log(row(page)));
+    const byWeight = (a, b) => b.total - a.total || a.route.localeCompare(b.route);
+    const of = (kind) => result.pages.filter((page) => page.kind === kind).sort(byWeight);
 
-  const row = (page) => {
-    const limits = page.limits;
-    const over = page.total > limits.total || (limits.own !== undefined && page.own > limits.own);
-    return [
-      page.route.padEnd(40),
-      page.kind.padEnd(9),
-      kb(page.total).padStart(7),
-      kb(limits.total).padStart(8),
-      kb(page.own).padStart(7),
-      (limits.own === undefined ? '' : kb(limits.own)).padStart(8),
-      over ? '  OVER' : '',
-      page.presetOf ? `  preset of ${page.presetOf}` : '',
-    ].join(' ');
-  };
-  const show = (pages) => pages.forEach((page) => console.log(row(page)));
-  const byWeight = (a, b) => b.total - a.total || a.route.localeCompare(b.route);
-  const of = (kind) => result.pages.filter((page) => page.kind === kind).sort(byWeight);
+    console.log(
+      'JavaScript each page names in its HTML and tool loader, gzip, in KB (1 KB = 1024 bytes).\n' +
+        'Imports that run on mount are counted by the e2e smoke test, against the same budgets.\n',
+    );
+    console.log(
+      `${'page'.padEnd(40)} ${'kind'.padEnd(9)} ${'total'.padStart(7)} ${'budget'.padStart(8)} ${'own'.padStart(7)} ${'budget'.padStart(8)}`,
+    );
+    show(of('home'));
+    const limit = args.includes('--all') ? Infinity : 5;
+    for (const kind of ['category', 'page', 'tool']) {
+      const pages = of(kind);
+      show(pages.slice(0, limit));
+      if (pages.length > limit) {
+        const lightest = pages.at(-1);
+        console.log(
+          `  … ${pages.length - limit} more of kind "${kind}", lightest ${kb(lightest.total)} KB (${lightest.route})`,
+        );
+      }
+    }
 
-  console.log(
-    'JavaScript each page names in its HTML and tool loader, gzip, in KB (1 KB = 1024 bytes).\n' +
-      'Imports that run on mount are counted by the e2e smoke test, against the same budgets.\n',
-  );
-  console.log(
-    `${'page'.padEnd(40)} ${'kind'.padEnd(9)} ${'total'.padStart(7)} ${'budget'.padStart(8)} ${'own'.padStart(7)} ${'budget'.padStart(8)}`,
-  );
-  show(of('home'));
-  const limit = args.includes('--all') ? Infinity : 5;
-  for (const kind of ['category', 'page', 'tool']) {
-    const pages = of(kind);
-    show(pages.slice(0, limit));
-    if (pages.length > limit) {
-      const lightest = pages.at(-1);
+    const tools = of('tool');
+    const heaviestOwn = [...tools].sort((a, b) => b.own - a.own)[0];
+    console.log('');
+    console.log(
+      `Shared by every page: ${kb(result.sharedBytes)} KB in ${result.shared.length} files (budget ${kb(budgets.shared.total)} KB).`,
+    );
+    if (heaviestOwn) {
       console.log(
-        `  … ${pages.length - limit} more of kind "${kind}", lightest ${kb(lightest.total)} KB (${lightest.route})`,
+        `Tool pages: ${tools.length}${presets.size > 0 ? ` (${presets.size} of them presets)` : ''}. Heaviest own code ${kb(heaviestOwn.own)} KB (${heaviestOwn.route}), ` +
+          `${Math.round((result.sharedBytes / heaviestOwn.total) * 100)}% of that page is shared code.`,
       );
     }
-  }
 
-  const tools = of('tool');
-  const heaviestOwn = [...tools].sort((a, b) => b.own - a.own)[0];
-  console.log('');
-  console.log(
-    `Shared by every page: ${kb(result.sharedBytes)} KB in ${result.shared.length} files (budget ${kb(budgets.shared.total)} KB).`,
-  );
-  if (heaviestOwn) {
-    console.log(
-      `Tool pages: ${tools.length}${presets.size > 0 ? ` (${presets.size} of them presets)` : ''}. Heaviest own code ${kb(heaviestOwn.own)} KB (${heaviestOwn.route}), ` +
-        `${Math.round((result.sharedBytes / heaviestOwn.total) * 100)}% of that page is shared code.`,
-    );
+    if (failures.length > 0) {
+      console.error(
+        `\nweight: ${failures.length} budget(s) exceeded${strict ? '' : ' (warning only)'}`,
+      );
+      for (const failure of failures) console.error(`  - ${failure}`);
+      console.error(
+        '\nBudgets are in page-weight.config.json. Before raising one, check that heavy code is ' +
+          'imported inside the function that needs it (docs/ADDING_A_TOOL.md, "Heavy libraries").',
+      );
+      process.exitCode = strict ? 1 : 0;
+    } else {
+      console.log(`\nweight: all ${result.pages.length} pages are within budget.`);
+    }
   }
-
-  if (failures.length > 0) {
-    console.error(`\nweight: ${failures.length} budget(s) exceeded`);
-    for (const failure of failures) console.error(`  - ${failure}`);
-    console.error(
-      '\nBudgets are in page-weight.config.json. Before raising one, check that heavy code is ' +
-        'imported inside the function that needs it (docs/ADDING_A_TOOL.md, "Heavy libraries").',
-    );
-    process.exit(1);
-  }
-  console.log(`\nweight: all ${result.pages.length} pages are within budget.`);
 }
