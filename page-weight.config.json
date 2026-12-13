@@ -1,7 +1,7 @@
 {
   "about": [
     "Budgets for the JavaScript a page downloads before anyone interacts with it.",
-    "Enforced by `pnpm weight` (scripts/page-weight.mjs), which is part of `pnpm check` and CI.",
+    "Reported by `pnpm weight` (scripts/page-weight.mjs), part of `pnpm check` and CI: over budget warns, `--strict` fails.",
     "All figures are gzip bytes at level 9; 1 KB is 1024 bytes. See docs/ARCHITECTURE.md, 'Page weight'.",
     "Each budget is the heaviest page of its kind in the production build (page-view counting on),",
     "plus roughly 1.5 KB of room. Raise one only together with the measurement that justifies it.",

@@ -104,7 +104,7 @@ jobs:
       # Report only: a page over budget is a warning in the summary, never a failure.
       - name: Page-weight report
         run: |
-          pnpm --silent weight | tee "$RUNNER_TEMP/weight.txt"
+          pnpm --silent weight 2>&1 | tee "$RUNNER_TEMP/weight.txt"
           {
             echo '### Page weight'
             echo '```'

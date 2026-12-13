@@ -28,8 +28,9 @@ import {
  * automatically. `pnpm e2e:affected` narrows them to the routes a change can
  * affect (see toolsUnderTest in support.ts); the site's own pages always run.
  *
- * At desktop width it also holds each page to its JavaScript budget, counting
- * every script the browser fetched before anyone touched the page.
+ * At desktop width it also compares each page with its JavaScript budget, counting
+ * every script the browser fetched before anyone touched the page, and notes any
+ * overage on the test as a warning.
  */
 
 // Offline SW registration and caching are proven in offline.spec.ts and offline-all.spec.ts;
