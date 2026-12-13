@@ -913,6 +913,7 @@ export const categoryGroups: Readonly<Record<CategoryId, readonly CategoryGroup[
         'offer-letter-generator',
         'termination-letter-generator',
         'lease-agreement-generator',
+        'loan-agreement-generator',
         'promissory-note-generator',
         'bill-of-sale-generator',
         'power-of-attorney-generator',
