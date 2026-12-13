@@ -20,6 +20,7 @@ export default defineTool({
     'docx',
   ],
   related: [
+    'business/loan-agreement-generator',
     'business/loan-calculator',
     'business/emi-calculator',
     'business/simple-interest-calculator',
