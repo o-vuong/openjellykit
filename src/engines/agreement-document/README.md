@@ -7,7 +7,9 @@ contracts, letters and notices. Used by the document generators in `src/tools/bu
 A tool supplies the wording, in its own `strings.ts`, and the order of the blocks. The engine
 supplies:
 
-- the block model: `title`, `paragraph`, `lines`, `clause`, `signature`;
+- the block model: `title` (with `newPage` for a schedule that starts its own page), `paragraph`,
+  `lines`, `clause`, `signature`, and `table` (columns with relative widths, figures aligned right
+  with `figureColumn`, an optional bold `foot` row for totals; its header repeats on each page);
 - answer helpers: `filled` and `phrase` (blanks for empty answers), `writtenDate`, `partyText`,
   `answerLines`, `checkLength`, `checkWhole`, `numberClauses`, and `notarization` (a clause that
   makes notarization in a named place a condition, plus the notary’s certificate);

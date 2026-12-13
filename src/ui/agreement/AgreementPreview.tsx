@@ -18,10 +18,65 @@ export function AgreementPreview({ agreement, label }: { agreement: Agreement; l
       {agreement.blocks.map((block, index) => {
         switch (block.kind) {
           case 'title':
-            return (
+            return block.newPage ? (
+              <h3
+                key={index}
+                className="mt-8 mb-4 border-t border-line pt-6 text-center text-base font-semibold tracking-wide uppercase"
+              >
+                {block.text}
+              </h3>
+            ) : (
               <h3 key={index} className="mb-4 text-center text-lg font-semibold">
                 {block.text}
               </h3>
+            );
+          case 'table':
+            return (
+              <div key={index} className="mb-4 overflow-x-auto">
+                <table className="w-full border-collapse text-xs tabular-nums">
+                  <thead>
+                    <tr className="border-b border-ink">
+                      {block.columns.map((column) => (
+                        <th
+                          key={column.label}
+                          scope="col"
+                          className={`px-1.5 py-1 font-sans font-semibold tracking-wide text-ink-soft uppercase ${column.align === 'right' ? 'text-right' : 'text-left'}`}
+                        >
+                          {column.label}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {block.rows.map((row, at) => (
+                      <tr key={at} className="border-b border-line">
+                        {row.map((cell, column) => (
+                          <td
+                            key={column}
+                            className={`px-1.5 py-1 align-top ${block.columns[column]?.align === 'right' ? 'text-right whitespace-nowrap' : 'text-left'}`}
+                          >
+                            {cell}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                  {block.foot ? (
+                    <tfoot>
+                      <tr className="border-t border-b border-ink font-semibold">
+                        {block.foot.map((cell, column) => (
+                          <td
+                            key={column}
+                            className={`px-1.5 py-1 ${block.columns[column]?.align === 'right' ? 'text-right whitespace-nowrap' : 'text-left'}`}
+                          >
+                            {cell}
+                          </td>
+                        ))}
+                      </tr>
+                    </tfoot>
+                  ) : null}
+                </table>
+              </div>
             );
           case 'paragraph':
             return (

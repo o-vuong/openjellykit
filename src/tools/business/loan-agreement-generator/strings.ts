@@ -44,6 +44,10 @@ export const s = defineStrings('business/loan-agreement-generator', {
   percentPerYear: '% a year',
   interestHelp:
     '0 for an interest-free loan. Many places cap the rate a private lender may charge.',
+  loanFee: 'Loan fee',
+  percentOfLoan: '% of the amount lent',
+  loanFeeHelp:
+    'Optional. A one-time fee the lender may deduct when paying out the loan. Some places count it as interest for rate limits. 0 for none.',
   repayment: 'Repaid',
   repayAmortizing: 'In equal monthly installments',
   repayInterestOnly: 'Interest monthly, the amount lent at the end',
@@ -60,9 +64,11 @@ export const s = defineStrings('business/loan-agreement-generator', {
   demandDays: 'Notice for a demand',
   daysUnit: 'days',
   demandHelp: 'How long the borrower has to pay once the lender asks.',
+  summary: 'Attach a summary of key terms',
+  summaryHelp: 'A table of the main terms on its own page after the signatures.',
   schedule: 'Attach a payment schedule',
   scheduleHelp:
-    'Lists every payment with its interest, principal and the balance left, assuming each is paid on time.',
+    'An amortization table of every payment with its interest, principal and the balance left, assuming each is paid on time.',
   paymentMethod: 'Payments are made',
   paymentMethodPlaceholder: 'by bank transfer to the account the Lender names',
   paymentMethodHelp: 'Leave empty for “at the Lender’s address above”.',
@@ -125,6 +131,9 @@ export const s = defineStrings('business/loan-agreement-generator', {
   badRate: 'Enter an interest rate from 0 to 100 percent a year.',
   badDefaultRate: 'Enter a default interest rate from 0 to 100 percent a year.',
   badLateCharge: 'Late charge must be a number from 0 to 10 percent.',
+  badLoanFee: 'The loan fee must be a number from 0 to 10 percent.',
+  warnFeeAsInterest: (state: string, percent: number) =>
+    `A loan fee can count as interest when ${state} tests a loan against its ${percent}% general limit. Check that the rate and the fee together stay under it.`,
   badPrepaymentFee: 'The fee for repaying early must be a number from 0 to 10 percent.',
   warnInterestOnlyFree:
     'An interest-free loan repaid as “interest monthly” has no monthly payments: the whole amount is simply due at the end. Choosing “in one payment on a date” says the same more plainly.',
@@ -143,6 +152,10 @@ export const s = defineStrings('business/loan-agreement-generator', {
   inWords: (whole: string, hundredths: string) => `${whole} and ${hundredths}/100`,
   purposeText: (purpose: string) => ` The Borrower shall use the Loan only for ${purpose}.`,
   notRevolving: ' An amount repaid may not be borrowed again.',
+  loanFeeText: (percent: string, amount: string) =>
+    ` The Borrower shall pay the Lender a loan fee of ${percent}% of the Loan (${amount}), which the Lender may deduct from the amount it pays out. The fee is earned when the Loan is paid out, is not refundable, and counts toward the limit in the clause on Interest.`,
+  summaryRef: (letter: string) =>
+    ` Schedule ${letter} summarizes the main terms for convenience; where it differs from the clauses of this Agreement, the clauses prevail.`,
 
   advanceHeading: 'Payment of the Loan to the Borrower',
   advanceOnSigning:
@@ -170,11 +183,13 @@ export const s = defineStrings('business/loan-agreement-generator', {
   interestDaily: (rate: string) =>
     `The unpaid principal of the Loan bears simple interest at ${rate}% a year, calculated on the actual number of days elapsed in a year of 365 days.`,
   interestLimit:
-    ' Interest is never charged at more than the highest rate the law allows. If any amount paid would be interest above that rate, it is applied to the principal, or refunded once the principal is paid.',
+    ' Interest, together with any other charge the law treats as interest, is never charged at more than the highest rate the law allows. If any amount paid would be interest above that rate, it is applied to the principal, or refunded once the principal is paid.',
 
   repaymentHeading: 'Repayment',
   repayAmortizingText: (count: number, payment: string, first: string, last: string) =>
     `The Borrower shall repay the Loan with interest in ${installments(count)} of ${payment} each, the first on ${first} and the rest on the same day of each following month (each a “Payment Date”), the last on ${last} (the “Maturity Date”). The last installment is whatever amount then clears all principal and interest still unpaid.`,
+  oddInterest:
+    ' Interest that runs from the day the Loan is paid out to the day one month before the first Payment Date is payable on the first Payment Date, in addition to the first payment.',
   finalInstallment: (amount: string) =>
     ` If every installment is paid on time, the last will be ${amount}.`,
   repayInterestOnlyText: (payment: string, first: string, last: string, count: number) =>
@@ -194,12 +209,12 @@ export const s = defineStrings('business/loan-agreement-generator', {
     `The Borrower shall repay the principal and all interest in one payment on ${due} (the “Maturity Date”).`,
   repayDemandText: (count: number) =>
     `The Borrower shall repay the principal and all interest within ${days(count)} after the Lender’s written demand for repayment. The Lender may make that demand at any time.`,
-  scheduleRef:
-    ' Schedule A sets out each payment, assuming each is made on its Payment Date. If a payment is late or early, the figures in Schedule A change, and this clause prevails over them.',
+  scheduleRef: (letter: string) =>
+    ` Schedule ${letter} sets out each payment, assuming each is made in full on its Payment Date. If a payment is late or early, the figures in Schedule ${letter} change, and this clause prevails over them.`,
 
   paymentsHeading: 'How Payments Are Made',
   payments: (method: string) =>
-    `Each payment must be made in the currency of the Loan, ${method}, in funds available on the day, without set-off, counterclaim or deduction. A payment that falls due on a Saturday, a Sunday or a public holiday is due on the next business day. Each payment is applied first to costs of collection and late charges, then to interest, then to principal.`,
+    `Each payment must be made in the currency of the Loan, ${method}, in funds available on the day, without set-off, counterclaim or deduction. A payment that falls due on a Saturday, a Sunday or a public holiday is due on the next business day. Each payment is applied first to costs of collection and late charges, then to interest, then to principal. The Lender shall keep a record of the Loan and of every payment, which is evidence of what is owed unless shown to be wrong, and shall give the Borrower a statement of the balance within 10 days of a written request, no more than once in any 3 months.`,
   paymentsAtAddress: 'at the Lender’s address above or another place the Lender names in writing',
 
   prepaymentHeading: 'Early Repayment',
@@ -213,6 +228,8 @@ export const s = defineStrings('business/loan-agreement-generator', {
   lateHeading: 'Late Charges and Default Interest',
   lateChargeText: (percent: string) =>
     `If a payment is not made within the grace period in the clause on Events of Default, the Borrower shall pay a late charge of ${percent}% of that payment, once for each late payment, or the highest charge the law allows if that is lower.`,
+  lateChargeLimit:
+    ' No late charge is due on the final payment of principal at the Maturity Date, or on an amount that has become due only because the Lender demanded it after an Event of Default.',
   defaultRateText: (rate: string) =>
     `While an Event of Default continues, the unpaid principal bears interest at ${rate}% a year instead of the rate above, or at the highest rate the law allows if that is lower.`,
 
@@ -263,7 +280,7 @@ export const s = defineStrings('business/loan-agreement-generator', {
   eventGuarantor:
     'the Guarantor dies, becomes insolvent, or disputes, revokes or fails to honor the guaranty in this Agreement, unless the Borrower provides a replacement guarantor acceptable to the Lender within 30 days;',
   eventDeath:
-    'if the Borrower is an individual, the Borrower dies or is declared legally incapable of managing their affairs, or, if a company, it is dissolved.',
+    'if the Borrower is an individual, the Borrower dies or is declared legally incapable of managing their affairs, or, if a company, it is dissolved, or it merges with another entity or its control changes without the Lender’s written consent.',
 
   remediesHeading: 'The Lender’s Remedies',
   remedies:
@@ -279,6 +296,13 @@ export const s = defineStrings('business/loan-agreement-generator', {
   unsecuredHeading: 'No Security',
   unsecured: 'The Loan is unsecured.',
 
+  releaseHeading: 'Repayment in Full',
+  release: (secured: boolean, guaranteed: boolean) =>
+    `When everything owed under this Agreement has been paid, the Lender shall, within 10 business days, confirm in writing that the Loan is repaid${
+      secured
+        ? ', release its security interest in the Collateral, return anything of the Borrower’s it holds as security, and file or sign whatever is needed to end any registration of that security, such as a termination of a financing statement or a release on a title'
+        : ''
+    }${guaranteed ? ', and confirm to the Guarantor that the guaranty has ended' : ''}.`,
   guarantyHeading: 'Guaranty',
   guaranty: (guarantor: string) =>
     `${guarantor} (the “Guarantor”) unconditionally guarantees to the Lender that every amount owed under this Agreement will be paid in full when due, and shall pay any such amount on the Lender’s written demand. This is a guaranty of payment, not only of collection: the Lender may claim from the Guarantor without first claiming from the Borrower or enforcing any security. The Guarantor waives presentment, demand, protest and notice of dishonor, and is not released by an extension of time, a change to this Agreement, or a release of security that the Lender gives the Borrower. The Guarantor signs this Agreement to accept this clause.`,
@@ -297,19 +321,61 @@ export const s = defineStrings('business/loan-agreement-generator', {
   lenderRole: 'Lender',
   borrowerRole: 'Borrower',
 
-  // Schedule A
-  scheduleTitle: 'Schedule A: Payment Schedule',
+  // Schedules
+  summaryTitle: (letter: string) => `Schedule ${letter}: Summary of Key Terms`,
+  summaryLead:
+    'This summary is for convenience. Where it differs from the clauses of this Agreement, the clauses prevail.',
+  termColumn: 'Term',
+  detailColumn: 'Detail',
+  termLender: 'Lender',
+  termBorrower: 'Borrower',
+  termGuarantor: 'Guarantor',
+  termDate: 'Effective Date',
+  termAmount: 'Amount lent',
+  termPurpose: 'Purpose',
+  termAdvance: 'Paid to the Borrower',
+  termAdvanceSigning: 'When both Parties have signed',
+  termFee: 'Loan fee',
+  termFeeText: (percent: string, amount: string) =>
+    `${percent}% of the Loan (${amount}), deducted from the payout`,
+  termInterest: 'Interest rate',
+  termRate: (rate: string, monthly: boolean) =>
+    monthly ? `${rate}% a year, calculated monthly` : `${rate}% a year, simple, on actual days`,
+  termNone: 'None',
+  termRepayment: 'Repayment',
+  termRepayAmortizing: 'Equal monthly installments of principal and interest',
+  termRepayInterestOnly: 'Interest monthly; the whole principal on the Maturity Date',
+  termRepayLump: 'In one payment on the Maturity Date',
+  termRepayDemand: (count: number) => `Within ${days(count)} after the Lender’s written demand`,
+  termInstallment: 'Monthly installment',
+  termInterestPayment: 'Monthly interest payment',
+  termCount: 'Number of monthly payments',
+  termFirst: 'First payment',
+  termMaturity: 'Maturity Date',
+  termFinal: 'Last payment, if all are on time',
+  termTotalInterest: 'Total interest, if all payments are on time',
+  termTotalPaid: 'Total of all payments, if on time',
+  termPrepayment: 'Early repayment',
+  termPrepaymentFree: 'Allowed at any time without a fee, on 5 business days’ notice',
+  termPrepaymentFee: (percent: string) =>
+    `Allowed on 5 business days’ notice, with a fee of ${percent}% of the principal repaid early`,
+  termGrace: 'Grace period',
+  termDays: (count: number) => (count === 0 ? 'None' : days(count)),
+  termLate: 'Late charge',
+  termLateText: (percent: string) => `${percent}% of the late payment, once`,
+  termDefaultRate: 'Interest after a default',
+  termSameRate: 'The normal rate',
+  termSecurity: 'Security',
+  termLaw: 'Governing law',
+
+  scheduleTitle: (letter: string) => `Schedule ${letter}: Payment Schedule`,
   scheduleLead: (rate: string, currency: string) =>
-    `Each payment below assumes every earlier payment was made in full on its Payment Date, with interest at ${rate}% a year calculated monthly. Amounts are ${currency === '' ? 'in the currency of the Loan' : `in ${currency}`}, rounded to the cent. Each line gives the payment, how it splits between interest and principal, and the principal still owed after it.`,
-  scheduleRow: (
-    number: number,
-    due: string | null,
-    payment: string,
-    interest: string,
-    principal: string,
-    balance: string,
-  ) =>
-    `${number}.${due === null ? '' : ` ${due}:`} ${payment} = ${interest} interest + ${principal} principal; balance ${balance}`,
-  scheduleTotals: (paid: string, interest: string) =>
-    `Total of all payments: ${paid}, of which interest: ${interest}.`,
+    `This amortization table assumes every payment is made in full on its Payment Date, with interest at ${rate}% a year calculated monthly on the balance, and leaves out any interest due on the first Payment Date for a period before the first month. Amounts are ${currency === '' ? 'in the currency of the Loan' : `in ${currency}`}, rounded to the cent.`,
+  columnNumber: 'No.',
+  columnDue: 'Due date',
+  columnPayment: 'Payment',
+  columnInterest: 'Interest',
+  columnPrincipal: 'Principal',
+  columnBalance: 'Balance',
+  columnTotal: 'Total',
 });

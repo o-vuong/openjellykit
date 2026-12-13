@@ -7,6 +7,14 @@ import { s } from './strings';
 const PAGE = { letter: [612, 792], a4: [595.28, 841.89] } as const;
 
 type Signature = Extract<Block, { kind: 'signature' }>;
+type TableBlock = Extract<Block, { kind: 'table' }>;
+
+/** Each column's share of the page, as fractions that add up to 1. */
+function columnShares(block: TableBlock): number[] {
+  const weights = block.columns.map((column) => Math.max(column.width ?? 1, 0.1));
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  return weights.map((weight) => weight / total);
+}
 
 /** A stretch of the document: blocks drawn one under another, or signatures set side by side. */
 type Run =
@@ -188,6 +196,105 @@ export async function agreementToPdf(
     gap(6);
   };
 
+  /** A schedule's heading: on a new page, in capitals over a rule, as the title is. */
+  const drawScheduleTitle = (text: string) => {
+    newPage();
+    write(capitals(text), {
+      font: serifBold,
+      size: 13,
+      leading: 18,
+      align: 'center',
+      tracking: 1.2,
+    });
+    gap(10);
+    rule(margin, textWidth, 1);
+    gap(10);
+  };
+
+  const CELL = 10;
+  const CELL_LEADING = 13;
+  const HEAD_LEADING = SMALL * 1.35;
+  const PAD = 4;
+  const hairline = rgb(0.733, 0.733, 0.733);
+  const drawTable = (block: TableBlock) => {
+    const widths = columnShares(block).map((share) => share * textWidth);
+    const starts = widths.map(
+      (_, at) => margin + widths.slice(0, at).reduce((sum, width) => sum + width, 0),
+    );
+    const linesOf = (cells: readonly string[], font: Font, size: number) =>
+      block.columns.map((_, at) => wrap(cells[at] ?? '', font, size, (widths[at] ?? 0) - PAD * 2));
+    const heightOf = (lines: readonly string[][], leading: number) =>
+      Math.max(1, ...lines.map((cell) => cell.length)) * leading + PAD * 2;
+    const drawRow = (
+      lines: readonly string[][],
+      font: Font,
+      size: number,
+      leading: number,
+      color = ink,
+    ) => {
+      const top = y;
+      lines.forEach((cell, at) => {
+        y = top - PAD;
+        for (const text of cell) {
+          y -= leading;
+          const right = block.columns[at]?.align === 'right';
+          const x = right
+            ? (starts[at] ?? margin) + (widths[at] ?? 0) - PAD - measure(text, font, size)
+            : (starts[at] ?? margin) + PAD;
+          // Leave room under the baseline for descenders before the row's rule.
+          y += 2.5;
+          draw(text, x, { font, size, color });
+          y -= 2.5;
+        }
+      });
+      y = top - heightOf(lines, leading);
+    };
+    const line = (thickness: number, color: typeof ink) => {
+      page.drawLine({
+        start: { x: margin, y },
+        end: { x: margin + textWidth, y },
+        thickness,
+        color,
+      });
+    };
+    const head = linesOf(
+      block.columns.map((column) => capitals(pdfText(column.label))),
+      sansBold,
+      SMALL,
+    );
+    const headHeight = heightOf(head, HEAD_LEADING);
+    const drawHead = () => {
+      drawRow(head, sansBold, SMALL, HEAD_LEADING, grey);
+      line(0.75, ink);
+    };
+    const body = block.rows.map((cells) => linesOf(cells, serif, CELL));
+    // The header never sits alone at the foot of a page.
+    ensure(headHeight + heightOf(body[0] ?? [[]], CELL_LEADING) + 4);
+    gap(2);
+    drawHead();
+    body.forEach((lines, index) => {
+      const height = heightOf(lines, CELL_LEADING);
+      if (y - height < margin) {
+        newPage();
+        drawHead();
+      }
+      drawRow(lines, serif, CELL, CELL_LEADING);
+      if (index < body.length - 1) line(0.25, hairline);
+    });
+    if (block.foot) {
+      const foot = linesOf(block.foot, serifBold, CELL);
+      const height = heightOf(foot, CELL_LEADING);
+      if (y - height < margin) {
+        newPage();
+        drawHead();
+      }
+      line(0.75, ink);
+      drawRow(foot, serifBold, CELL, CELL_LEADING);
+    }
+    line(0.75, ink);
+    gap(14);
+  };
+
   const drawClause = (block: Extract<Block, { kind: 'clause' }>) => {
     const headingStyle = { font: sansBold, size: HEADING, leading: 16.5 };
     const headingLines = wrap(block.heading, sansBold, HEADING, textWidth - AT.heading);
@@ -288,8 +395,11 @@ export async function agreementToPdf(
   const drawRuns = (runs: readonly Run[], first: boolean) => {
     runs.forEach((run, index) => {
       if (run.kind === 'signatures') drawSignatures(run.blocks);
-      else if (run.block.kind === 'title') drawTitle(run.block.text, first && index === 0);
-      else if (run.block.kind === 'clause') drawClause(run.block);
+      else if (run.block.kind === 'title') {
+        if (run.block.newPage) drawScheduleTitle(run.block.text);
+        else drawTitle(run.block.text, first && index === 0);
+      } else if (run.block.kind === 'clause') drawClause(run.block);
+      else if (run.block.kind === 'table') drawTable(run.block);
       else if (run.block.kind === 'paragraph') {
         write(run.block.text, { align: 'justify' });
         gap(9);
@@ -442,6 +552,64 @@ export async function agreementToDocx(agreement: Agreement): Promise<Uint8Array>
     ];
   };
 
+  const scheduleTitle = (text: string) =>
+    new Paragraph({
+      children: [new TextRun({ text, bold: true, size: 26, allCaps: true, characterSpacing: 24 })],
+      alignment: AlignmentType.CENTER,
+      pageBreakBefore: true,
+      border: { bottom: { ...line(8), space: 10 } },
+      spacing: { after: 240 },
+    });
+  const hair = { style: BorderStyle.SINGLE, size: 2, color: 'BBBBBB' };
+  const table = (block: TableBlock) => {
+    const shares = columnShares(block);
+    const cell = (text: string, at: number, kind: 'head' | 'body' | 'foot', last: boolean) =>
+      new TableCell({
+        width: { size: Math.round((shares[at] ?? 0) * 100), type: WidthType.PERCENTAGE },
+        borders: {
+          top: kind === 'foot' ? line(6) : none,
+          left: none,
+          right: none,
+          bottom: kind === 'head' || last ? line(6) : hair,
+        },
+        margins: { top: 50, bottom: 50, left: 80, right: 80 },
+        children: [
+          new Paragraph({
+            alignment:
+              block.columns[at]?.align === 'right' ? AlignmentType.RIGHT : AlignmentType.LEFT,
+            children: [
+              kind === 'head'
+                ? small(text, { bold: true, caps: true })
+                : new TextRun({ text, size: 20, bold: kind === 'foot' }),
+            ],
+          }),
+        ],
+      });
+    const row = (cells: readonly string[], kind: 'head' | 'body' | 'foot', last = false) =>
+      new TableRow({
+        tableHeader: kind === 'head',
+        cantSplit: true,
+        children: block.columns.map((_, at) => cell(cells[at] ?? '', at, kind, last)),
+      });
+    return [
+      new Table({
+        rows: [
+          row(
+            block.columns.map((column) => column.label),
+            'head',
+          ),
+          ...block.rows.map((cells, index) =>
+            row(cells, 'body', !block.foot && index === block.rows.length - 1),
+          ),
+          ...(block.foot ? [row(block.foot, 'foot', true)] : []),
+        ],
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        borders: { ...noBorders, insideHorizontal: none, insideVertical: none },
+      }),
+      new Paragraph({ spacing: { after: 180 } }),
+    ];
+  };
+
   const title = (text: string, leads: boolean) =>
     leads
       ? new Paragraph({
@@ -487,8 +655,13 @@ export async function agreementToDocx(agreement: Agreement): Promise<Uint8Array>
     runs.flatMap((run, index) => {
       if (run.kind === 'signatures') return signatures(run.blocks);
       const { block } = run;
-      if (block.kind === 'title') return [title(block.text, first && index === 0)];
+      if (block.kind === 'title') {
+        return [
+          block.newPage ? scheduleTitle(block.text) : title(block.text, first && index === 0),
+        ];
+      }
       if (block.kind === 'clause') return clause(block);
+      if (block.kind === 'table') return table(block);
       if (block.kind === 'paragraph') return [body(block.text)];
       return block.lines.map((text, at, all) =>
         body(text, { after: at === all.length - 1 ? 180 : 0, ragged: true }),
