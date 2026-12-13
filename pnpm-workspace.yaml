@@ -2,6 +2,8 @@
 allowBuilds:
   # postinstall only prints a funding banner
   tesseract.js: false
+  # postinstall only checks the platform binary; an assets-only deploy never runs workerd
+  workerd: false
 
 # Record where every tarball comes from, next to its integrity hash.
 #

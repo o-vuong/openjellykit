@@ -25,3 +25,6 @@ coverage/
 
 # Operator run records
 /runs/
+
+# Cloudflare build output and local state (cf deploy)
+.cloudflare/
