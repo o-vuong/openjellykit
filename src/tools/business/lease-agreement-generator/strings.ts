@@ -99,9 +99,11 @@ export const s = defineStrings('business/lease-agreement-generator', {
   notaryCounty: 'County or city',
   notaryCountyPlaceholder: 'Travis County',
   notaryOnly: 'Only used when notarization is switched on.',
-  pageSize: 'PDF page size',
+  pageSize: 'Paper size',
+  pageSizeHelp: 'Letter or A4 fits any standard printer. Choose Legal only for 8.5 × 14 in paper.',
   letter: 'Letter',
   a4: 'A4',
+  legal: 'Legal',
   notAdvice:
     'This is a general template, not legal advice. Residential tenancy law is local and protective: it often sets deposit limits, required notices and disclosures, rent rules and eviction procedures that override a lease. Check the rules where the property is before anyone signs.',
 

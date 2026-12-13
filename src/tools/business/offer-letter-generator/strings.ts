@@ -53,9 +53,11 @@ export const s = defineStrings('business/offer-letter-generator', {
   acceptByHelp: 'Leave empty for no deadline.',
   signer: 'Signed by',
   signerPlaceholder: 'Name, Title',
-  pageSize: 'PDF page size',
+  pageSize: 'Paper size',
+  pageSizeHelp: 'Letter or A4 fits any standard printer. Choose Legal only for 8.5 × 14 in paper.',
   letter: 'Letter',
   a4: 'A4',
+  legal: 'Legal',
   previewLabel: 'Letter preview',
   notAdvice:
     'This is a general template, not legal advice. Employment law differs widely between countries and states, including what an offer must say and whether at-will employment exists. Have it checked before you send it.',

@@ -35,7 +35,9 @@ export const fields = {
   feeLimit: name(s.feeLimit, s.feeLimitPlaceholder, s.feeLimitHelp),
   feeWaiver: field.toggle(s.feeWaiver, false, { help: s.feeWaiverHelp }),
   purpose: name(s.purpose, s.purposePlaceholder, s.purposeHelp),
-  pageSize: field.segmented(s.pageSize, { letter: s.letter, a4: s.a4 }, 'letter'),
+  pageSize: field.segmented(s.pageSize, { letter: s.letter, a4: s.a4, legal: s.legal }, 'letter', {
+    help: s.pageSizeHelp,
+  }),
 } satisfies Fields;
 
 export type Options = FieldValues<typeof fields>;

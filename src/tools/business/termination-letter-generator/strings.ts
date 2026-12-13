@@ -50,9 +50,11 @@ export const s = defineStrings('business/termination-letter-generator', {
   signerPlaceholder: 'Name, Title',
   acknowledgement: 'Add a receipt line for the employee',
   acknowledgementHelp: 'Confirms the letter was received, not that the employee agrees with it.',
-  pageSize: 'PDF page size',
+  pageSize: 'Paper size',
+  pageSizeHelp: 'Letter or A4 fits any standard printer. Choose Legal only for 8.5 × 14 in paper.',
   letter: 'Letter',
   a4: 'A4',
+  legal: 'Legal',
   previewLabel: 'Letter preview',
   notAdvice:
     'This is a general template, not legal advice. Ending someone’s employment is closely regulated: required reasons, procedures, notice, final pay deadlines and protected groups all differ between countries and states. Take advice before you send this letter.',

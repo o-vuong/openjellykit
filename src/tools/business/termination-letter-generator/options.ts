@@ -58,7 +58,9 @@ export const fields = {
   contact: name(s.contact, s.contactPlaceholder, s.optionalHelp),
   signer: name(s.signer, s.signerPlaceholder),
   acknowledgement: field.toggle(s.acknowledgement, true, { help: s.acknowledgementHelp }),
-  pageSize: field.segmented(s.pageSize, { letter: s.letter, a4: s.a4 }, 'letter'),
+  pageSize: field.segmented(s.pageSize, { letter: s.letter, a4: s.a4, legal: s.legal }, 'letter', {
+    help: s.pageSizeHelp,
+  }),
 } satisfies Fields;
 
 export type Options = FieldValues<typeof fields>;

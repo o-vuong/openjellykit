@@ -38,9 +38,11 @@ export const s = defineStrings('business/nda-generator', {
   firstSigner: 'First party signs as',
   secondSigner: 'Second party signs as',
   signerPlaceholder: 'Name, Title',
-  pageSize: 'PDF page size',
+  pageSize: 'Paper size',
+  pageSizeHelp: 'Letter or A4 fits any standard printer. Choose Legal only for 8.5 × 14 in paper.',
   letter: 'Letter',
   a4: 'A4',
+  legal: 'Legal',
   notAdvice:
     'This is a general template, not legal advice. Have a lawyer check it before you rely on it, especially across borders or for valuable information.',
   // Errors

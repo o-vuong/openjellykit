@@ -7,10 +7,12 @@
  * the helpers that turn answers into text (blanks, dates, lengths) and the three writers. The PDF
  * and Word writers load their libraries, and their own code, on first use.
  */
-import type { Agreement, PageSize } from './document';
+import { DEFAULT_PAGE_SIZE, type Agreement, type PageSize } from './document';
 
 export {
   BLANK,
+  DEFAULT_PAGE_SIZE,
+  PAGE_POINTS,
   agreementToText,
   answerLines,
   checkLength,
@@ -43,8 +45,11 @@ export async function agreementToPdf(
   return write(agreement, pageSize);
 }
 
-/** The document as a Word file. */
-export async function agreementToDocx(agreement: Agreement): Promise<Uint8Array> {
+/** The document as a Word file, on the same paper as the PDF. */
+export async function agreementToDocx(
+  agreement: Agreement,
+  pageSize: PageSize = DEFAULT_PAGE_SIZE,
+): Promise<Uint8Array> {
   const { agreementToDocx: write } = await import('./export');
-  return write(agreement);
+  return write(agreement, pageSize);
 }

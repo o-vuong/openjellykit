@@ -61,9 +61,11 @@ export const s = defineStrings('business/bill-of-sale-generator', {
   notaryCounty: 'County or city',
   notaryCountyPlaceholder: 'Travis County',
   notaryOnly: 'Only used when notarization is switched on.',
-  pageSize: 'PDF page size',
+  pageSize: 'Paper size',
+  pageSizeHelp: 'Letter or A4 fits any standard printer. Choose Legal only for 8.5 × 14 in paper.',
   letter: 'Letter',
   a4: 'A4',
+  legal: 'Legal',
   previewLabel: 'Bill of sale preview',
   notAdvice:
     'This is a general template, not legal advice. Vehicles, boats and firearms usually need official transfer forms as well, and some places require a notarized bill of sale or a set odometer statement. Consumer law may also limit “as is” sales by a business. Check the rules where the sale takes place.',

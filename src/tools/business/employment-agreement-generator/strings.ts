@@ -82,9 +82,11 @@ export const s = defineStrings('business/employment-agreement-generator', {
   lawHelp: 'The country, state or province whose law and courts apply.',
   signer: 'Employer signs as',
   signerPlaceholder: 'Name, Title',
-  pageSize: 'PDF page size',
+  pageSize: 'Paper size',
+  pageSizeHelp: 'Letter or A4 fits any standard printer. Choose Legal only for 8.5 × 14 in paper.',
   letter: 'Letter',
   a4: 'A4',
+  legal: 'Legal',
   notAdvice:
     'This is a general template, not legal advice. Employment law sets minimum pay, leave, notice and dismissal rights that differ between countries and states and that this document cannot reduce. Have it checked where the job is based before anyone signs.',
 

@@ -75,9 +75,11 @@ export const s = defineStrings('business/statement-of-work-generator', {
   clientSigner: 'Client signs as',
   providerSigner: 'Service provider signs as',
   signerPlaceholder: 'Name, Title',
-  pageSize: 'PDF page size',
+  pageSize: 'Paper size',
+  pageSizeHelp: 'Letter or A4 fits any standard printer. Choose Legal only for 8.5 × 14 in paper.',
   letter: 'Letter',
   a4: 'A4',
+  legal: 'Legal',
   documentPreview: 'Statement of work preview',
   notAdvice:
     'This is a general template, not legal advice. A statement of work describes one project; the legal terms normally live in the agreement it sits under. Have a lawyer check both for anything important.',
