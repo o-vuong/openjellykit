@@ -62,6 +62,13 @@ export const fields = {
     unit: s.percentPerYear,
     help: s.interestHelp,
   }),
+  loanFee: field.number(s.loanFee, 0, {
+    min: 0,
+    max: 10,
+    step: 0.25,
+    unit: s.percentOfLoan,
+    help: s.loanFeeHelp,
+  }),
   repayment: field.select(
     s.repayment,
     {
@@ -90,6 +97,7 @@ export const fields = {
     help: s.demandHelp,
     when: (values) => values.repayment === 'demand',
   }),
+  summary: field.toggle(s.summary, true, { help: s.summaryHelp }),
   schedule: field.toggle(s.schedule, true, {
     help: s.scheduleHelp,
     when: (values) => isMonthly(values.repayment),

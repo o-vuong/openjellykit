@@ -17,6 +17,7 @@ export {
   checkWhole,
   clauseLabel,
   contractDate,
+  figureColumn,
   filled,
   itemLabel,
   notarization,
@@ -26,12 +27,14 @@ export {
   pdfProblems,
   phrase,
   signatureLines,
+  tableToText,
   writtenDate,
   type Agreement,
   type Block,
   type Clause,
   type ClauseDraft,
   type PageSize,
+  type TableColumn,
 } from './document';
 
 /** The document as a PDF, in Times, with numbered pages. */

@@ -3,6 +3,7 @@ import {
   checkLength,
   checkWhole,
   contractDate,
+  figureColumn,
   filled,
   numberClauses,
   partyText,
@@ -22,6 +23,7 @@ import {
   severabilityClause,
   STATE_NAMES,
   stateLaw,
+  stateName,
   stateNotarization,
   usuryCeiling,
   warn,
@@ -36,6 +38,9 @@ export function rateText(rate: number): string {
 }
 
 const cents = (value: number): number => Math.round(value * 100) / 100;
+
+/** A due date left open: a short line to fill in by hand. */
+const BLANK_CELL = '__________';
 
 const grouped = new Intl.NumberFormat('en-US', {
   minimumFractionDigits: 2,
@@ -116,6 +121,11 @@ export function schedule(
   return rows;
 }
 
+/** Items of a list in a clause: each ends with a semicolon, the last with a full stop. */
+export function listed(items: readonly string[]): string[] {
+  return items.map((item, at) => item.replace(/[;.]$/u, at === items.length - 1 ? '.' : ';'));
+}
+
 /** A YYYY-MM-DD answer as a date, or null when empty. Errors as writtenDate does. */
 function optionalDate(text: string): CalendarDate | null {
   if (text.trim() === '') return null;
@@ -156,6 +166,9 @@ function check(values: Options): void {
   }
   if (!Number.isFinite(values.lateCharge) || values.lateCharge < 0 || values.lateCharge > 10) {
     throw new ToolError(s.badLateCharge);
+  }
+  if (!Number.isFinite(values.loanFee) || values.loanFee < 0 || values.loanFee > 10) {
+    throw new ToolError(s.badLoanFee);
   }
   if (
     !Number.isFinite(values.prepaymentFee) ||
@@ -203,12 +216,23 @@ export function buildAgreement(values: Options): Agreement {
   const regular = rows[0]?.payment ?? 0;
   const finalRow = rows.at(-1);
   const totalInterest = cents(rows.reduce((sum, row) => sum + row.interest, 0));
+  const totalPaid = cents(rows.reduce((sum, row) => sum + row.payment, 0));
+  const fee = cents((values.amount * values.loanFee) / 100);
+  const hasFee = values.loanFee > 0;
+  const tabled = Boolean(
+    values.schedule && repaid && (values.repayment === 'amortizing' || values.interestRate > 0),
+  );
+  // Schedules are lettered in the order they are attached.
+  const summaryLetter = values.summary ? 'A' : null;
+  const scheduleLetter = tabled ? (values.summary ? 'B' : 'A') : null;
 
   // The loan and its advance.
   const loan =
     s.loanText(amount, known ? s.loanWords(moneyWords(values.amount), currency) : '') +
     (values.purpose.trim() === '' ? '' : s.purposeText(phrase(values.purpose))) +
-    s.notRevolving;
+    s.notRevolving +
+    (hasFee ? s.loanFeeText(rateText(values.loanFee), cash(fee)) : '') +
+    (summaryLetter ? s.summaryRef(summaryLetter) : '');
   const advance =
     (values.advance === 'date' ? s.advanceOnDate(advanceOn) : s.advanceOnSigning) +
     (values.advanceMethod.trim() === '' ? '' : s.advanceBy(phrase(values.advanceMethod))) +
@@ -229,14 +253,17 @@ export function buildAgreement(values: Options): Agreement {
       (finalRow && finalRow.payment !== regular
         ? s.finalInstallment(money(finalRow.payment, currency))
         : '') +
-      (values.schedule && repaid ? s.scheduleRef : ''),
+      (values.interestRate > 0 ? s.oddInterest : '') +
+      (scheduleLetter ? s.scheduleRef(scheduleLetter) : ''),
     interestOnly: () =>
       s.repayInterestOnlyText(
         values.interestRate === 0 ? '' : cash(regular),
         first,
         lastDue,
         months,
-      ) + (values.schedule && repaid && values.interestRate > 0 ? s.scheduleRef : ''),
+      ) +
+      (values.interestRate > 0 ? s.oddInterest : '') +
+      (scheduleLetter ? s.scheduleRef(scheduleLetter) : ''),
     lump: () => s.repayLumpText(lumpDue),
     demand: () => s.repayDemandText(values.demandDays),
   }[values.repayment]();
@@ -248,7 +275,9 @@ export function buildAgreement(values: Options): Agreement {
   const partial = values.repayment === 'amortizing' ? s.prepaymentPartial : '';
 
   const late = [
-    ...(values.lateCharge > 0 ? [s.lateChargeText(rateText(values.lateCharge))] : []),
+    ...(values.lateCharge > 0
+      ? [s.lateChargeText(rateText(values.lateCharge)) + (monthly ? s.lateChargeLimit : '')]
+      : []),
     ...(values.defaultRate > 0 ? [s.defaultRateText(rateText(values.defaultRate))] : []),
   ].join(' ');
 
@@ -287,35 +316,118 @@ export function buildAgreement(values: Options): Agreement {
           (values.insurance ? s.securityInsurance : ''),
       }
     : { heading: s.unsecuredHeading, text: s.unsecured };
+  const release = s.release(secured, values.guarantor);
 
   const notary = values.notarize
     ? stateNotarization(s.notaryDocument, values.usState, values.notaryState, values.notaryCounty)
     : null;
 
+  const law = state ? stateName(state) : filled(values.governingLaw);
+  const summaryBlocks: Block[] = summaryLetter
+    ? [
+        { kind: 'title', text: s.summaryTitle(summaryLetter), newPage: true },
+        { kind: 'paragraph', text: s.summaryLead },
+        {
+          kind: 'table',
+          columns: [
+            { label: s.termColumn, width: 1 },
+            { label: s.detailColumn, width: 2.2 },
+          ],
+          rows: (
+            [
+              [s.termLender, filled(values.lender)],
+              [s.termBorrower, filled(values.borrower)],
+              values.guarantor && [s.termGuarantor, filled(values.guarantorName)],
+              [s.termDate, date],
+              [s.termAmount, amount],
+              values.purpose.trim() !== '' && [s.termPurpose, phrase(values.purpose)],
+              [s.termAdvance, values.advance === 'date' ? advanceOn : s.termAdvanceSigning],
+              hasFee && [s.termFee, s.termFeeText(rateText(values.loanFee), cash(fee))],
+              [
+                s.termInterest,
+                values.interestRate === 0
+                  ? s.termNone
+                  : s.termRate(rateText(values.interestRate), monthly),
+              ],
+              [
+                s.termRepayment,
+                {
+                  amortizing: s.termRepayAmortizing,
+                  interestOnly: s.termRepayInterestOnly,
+                  lump: s.termRepayLump,
+                  demand: s.termRepayDemand(values.demandDays),
+                }[values.repayment],
+              ],
+              values.repayment === 'amortizing' && [s.termInstallment, cash(regular)],
+              values.repayment === 'interestOnly' &&
+                values.interestRate > 0 && [s.termInterestPayment, cash(regular)],
+              monthly && [s.termCount, String(months)],
+              monthly && [s.termFirst, first],
+              monthly && [s.termMaturity, lastDue],
+              values.repayment === 'lump' && [s.termMaturity, lumpDue],
+              finalRow &&
+                finalRow.payment !== regular && [s.termFinal, money(finalRow.payment, currency)],
+              repaid &&
+                values.interestRate > 0 && [s.termTotalInterest, money(totalInterest, currency)],
+              repaid && [s.termTotalPaid, money(totalPaid, currency)],
+              [
+                s.termPrepayment,
+                values.prepayment === 'fee' && values.prepaymentFee > 0
+                  ? s.termPrepaymentFee(rateText(values.prepaymentFee))
+                  : s.termPrepaymentFree,
+              ],
+              [s.termGrace, s.termDays(values.graceDays)],
+              [
+                s.termLate,
+                values.lateCharge > 0 ? s.termLateText(rateText(values.lateCharge)) : s.termNone,
+              ],
+              [
+                s.termDefaultRate,
+                values.defaultRate > 0
+                  ? s.termRate(rateText(values.defaultRate), monthly)
+                  : s.termSameRate,
+              ],
+              [s.termSecurity, secured ? phrase(values.collateral) : s.termNone],
+              [s.termLaw, law],
+            ] as const
+          )
+            .filter((row): row is readonly [string, string] => Boolean(row))
+            .map((row) => [...row]),
+        },
+      ]
+    : [];
+
   const scheduleBlocks: Block[] =
-    values.schedule && repaid && (values.repayment === 'amortizing' || values.interestRate > 0)
+    scheduleLetter && repaid
       ? [
-          { kind: 'title', text: s.scheduleTitle },
+          { kind: 'title', text: s.scheduleTitle(scheduleLetter), newPage: true },
           { kind: 'paragraph', text: s.scheduleLead(rateText(values.interestRate), currency) },
           {
-            kind: 'lines',
-            lines: repaid.rows.map((row) =>
-              s.scheduleRow(
-                row.number,
-                row.due ? shortDate(row.due) : null,
-                grouped.format(row.payment),
-                grouped.format(row.interest),
-                grouped.format(row.principal),
-                grouped.format(row.balance),
-              ),
-            ),
-          },
-          {
-            kind: 'paragraph',
-            text: s.scheduleTotals(
-              money(cents(rows.reduce((sum, row) => sum + row.payment, 0)), currency),
-              money(totalInterest, currency),
-            ),
+            kind: 'table',
+            columns: [
+              figureColumn(s.columnNumber, 0.45),
+              { label: s.columnDue, width: 1.15 },
+              figureColumn(s.columnPayment, 1),
+              figureColumn(s.columnInterest, 1),
+              figureColumn(s.columnPrincipal, 1),
+              figureColumn(s.columnBalance, 1.15),
+            ],
+            rows: repaid.rows.map((row) => [
+              String(row.number),
+              row.due ? shortDate(row.due) : BLANK_CELL,
+              grouped.format(row.payment),
+              grouped.format(row.interest),
+              grouped.format(row.principal),
+              grouped.format(row.balance),
+            ]),
+            foot: [
+              '',
+              s.columnTotal,
+              grouped.format(totalPaid),
+              grouped.format(totalInterest),
+              grouped.format(cents(rows.reduce((sum, row) => sum + row.principal, 0))),
+              '',
+            ],
           },
         ]
       : [];
@@ -345,11 +457,12 @@ export function buildAgreement(values: Options): Agreement {
         },
         { heading: s.prepaymentHeading, text: prepayment + partial },
         late !== '' && { heading: s.lateHeading, text: late },
-        { heading: s.repsHeading, text: s.repsLead, items: representations },
-        { heading: s.dutiesHeading, text: s.dutiesLead, items: undertakings },
-        { heading: s.defaultHeading, text: s.defaultLead, items: defaults },
+        { heading: s.repsHeading, text: s.repsLead, items: listed(representations) },
+        { heading: s.dutiesHeading, text: s.dutiesLead, items: listed(undertakings) },
+        { heading: s.defaultHeading, text: s.defaultLead, items: listed(defaults) },
         { heading: s.remediesHeading, text: s.remedies },
         security,
+        { heading: s.releaseHeading, text: release },
         values.guarantor && {
           heading: s.guarantyHeading,
           text: s.guaranty(partyText(values.guarantorName, values.guarantorAddress)),
@@ -392,6 +505,7 @@ export function buildAgreement(values: Options): Agreement {
           ]
         : []),
       ...(notary ? notary.blocks : []),
+      ...summaryBlocks,
       ...scheduleBlocks,
     ],
   };
@@ -409,6 +523,8 @@ export function warnings(values: Options): string[] {
     const highest = Math.max(values.interestRate, values.defaultRate);
     if (ceiling && highest > ceiling.percent) {
       out.push(warn.usury(STATE_NAMES[state], ceiling.percent, ceiling.source));
+    } else if (ceiling && values.loanFee > 0) {
+      out.push(s.warnFeeAsInterest(STATE_NAMES[state], ceiling.percent));
     }
   }
   out.push(

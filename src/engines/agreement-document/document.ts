@@ -6,7 +6,8 @@ import { s } from './strings';
 
 /** One block of a document, in reading order. */
 export type Block =
-  | { kind: 'title'; text: string }
+  /** `newPage` starts it on a fresh page in the PDF and Word files: a schedule after signing. */
+  | { kind: 'title'; text: string; newPage?: boolean }
   | { kind: 'paragraph'; text: string }
   /** Short lines kept apart and left-aligned: an address, a letter's sign-off. */
   | { kind: 'lines'; lines: string[] }
@@ -22,7 +23,25 @@ export type Block =
    * A place to sign. `role` names the signer's part ("Landlord"); without it the block reads
    * "For <party>". `signer` adds a "Name and title" line, for someone signing for a company.
    */
-  | { kind: 'signature'; party: string; signer?: string; role?: string };
+  | { kind: 'signature'; party: string; signer?: string; role?: string }
+  /**
+   * A table of figures: a payment schedule, a summary of terms. `foot` is a closing row set in
+   * bold, such as totals. Every row has one cell per column.
+   */
+  | { kind: 'table'; columns: TableColumn[]; rows: string[][]; foot?: string[] };
+
+/**
+ * A column of a table. `width` is its share of the page, relative to the other columns (default
+ * 1); `align: 'right'` lines figures up on their last digit.
+ */
+export type TableColumn = { label: string; width?: number; align?: 'left' | 'right' };
+
+/** A column of figures, aligned on the right. */
+export const figureColumn = (label: string, width = 1): TableColumn => ({
+  label,
+  width,
+  align: 'right',
+});
 
 export type Agreement = { title: string; blocks: Block[] };
 export type Clause = Extract<Block, { kind: 'clause' }>;
@@ -134,6 +153,7 @@ export function agreementToText(agreement: Agreement): string {
     else if (block.kind === 'paragraph') parts.push(block.text);
     else if (block.kind === 'lines') parts.push(block.lines.join('\n'));
     else if (block.kind === 'signature') parts.push(signatureLines(block).join('\n'));
+    else if (block.kind === 'table') parts.push(tableToText(block));
     else {
       const lines = [`${s.clauseNumber(block.number)} ${block.heading}`];
       if (block.text) lines.push(block.text);
@@ -145,11 +165,49 @@ export function agreementToText(agreement: Agreement): string {
   return `${parts.join('\n\n')}\n`;
 }
 
+/**
+ * A table as plain text: columns padded to their widest cell, figures aligned on the right, a rule
+ * under the header and above the foot. Meant to be read in a fixed-width font.
+ */
+export function tableToText(block: Extract<Block, { kind: 'table' }>): string {
+  const all = [
+    block.columns.map((column) => column.label),
+    ...block.rows,
+    ...(block.foot ? [block.foot] : []),
+  ];
+  const widths = block.columns.map((_, at) =>
+    Math.max(...all.map((row) => charCount(row[at] ?? ''))),
+  );
+  const pad = (text: string, at: number) => {
+    const room = ' '.repeat(Math.max(0, (widths[at] ?? 0) - charCount(text)));
+    return block.columns[at]?.align === 'right' ? room + text : text + room;
+  };
+  const row = (cells: readonly string[]) =>
+    block.columns
+      .map((_, at) => pad(cells[at] ?? '', at))
+      .join('  ')
+      .trimEnd();
+  const rule = widths.map((width) => '-'.repeat(width)).join('  ');
+  return [
+    row(block.columns.map((column) => column.label)),
+    rule,
+    ...block.rows.map(row),
+    ...(block.foot ? [rule, row(block.foot)] : []),
+  ].join('\n');
+}
+
 /** Every piece of text the PDF would draw. */
 function agreementTexts(agreement: Agreement): string[] {
   const texts = agreement.blocks.flatMap((block) => {
     if (block.kind === 'signature') return signatureLines(block);
     if (block.kind === 'lines') return block.lines;
+    if (block.kind === 'table') {
+      return [
+        ...block.columns.map((column) => column.label),
+        ...block.rows.flat(),
+        ...(block.foot ?? []),
+      ];
+    }
     if (block.kind === 'clause') {
       return [block.heading, block.text ?? '', ...(block.items ?? []), block.after ?? ''];
     }

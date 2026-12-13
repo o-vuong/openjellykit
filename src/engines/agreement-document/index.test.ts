@@ -10,6 +10,7 @@ import {
   checkLength,
   checkWhole,
   contractDate,
+  figureColumn,
   filled,
   numberClauses,
   partyText,
@@ -17,6 +18,7 @@ import {
   pdfProblems,
   phrase,
   signatureLines,
+  tableToText,
   writtenDate,
   type Agreement,
 } from './index';
@@ -112,6 +114,53 @@ describe('blocks', () => {
         .join('\n\n')
         .replace(/\n\n$/, '\n'),
     );
+  });
+});
+
+describe('tables', () => {
+  const table: Agreement = {
+    title: 'Schedule',
+    blocks: [
+      { kind: 'title', text: 'Schedule' },
+      ...numberClauses([{ heading: 'Terms', text: 'See the schedule.' }]),
+      { kind: 'signature', party: 'Sam Lee', role: 'Lender' },
+      { kind: 'title', text: 'Schedule A: Payments', newPage: true },
+      {
+        kind: 'table',
+        columns: [{ label: 'Due' }, figureColumn('Payment'), figureColumn('Balance', 1.2)],
+        rows: Array.from({ length: 90 }, (_, at) => [`Month ${at + 1}`, '1,000.00', '9.00']),
+        foot: ['Total', '90,000.00', ''],
+      },
+    ],
+  };
+
+  it('writes a table as aligned plain text', () => {
+    expect(
+      tableToText({
+        kind: 'table',
+        columns: [{ label: 'Due' }, figureColumn('Payment')],
+        rows: [
+          ['Jan 1', '5.00'],
+          ['Feb 1', '1,000.00'],
+        ],
+        foot: ['Total', '1,005.00'],
+      }),
+    ).toBe(
+      'Due     Payment\n-----  --------\nJan 1      5.00\nFeb 1  1,000.00\n-----  --------\nTotal  1,005.00',
+    );
+    expect(pdfProblems(table)).toEqual([]);
+  });
+
+  it('draws a long table across pages in the PDF and as a Word table', async () => {
+    const { PDFDocument } = await import('pdf-lib');
+    const pdf = await PDFDocument.load(await agreementToPdf(table, 'letter'));
+    // The clause page, the signature page, then the schedule over more than one page.
+    expect(pdf.getPageCount()).toBeGreaterThanOrEqual(4);
+    const files = unzipSync(await agreementToDocx(table));
+    const xml = strFromU8(files['word/document.xml'] ?? new Uint8Array());
+    expect(xml).toContain('<w:tblHeader');
+    expect(xml).toContain('Month 90');
+    expect(xml).toContain('<w:pageBreakBefore');
   });
 });
 

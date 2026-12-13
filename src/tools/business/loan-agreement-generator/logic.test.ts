@@ -63,7 +63,7 @@ describe('formatting', () => {
 });
 
 describe('buildAgreement', () => {
-  it('writes an amortizing loan that opens straight into its clauses, with Schedule A', () => {
+  it('writes an amortizing loan that opens straight into its clauses, with its two schedules', () => {
     const out = text(filledIn);
     expect(out.startsWith('LOAN AGREEMENT\n')).toBe(true);
     expect(out).toContain(
@@ -88,14 +88,17 @@ describe('buildAgreement', () => {
     expect(out).toContain('governed by the laws of the State of New York');
     expect(out).toContain('Lender: Sam Lee\nSignature');
     expect(out).toContain('Borrower: Ada Byron\nSignature');
-    expect(out).toContain('SCHEDULE A: PAYMENT SCHEDULE');
+    expect(out).toContain('SCHEDULE A: SUMMARY OF KEY TERMS');
+    expect(out).toMatch(/^Monthly installment +USD 304\.22$/mu);
+    expect(out).toMatch(/^Maturity Date +March 1, 2029$/mu);
+    expect(out).toContain('SCHEDULE B: PAYMENT SCHEDULE');
+    expect(out).toContain('Schedule B sets out each payment');
     expect(out).toContain('Amounts are in USD, rounded to the cent.');
-    expect(out).toContain(
-      '1. Apr 1, 2026: 304.22 = 50.00 interest + 254.22 principal; balance 9,745.78',
-    );
-    expect(out).toMatch(
-      /36\. Mar 1, 2029: [\d,.]+ = [\d.]+ interest \+ [\d.]+ principal; balance 0\.00/u,
-    );
+    expect(out).toMatch(/\n +1 +Apr 1, 2026 +304\.22 +50\.00 +254\.22 +9,745\.78\n/u);
+    expect(out).toMatch(/\n +Total +10,951\.\d\d +951\.\d\d +10,000\.00\n/u);
+    expect(out).toContain('Repayment in Full\nWhen everything owed');
+    expect(out).toContain('give the Borrower a statement of the balance');
+    expect(out).toMatch(/\n 36 {2}Mar 1, 2029 +[\d,.]+ +[\d.]+ +[\d,.]+ +0\.00\n/u);
     expect(pdfProblems(buildAgreement(filledIn))).toEqual([]);
   });
 
@@ -103,18 +106,22 @@ describe('buildAgreement', () => {
     const agreement = buildAgreement({ ...filledIn, schedule: false });
     const clauses = agreement.blocks.filter((block) => block.kind === 'clause');
     expect(clauses.map((block) => block.number)).toEqual(clauses.map((_, index) => index + 1));
-    expect(agreementToText(agreement)).not.toContain('Schedule A');
+    expect(agreementToText(agreement)).not.toContain('Payment Schedule');
+    const bare = text({ ...filledIn, schedule: false, summary: false });
+    expect(bare).not.toContain('Schedule A');
+    expect(bare).toContain('that could materially affect its ability to repay the Loan.\n');
   });
 
   it('follows each way of repaying', () => {
     const interestOnly = text({ ...filledIn, repayment: 'interestOnly', termMonths: 12 });
     expect(interestOnly).toContain('USD 50.00 a month while the full principal is outstanding');
     expect(interestOnly).toContain('which is the last of 12 monthly Payment Dates');
-    expect(interestOnly).toContain('Schedule A');
+    expect(interestOnly).toContain('Schedule B sets out each payment');
     const lump = text({ ...filledIn, repayment: 'lump', maturityDate: '2027-03-02' });
     expect(lump).toContain('in one payment on March 2, 2027 (the “Maturity Date”)');
     expect(lump).toContain('actual number of days elapsed in a year of 365 days');
-    expect(lump).not.toContain('Schedule A');
+    expect(lump).not.toContain('Payment Schedule');
+    expect(lump).toMatch(/^Maturity Date +March 2, 2027$/mu);
     const demand = text({ ...filledIn, repayment: 'demand', demandDays: 1 });
     expect(demand).toContain('within 1 day after the Lender’s written demand');
     expect(demand).not.toContain('Maturity Date');
@@ -148,6 +155,9 @@ describe('buildAgreement', () => {
     expect(out).toContain('signed by the Guarantor and any document needed');
     expect(out).toContain('a fee of 2% of the principal repaid early');
     expect(out).toContain('a late charge of 5% of that payment');
+    expect(out).toContain('No late charge is due on the final payment of principal');
+    expect(out).toContain('release its security interest in the Collateral');
+    expect(out).toContain('confirm to the Guarantor that the guaranty has ended');
     expect(out).toContain('bears interest at 12% a year instead of the rate above');
     expect(out).toContain('does not make a payment on the day it is due');
     expect(out).toContain('the Borrower breaks any other term of this Agreement;');
@@ -161,6 +171,18 @@ describe('buildAgreement', () => {
     expect(out).toContain('Travis County, Texas');
   });
 
+  it('charges a loan fee and shows it in the summary', () => {
+    const out = text({ ...filledIn, loanFee: 1.5 });
+    expect(out).toContain('a loan fee of 1.5% of the Loan (USD 150.00)');
+    expect(out).toMatch(
+      /^Loan fee +1\.5% of the Loan \(USD 150\.00\), deducted from the payout$/mu,
+    );
+    expect(() => buildAgreement({ ...filledIn, loanFee: 11 })).toThrow(ToolError);
+    expect(warnings({ ...filledIn, usState: 'CA', interestRate: 8, loanFee: 2 })).toEqual([
+      expect.stringContaining('A loan fee can count as interest'),
+    ]);
+  });
+
   it('writes an interest-free loan without interest figures', () => {
     const out = text({ ...filledIn, interestRate: 0 });
     expect(out).toContain('No interest is charged on the Loan');
@@ -172,7 +194,7 @@ describe('buildAgreement', () => {
   it('leaves blanks and rejects bad answers', () => {
     const out = text(defaults);
     expect(out).toContain('The Lender shall lend the Borrower ____________________ (the “Loan”).');
-    expect(out).not.toContain('Schedule A');
+    expect(out).not.toContain('Payment Schedule');
     expect(pdfProblems(buildAgreement(defaults))).toEqual([]);
     for (const interestRate of [-1, 101, Number.NaN]) {
       expect(() => buildAgreement({ ...filledIn, interestRate })).toThrow(
