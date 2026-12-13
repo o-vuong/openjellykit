@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { categories, categoryHues } from '@/content/categories';
+import { groupTools } from '@/content/category-groups';
 import { categoryExampleIds, popularToolIds } from '@/content/popular';
 import { toolPath } from '@/lib/tool-path';
 import { absoluteUrl, siteConfig } from '@/site.config';
@@ -11,7 +12,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   GitHubMark,
-  History,
   MonitorSmartphone,
   ShieldCheck,
   Star,
@@ -20,14 +20,24 @@ import {
 import { JsonLd, ORGANIZATION_ID, organizationSchema, WEBSITE_ID } from '@/site/JsonLd';
 import { Link } from '@/site/Link';
 import { pageMetadata } from '@/site/metadata';
-import { HomePins } from '@/site/PinnedTools';
-import { exampleTools, getToolById, toolCount, toolsInCategory } from '@/site/registry';
+import { Bench } from '@/site/Bench';
+import {
+  exampleTools,
+  getToolById,
+  primaryToolsInCategory,
+  toolCount,
+  toolsInCategory,
+} from '@/site/registry';
 import { ToolList } from '@/site/ToolList';
 import { homeFaq, s } from '@/strings/site/pages';
-import { s as pinnedStrings } from '@/strings/site/pinned';
 import { buttonClass } from '@/ui/Button';
 
 const HOME_TOOL_COUNT = toolCount();
+
+/** Category id to its short name, for the pinned cards: names only, not the whole category list. */
+const CATEGORY_NAMES: Readonly<Record<string, string>> = Object.fromEntries(
+  categories.map((category) => [category.id, category.short]),
+);
 const HOME_TITLE = s.homeTitle(siteConfig.name, siteConfig.tagline);
 const HOME_DESCRIPTION = siteConfig.description;
 /** The home page's structured data says what the site is and, when a namesake exists, what it is not. */
@@ -269,42 +279,25 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="relative overflow-x-clip border-b border-line">
-        <div aria-hidden="true" className="bench-grid pointer-events-none absolute inset-0" />
-        <div className="relative mx-auto max-w-[52rem] px-4 pt-6 pb-9 sm:px-6 sm:pt-12 sm:pb-14">
-          {/* The name line says what the site is; the drop target under it is what to do. */}
-          <div className="text-center">
-            {/* Set tighter on a phone, where at full spacing its last figure falls to a line of its own. */}
-            <p className="label-caps tabular max-sm:tracking-[0.02em]">
-              {s.homeStats(total, categories.length)}
-            </p>
-            <h1 className="mx-auto mt-3 max-w-2xl text-[1.75rem] leading-[1.1] font-semibold tracking-[-0.03em] text-balance text-ink sm:text-[2.625rem]">
-              {s.homeHeading(siteConfig.tagline)}
-            </h1>
-          </div>
-          <div className="mt-10 sm:mt-12">
-            <HomeHero toolCount={total} />
-          </div>
-          <p className="mx-auto mt-6 max-w-xl text-center text-[15px] leading-relaxed text-ink-soft sm:text-base">
-            {s.homeLead(siteConfig.name, total)}
-          </p>
-          {siteConfig.repoUrl ? <OpenSourceLine repoUrl={siteConfig.repoUrl} /> : null}
+      <div className="mx-auto max-w-[84rem] px-4 pt-8 sm:px-6 sm:pt-10">
+        <h1 className="max-w-3xl text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.025em] text-balance text-ink sm:text-[2rem]">
+          {s.homeHeading(siteConfig.tagline)}
+        </h1>
+        <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-soft">
+          {s.homeLead(siteConfig.name, total)}
+        </p>
+        <div className="mt-8 transition-opacity duration-(--motion-short) dragging:opacity-40">
+          <Bench hues={categoryHues} categoryNames={CATEGORY_NAMES} />
         </div>
+      </div>
+
+      <section aria-label={s.openOrSearch} className="mx-auto max-w-[52rem] px-4 pt-14 sm:px-6">
+        <HomeHero toolCount={total} />
+        {siteConfig.repoUrl ? <OpenSourceLine repoUrl={siteConfig.repoUrl} /> : null}
       </section>
 
       {/* Steps back while a file is held over the window: the hero is where it goes. */}
-      <div className="mx-auto max-w-[84rem] px-4 pt-10 transition-opacity duration-(--motion-short) sm:px-6 dragging:opacity-40">
-        <HomePins
-          hues={categoryHues}
-          favoritesIcon={<Star aria-hidden="true" />}
-          recentIcon={<History aria-hidden="true" />}
-          words={{
-            yourTools: pinnedStrings.yourTools,
-            favorites: pinnedStrings.favorites,
-            recent: pinnedStrings.recent,
-          }}
-        />
-
+      <div className="mx-auto max-w-[84rem] px-4 pt-14 transition-opacity duration-(--motion-short) sm:px-6 dragging:opacity-40">
         {/*
           The sections are named in words, not by pointing at their headings with
           aria-labelledby: with the file launcher answering in this page, resolving
@@ -327,27 +320,41 @@ export default function HomePage() {
           <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-line shadow-lift grid-ruled sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {categories.map((category) => {
               const count = toolsInCategory(category.id).length;
+              const groups = groupTools(category.id, primaryToolsInCategory(category.id));
               return (
-                <li key={category.id} className="flex min-w-0 bg-surface">
+                <li key={category.id} className="flex min-w-0 flex-col gap-3 bg-surface p-4">
                   <Link
                     href={`/${category.id}/`}
-                    className="group flex min-w-0 flex-1 items-start gap-3.5 p-4 shade hover:bg-accent-soft focus-visible:-outline-offset-2"
+                    className="group flex min-w-0 items-start gap-3 rounded-md focus-visible:outline-offset-2"
                   >
                     <CategoryMark id={category.id} />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">
-                        <span className="truncate text-sm font-semibold text-ink">
+                        <span className="truncate text-sm font-semibold text-ink group-hover:underline">
                           {category.name}
                         </span>
-                        <span className="shrink-0 rounded-full border border-line bg-canvas px-1.5 font-mono text-2xs text-ink-soft tabular group-hover:border-accent-line group-hover:bg-surface">
-                          {count}
-                        </span>
+                        <span className="shrink-0 text-xs text-ink-faint tabular">{count}</span>
                       </span>
                       <span className="mt-0.5 block text-[13px] leading-snug text-ink-soft">
                         {category.blurb}
                       </span>
                     </span>
                   </Link>
+                  <ul aria-label={s.subcategoriesOf(category.name)} className="flex flex-col pl-12">
+                    {groups.map((group) => (
+                      <li key={group.id}>
+                        <Link
+                          href={`/${category.id}/#${group.id}`}
+                          className="flex min-h-7 items-center justify-between gap-2 text-[13px] text-ink-soft hover:text-ink hover:underline"
+                        >
+                          <span className="min-w-0 truncate">{group.label}</span>
+                          <span className="shrink-0 text-xs text-ink-faint tabular">
+                            {group.tools.length}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 </li>
               );
             })}

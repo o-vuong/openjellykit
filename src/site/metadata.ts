@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getCategory, type CategoryId } from '@/content/categories';
 import { composeTitle, descriptionProblem, titleProblem } from '@/lib/page-copy';
 import { absoluteUrl, siteConfig } from '@/site.config';
+import { s as metaWords } from '@/strings/site/page-meta';
 
 export const OG_IMAGE = {
   url: '/og.png',
@@ -12,7 +13,10 @@ export const OG_IMAGE = {
 
 /** The document title of a tool's page. Validation measures the same string. */
 export function toolDocumentTitle(tool: { title: string; category: CategoryId }): string {
-  return composeTitle(tool.title, siteConfig.name, [getCategory(tool.category).label]);
+  const label = getCategory(tool.category).label;
+  // A short site name can leave a short title under the range search results want: the
+  // fuller form of the category is the next thing tried.
+  return composeTitle(tool.title, siteConfig.name, [label, metaWords.freeCategory(label)]);
 }
 
 /**

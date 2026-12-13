@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
-import { clearAllSiteStorage } from '@/lib/storage';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { clearAllSiteStorage, exportSiteStorage, importSiteStorage } from '@/lib/storage';
+import { rememberSettingsStore, toolMemoryStore } from '@/lib/tool-memory';
 import { siteConfig } from '@/site.config';
 import { Button } from '@/ui/Button';
 import { Segmented, Toggle } from '@/ui/controls';
@@ -10,7 +11,13 @@ import { toast } from '@/ui/toast';
 import { offlineSupported, useOfflineState } from './offline-client';
 import { forgetSavedPages, listSavedPages } from './offline-manage';
 import { ErrorReportSettings } from './ErrorReportSettings';
-import { favoritesStore, recentsStore, settingsStore, type ThemeChoice } from './user-data';
+import {
+  collectionsStore,
+  favoritesStore,
+  recentsStore,
+  settingsStore,
+  type ThemeChoice,
+} from './user-data';
 import { s } from '@/strings/site/settings';
 
 const THEMES: readonly { value: ThemeChoice; label: string }[] = [
@@ -44,6 +51,11 @@ export function SettingsPanel() {
   const settings = useStore(settingsStore);
   const favorites = useStore(favoritesStore);
   const recents = useStore(recentsStore);
+  const collections = useStore(collectionsStore);
+  const remember = useStore(rememberSettingsStore);
+  const toolMemory = useStore(toolMemoryStore);
+  const rememberedTools = Object.keys(toolMemory).length;
+  const restoreInput = useRef<HTMLInputElement>(null);
   const [confirming, setConfirming] = useState(false);
   const { revision } = useOfflineState();
   const [savedCount, setSavedCount] = useState<number | null>(null);
@@ -75,6 +87,13 @@ export function SettingsPanel() {
               value={settings.theme}
               options={THEMES}
               onChange={(theme) => settingsStore.set((current) => ({ ...current, theme }))}
+            />
+          </Row>
+          <Row title={s.rememberToolSettings} description={s.rememberToolSettingsHelp}>
+            <Toggle
+              label={s.rememberToolSettings}
+              checked={remember}
+              onChange={(on) => rememberSettingsStore.set(on)}
             />
           </Row>
           <Row title={s.reduceMotion} description={s.turnsOffTransitionsAnd}>
@@ -143,6 +162,66 @@ export function SettingsPanel() {
             >
               {s.clear}
             </Button>
+          </Row>
+          <Row title={s.savedToolSettings} description={s.savedFor(s.toolCount(rememberedTools))}>
+            <Button
+              disabled={rememberedTools === 0}
+              onClick={() => {
+                toolMemoryStore.clear();
+                toast(s.toolSettingsCleared, { tone: 'ok' });
+              }}
+            >
+              {s.clear}
+            </Button>
+          </Row>
+          <Row title={s.collections} description={s.collectionCount(collections.length)}>
+            <Button
+              disabled={collections.length === 0}
+              onClick={() => {
+                collectionsStore.clear();
+                toast(s.collectionsRemoved, { tone: 'ok' });
+              }}
+            >
+              {s.removeAll}
+            </Button>
+          </Row>
+          <Row title={s.backUp} description={s.backUpHelp}>
+            <div className="flex gap-2">
+              <Button
+                onClick={() => {
+                  const backup = exportSiteStorage();
+                  const blob = new Blob([JSON.stringify(backup, null, 2)], {
+                    type: 'application/json',
+                  });
+                  const url = URL.createObjectURL(blob);
+                  const link = document.createElement('a');
+                  link.href = url;
+                  link.download = `${siteConfig.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-backup-${backup.savedAt.slice(0, 10)}.json`;
+                  link.click();
+                  setTimeout(() => URL.revokeObjectURL(url), 1000);
+                }}
+              >
+                {s.saveBackup}
+              </Button>
+              <Button onClick={() => restoreInput.current?.click()}>{s.restoreBackup}</Button>
+              <input
+                ref={restoreInput}
+                type="file"
+                accept="application/json,.json"
+                className="hidden"
+                aria-label={s.restoreBackup}
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = '';
+                  if (!file) return;
+                  void file.text().then((text) => {
+                    const restored = importSiteStorage(text);
+                    if (restored === null) toast(s.notABackup, { tone: 'danger' });
+                    else toast(s.restored(restored), { tone: 'ok' });
+                  });
+                }}
+              />
+            </div>
           </Row>
           {savedCount !== null ? (
             <Row title={s.offlineCopies} description={s.savedSoTheyWork(s.pageCount(savedCount))}>

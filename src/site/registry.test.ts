@@ -356,12 +356,14 @@ function trackedSourceFiles(): string[] {
 
 describe('site identity', () => {
   it('lives only in src/site.config.ts', () => {
-    const name = siteConfig.name.toLowerCase();
+    // As a whole word: a short name can sit inside ordinary words ("noneWithOthers").
+    const escaped = siteConfig.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const name = new RegExp(`(?<![a-z])${escaped}(?![a-z])`, 'i');
     const files = trackedSourceFiles();
     expect(files).toContain('src/site.config.ts');
     const offenders = files
       .filter((file) => file !== 'src/site.config.ts')
-      .filter((file) => readFileSync(path.join(ROOT, file), 'utf8').toLowerCase().includes(name));
+      .filter((file) => name.test(readFileSync(path.join(ROOT, file), 'utf8')));
     expect(offenders, 'Import siteConfig instead of writing the name').toEqual([]);
   });
 

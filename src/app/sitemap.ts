@@ -34,6 +34,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry('/privacy/', 'yearly', 0.3),
     entry('/verify/', 'yearly', 0.3),
     entry('/terms/', 'yearly', 0.3),
+    entry('/disclaimer/', 'yearly', 0.3),
     entry('/contact/', 'yearly', 0.3),
     entry('/methodology/', 'yearly', 0.3),
     entry('/licenses/', 'monthly', 0.2),

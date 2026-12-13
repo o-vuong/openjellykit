@@ -15,6 +15,8 @@ export const s = defineStrings('site/pages', {
   homeLead: (name: string, tools: number) =>
     `${tools} private browser tools for PDFs, images, audio, video, code, data, design and text. Every ${name} tool runs locally on your device — works offline, with zero uploads, no accounts, no ads and no cookies.`,
   browseByCategory: 'Browse by category',
+  openOrSearch: 'Open a file or search',
+  subcategoriesOf: (name: string) => `${name} subcategories`,
   browseAllTools: (tools: number) => `Browse all ${tools} tools`,
   popularTools: 'Popular tools',
   // Written around the key itself: Press / anywhere to search

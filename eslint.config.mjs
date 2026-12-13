@@ -453,6 +453,7 @@ export default defineConfig([
       'src/app/privacy/page.tsx',
       'src/app/licenses/page.tsx',
       'src/app/terms/page.tsx',
+      'src/app/disclaimer/page.tsx',
       'src/app/contact/page.tsx',
       'src/app/methodology/page.tsx',
       'src/app/verify/page.tsx',

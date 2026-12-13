@@ -36,6 +36,12 @@ export function SiteFooter() {
               </a>
             </>
           ) : null}
+          <p className="mt-3 text-[13px] leading-relaxed text-ink-faint">
+            {s.atOwnRisk(siteConfig.name)}{' '}
+            <Link href="/disclaimer/" className="underline underline-offset-4 hover:text-ink">
+              {s.disclaimer}
+            </Link>
+          </p>
           {siteConfig.namesake ? (
             <p className="mt-4 text-xs leading-relaxed text-ink-faint">
               {s.independentBefore}{' '}
@@ -96,6 +102,11 @@ export function SiteFooter() {
             <li>
               <Link href="/terms/" className={LINK}>
                 {s.terms}
+              </Link>
+            </li>
+            <li>
+              <Link href="/disclaimer/" className={LINK}>
+                {s.disclaimer}
               </Link>
             </li>
             <li>

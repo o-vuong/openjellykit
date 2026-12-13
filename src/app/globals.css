@@ -40,29 +40,28 @@
   color-scheme: light;
 
   /*
-   * The neutrals are paper, not screen grey: a trace of warmth (hue 90) under
-   * ink that stays blue-black, so the teal reads as the one colour on the page.
-   * Only hue and chroma differ from a plain grey; the lightness steps, and so
-   * every contrast figure, are what they would be without it.
+   * Neutral zinc greys: a work tool, so no colour competes with the content.
+   * The one accent is the quiet blue of links; primary buttons are ink.
    */
-  --canvas: oklch(0.984 0.004 90);
+  --canvas: oklch(0.985 0.001 286);
   --surface: oklch(1 0 0);
-  --sunken: oklch(0.962 0.006 90);
-  --line: oklch(0.912 0.008 90);
-  --line-strong: oklch(0.83 0.012 90);
+  --sunken: oklch(0.967 0.002 286);
+  --line: oklch(0.92 0.004 286);
+  --line-strong: oklch(0.871 0.006 286);
   /* Boundary of form controls: 3:1 against the surface (WCAG 1.4.11). */
-  --field: oklch(0.6 0.008 90);
+  --field: oklch(0.6 0.01 286);
 
-  --ink: oklch(0.21 0.02 255);
-  --ink-soft: oklch(0.4 0.02 255);
-  --ink-faint: oklch(0.5 0.02 255);
+  --ink: oklch(0.21 0.006 286);
+  --ink-soft: oklch(0.442 0.017 286);
+  --ink-faint: oklch(0.52 0.016 286);
 
-  --accent: oklch(0.5 0.095 187);
-  --accent-strong: oklch(0.43 0.085 187);
-  --accent-soft: oklch(0.955 0.028 187);
-  --accent-line: oklch(0.8 0.07 187);
-  --accent-text: oklch(0.42 0.09 187);
-  --on-accent: oklch(1 0 0);
+  /* Primary actions are ink-dark, links a quiet blue: one restrained accent. */
+  --accent: oklch(0.42 0.09 224);
+  --accent-strong: oklch(0.36 0.09 226);
+  --accent-soft: oklch(0.955 0.02 214);
+  --accent-line: oklch(0.78 0.06 214);
+  --accent-text: oklch(0.5 0.11 222);
+  --on-accent: oklch(0.99 0 0);
 
   --ok: oklch(0.47 0.12 152);
   --ok-soft: oklch(0.955 0.04 152);
@@ -97,50 +96,69 @@
   --motion-press: 0.97; /* a button under the finger */
   --motion-press-small: 0.92; /* an icon button: a small target needs more to be felt */
 
-  --cat-bg-l: 0.945;
-  --cat-bg-c: 0.04;
-  --cat-fg-l: 0.44;
-  --cat-fg-c: 0.13;
+  --cat-bg-l: 0.955;
+  --cat-bg-c: 0.018;
+  --cat-fg-l: 0.42;
+  --cat-fg-c: 0.07;
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --canvas: oklch(0.172 0.012 255);
-  --surface: oklch(0.214 0.014 255);
-  --sunken: oklch(0.148 0.012 255);
-  --line: oklch(0.295 0.016 255);
-  --line-strong: oklch(0.4 0.02 255);
-  --field: oklch(0.58 0.02 250);
+  /*
+   * Grid at night: blue-black surfaces, cyan for lines, focus and the one primary action, and
+   * orange kept for warnings. Chroma stays low on everything that is not a signal, so the page
+   * reads as a work tool rather than a game.
+   */
+  --canvas: oklch(0.135 0.016 240);
+  --surface: oklch(0.175 0.02 236);
+  --sunken: oklch(0.11 0.013 240);
+  --line: oklch(0.29 0.035 222);
+  --line-strong: oklch(0.42 0.07 214);
+  --field: oklch(0.58 0.06 214);
 
-  --ink: oklch(0.955 0.005 250);
-  --ink-soft: oklch(0.8 0.012 250);
-  --ink-faint: oklch(0.68 0.016 250);
+  --ink: oklch(0.96 0.008 210);
+  --ink-soft: oklch(0.82 0.02 212);
+  --ink-faint: oklch(0.7 0.03 214);
 
-  --accent: oklch(0.78 0.12 187);
-  --accent-strong: oklch(0.85 0.11 187);
-  --accent-soft: oklch(0.275 0.04 187);
-  --accent-line: oklch(0.43 0.07 187);
-  --accent-text: oklch(0.82 0.11 187);
-  --on-accent: oklch(0.17 0.03 190);
+  --accent: oklch(0.86 0.13 204);
+  --accent-strong: oklch(0.92 0.1 204);
+  --accent-soft: oklch(0.23 0.045 218);
+  --accent-line: oklch(0.64 0.12 208);
+  --accent-text: oklch(0.86 0.13 204);
+  --on-accent: oklch(0.15 0.02 236);
+  --glow: oklch(0.86 0.13 204 / 0.35);
 
-  --ok: oklch(0.8 0.14 152);
-  --ok-soft: oklch(0.27 0.05 152);
-  --warn: oklch(0.82 0.12 82);
-  --warn-soft: oklch(0.28 0.05 80);
-  --danger: oklch(0.76 0.14 25);
-  --danger-soft: oklch(0.27 0.06 25);
+  --ok: oklch(0.82 0.14 165);
+  --ok-soft: oklch(0.26 0.05 165);
+  --warn: oklch(0.79 0.15 58);
+  --warn-soft: oklch(0.27 0.06 55);
+  --danger: oklch(0.74 0.16 28);
+  --danger-soft: oklch(0.26 0.07 28);
 
-  --mark-add: oklch(0.36 0.08 152);
-  --mark-remove: oklch(0.36 0.09 25);
-  --mark-hit: oklch(0.42 0.09 95);
+  --mark-add: oklch(0.36 0.08 165);
+  --mark-remove: oklch(0.36 0.09 28);
+  --mark-hit: oklch(0.42 0.1 60);
 
-  --shadow-color: 250 60% 2%;
-  --lit: hsl(0 0% 100% / 0.055);
-  --cat-bg-l: 0.29;
-  --cat-bg-c: 0.05;
+  --shadow-color: 220 70% 3%;
+  --lit: oklch(0.86 0.13 204 / 0.07);
+  --cat-bg-l: 0.25;
+  --cat-bg-c: 0.03;
   --cat-fg-l: 0.84;
-  --cat-fg-c: 0.11;
+  --cat-fg-c: 0.07;
+}
+
+/* The light edge: the primary action and the focused control carry a faint cyan halo in the dark. */
+[data-theme='dark'] .bg-accent {
+  box-shadow:
+    0 0 0 1px var(--accent-line),
+    0 0 16px var(--glow);
+}
+[data-theme='dark'] :focus-visible {
+  box-shadow: 0 0 12px var(--glow);
+}
+[data-theme='dark'] [data-side-nav] [aria-current='page'] {
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 
 @theme inline {
@@ -508,11 +526,9 @@
 @layer components {
   /* Small uppercase mono label used for pane titles and section eyebrows. */
   .label-caps {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    line-height: 1rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    font-weight: 500;
     color: var(--ink-faint);
   }
 
@@ -522,7 +538,7 @@
     color: oklch(var(--cat-fg-l) var(--cat-fg-c) var(--hue, 250));
   }
   .cat-dot {
-    background: oklch(0.66 0.14 var(--hue, 250));
+    background: oklch(0.66 0.08 var(--hue, 250));
   }
 
   /*
@@ -917,10 +933,13 @@ html[data-nopaste] [data-file-paste] {
 /* Space reserved before hydration for the "your tools" strip on the home page,
    so returning visitors do not see the page jump. Set by the boot script. */
 html[data-pins] [data-pins-slot]:not([data-ready]) {
-  min-height: 4.5rem;
+  min-height: 12rem;
 }
 html[data-pins='2'] [data-pins-slot]:not([data-ready]) {
-  min-height: 7.125rem;
+  min-height: 20rem;
+}
+html[data-pins='3'] [data-pins-slot]:not([data-ready]) {
+  min-height: 30rem;
 }
 
 /* While the palette is open, the page behind it stays where it is: scrolling

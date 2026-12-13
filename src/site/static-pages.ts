@@ -42,6 +42,12 @@ export const staticPages = {
     title: s.termsTitle,
     description: s.termsDescription,
   },
+  disclaimer: {
+    path: '/disclaimer/',
+    name: s.disclaimerName,
+    title: s.disclaimerTitle,
+    description: s.disclaimerDescription,
+  },
   contact: {
     path: '/contact/',
     name: s.contactName,

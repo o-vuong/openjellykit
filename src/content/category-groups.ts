@@ -891,6 +891,7 @@ export const categoryGroups: Readonly<Record<CategoryId, readonly CategoryGroup[
       tools: [
         'invoice-generator',
         'timesheet-to-invoice',
+        'earnings-statement-generator',
         'expense-report',
         'receipt-scanner',
         'business-card-maker',

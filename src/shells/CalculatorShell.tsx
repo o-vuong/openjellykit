@@ -109,7 +109,8 @@ export function CalculatorShell<F extends Fields>({
   resultExtra,
   headline: toolHeadline,
 }: CalculatorShellProps<F>) {
-  const state = useFieldValues(fields, { persist, initialValues });
+  // A calculator's fields are the person's own figures: they are not kept between visits.
+  const state = useFieldValues(fields, { persist, initialValues, remember: false });
   const { values, set, reset, pristine } = state;
   const runtime = useToolRuntime();
 

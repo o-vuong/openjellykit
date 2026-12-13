@@ -14,6 +14,9 @@ export const s = defineStrings('site/footer', {
   verify: 'Verify privacy',
   independentBefore: 'Independent project — not affiliated with',
   terms: 'Terms of use',
+  disclaimer: 'Disclaimer',
+  atOwnRisk: (name: string) =>
+    `${name} is provided as is and used at your own risk. It does not give legal, financial, tax, medical or other professional advice.`,
   contact: 'Contact',
   licenses: 'Licenses',
   sourceCode: 'Source code',

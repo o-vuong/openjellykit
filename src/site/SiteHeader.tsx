@@ -33,7 +33,7 @@ export function SiteHeader() {
         style={{ viewTransitionName: 'site-header' }}
         className="sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur-md"
       >
-        <div className="mx-auto flex h-14 max-w-[84rem] items-center gap-3 px-3 max-[20rem]:gap-2 sm:px-5">
+        <div className="flex h-14 items-center gap-3 px-3 max-[20rem]:gap-2 sm:px-5 lg:px-6">
           <Link
             href="/"
             aria-label={s.home(siteConfig.name)}
@@ -107,14 +107,17 @@ export function SiteHeader() {
           }
         />
       </header>
-      <CategoryNav
-        label={s.categories}
-        items={categories.map((category) => ({
-          id: category.id,
-          label: category.short,
-          hue: category.hue,
-        }))}
-      />
+      {/* On wide screens the side menu lists the categories; the strip is for narrower ones. */}
+      <div className="lg:hidden">
+        <CategoryNav
+          label={s.categories}
+          items={categories.map((category) => ({
+            id: category.id,
+            label: category.short,
+            hue: category.hue,
+          }))}
+        />
+      </div>
     </>
   );
 }
