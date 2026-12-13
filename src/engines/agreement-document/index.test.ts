@@ -128,6 +128,7 @@ describe('PDF', () => {
       const bytes = await agreementToPdf(sample(), size);
       expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe('%PDF-');
       const pdf = await PDFDocument.load(bytes);
+      expect(pdf.getPageCount()).toBeGreaterThan(0);
       for (const page of pdf.getPages()) {
         expect(page.getWidth()).toBeCloseTo(width, 1);
         expect(page.getHeight()).toBeCloseTo(height, 1);
