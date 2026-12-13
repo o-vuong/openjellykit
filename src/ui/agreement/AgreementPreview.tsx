@@ -5,11 +5,30 @@ import {
   itemLabel,
   signatureLines,
   type Agreement,
+  type PageSize,
 } from '@/engines/agreement-document';
+import { s } from '@/strings/ui/agreement';
 
-/** The document as it will read, in a scrolling sheet. */
-export function AgreementPreview({ agreement, label }: { agreement: Agreement; label: string }) {
-  return (
+const PAPER: Record<PageSize, () => string> = {
+  letter: () => s.paperLetter,
+  a4: () => s.paperA4,
+  legal: () => s.paperLegal,
+};
+
+/**
+ * The document as it will read, in a scrolling sheet, with the paper the downloads are laid out
+ * on named under it.
+ */
+export function AgreementPreview({
+  agreement,
+  label,
+  pageSize,
+}: {
+  agreement: Agreement;
+  label: string;
+  pageSize?: PageSize;
+}) {
+  const sheet = (
     <article
       aria-label={label}
       tabIndex={0}
@@ -130,5 +149,12 @@ export function AgreementPreview({ agreement, label }: { agreement: Agreement; l
         }
       })}
     </article>
+  );
+  if (!pageSize) return sheet;
+  return (
+    <figure className="w-full max-w-2xl">
+      {sheet}
+      <figcaption className="mt-2 text-xs text-ink-soft">{PAPER[pageSize]()}</figcaption>
+    </figure>
   );
 }

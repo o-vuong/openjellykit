@@ -64,9 +64,11 @@ export const s = defineStrings('business/promissory-note-generator', {
   notaryCounty: 'County or city',
   notaryCountyPlaceholder: 'Travis County',
   notaryOnly: 'Only used when notarization is switched on.',
-  pageSize: 'PDF page size',
+  pageSize: 'Paper size',
+  pageSizeHelp: 'Letter or A4 fits any standard printer. Choose Legal only for 8.5 × 14 in paper.',
   letter: 'Letter',
   a4: 'A4',
+  legal: 'Legal',
   previewLabel: 'Promissory note preview',
   notAdvice:
     'This is a general template, not legal advice. Interest limits, tax on loans between individuals, and the steps needed to make security over property effective all vary by place. Have it checked for a large loan or one that is secured.',

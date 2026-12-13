@@ -5,6 +5,7 @@ import {
   agreementToDocx,
   agreementToPdf,
   agreementToText,
+  DEFAULT_PAGE_SIZE,
   pdfProblemMessage,
   pdfProblems,
   type Agreement,
@@ -20,7 +21,7 @@ export type AgreementPanelsOptions<V extends object> = {
   build: (values: V) => Agreement;
   /** The download name without its extension: `lease-agreement`. */
   fileName: (values: V) => string;
-  /** The PDF's page size. Default Letter. */
+  /** The paper of the PDF and Word downloads. Default Letter; Legal only when chosen. */
   pageSize?: (values: V) => PageSize;
   /** The standing notice under the preview: what the template is and is not. */
   notice: string;
@@ -67,6 +68,7 @@ export function agreementPanels<V extends object>(
     return result;
   };
   const name = (values: V, extension: string) => code`${options.fileName(values)}.${extension}`;
+  const paper = (values: V): PageSize => options.pageSize?.(values) ?? DEFAULT_PAGE_SIZE;
 
   return {
     preview: (values) => {
@@ -75,6 +77,7 @@ export function agreementPanels<V extends object>(
         <AgreementPreview
           agreement={result.agreement}
           label={options.previewLabel ?? s.previewLabel}
+          pageSize={paper(values)}
         />
       ) : (
         <div className="w-full">
@@ -87,7 +90,7 @@ export function agreementPanels<V extends object>(
         label: s.downloadWord,
         filename: name(values, 'docx'),
         build: async () =>
-          new Blob([(await agreementToDocx(options.build(values))) as BlobPart], {
+          new Blob([(await agreementToDocx(options.build(values), paper(values))) as BlobPart], {
             type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
           }),
       },
@@ -95,15 +98,9 @@ export function agreementPanels<V extends object>(
         label: s.downloadPdf,
         filename: name(values, 'pdf'),
         build: async () =>
-          new Blob(
-            [
-              (await agreementToPdf(
-                options.build(values),
-                options.pageSize?.(values) ?? 'letter',
-              )) as BlobPart,
-            ],
-            { type: 'application/pdf' },
-          ),
+          new Blob([(await agreementToPdf(options.build(values), paper(values))) as BlobPart], {
+            type: 'application/pdf',
+          }),
       },
       {
         label: s.downloadText,

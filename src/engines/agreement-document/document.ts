@@ -47,7 +47,21 @@ export type Agreement = { title: string; blocks: Block[] };
 export type Clause = Extract<Block, { kind: 'clause' }>;
 /** A clause before it has its number. */
 export type ClauseDraft = Omit<Clause, 'kind' | 'number'>;
-export type PageSize = 'letter' | 'a4';
+/**
+ * The paper a document is laid out on. Letter and A4 are the everyday sizes; Legal is longer
+ * (8.5 by 14 inches) and is used only when someone chooses it.
+ */
+export type PageSize = 'letter' | 'a4' | 'legal';
+
+/** The paper a document uses when nobody chooses: US Letter. */
+export const DEFAULT_PAGE_SIZE: PageSize = 'letter';
+
+/** Width and height of each paper size, in PDF points (1/72 inch), portrait. */
+export const PAGE_POINTS: Readonly<Record<PageSize, readonly [number, number]>> = {
+  letter: [612, 792],
+  a4: [595.28, 841.89],
+  legal: [612, 1008],
+};
 
 /** What stands in for an answer left empty: a line to complete by hand. */
 export const BLANK = s.blank;

@@ -66,8 +66,10 @@ export const s = defineStrings('business/healthcare-power-of-attorney-generator'
   agentSigns: 'Add the agent’s acceptance',
   agentSignsHelp: 'Michigan requires it, and the document adds it there.',
   pageSize: 'Paper size',
+  pageSizeHelp: 'Letter or A4 fits any standard printer. Choose Legal only for 8.5 × 14 in paper.',
   letter: 'US Letter',
   a4: 'A4',
+  legal: 'US Legal',
   previewLabel: 'Health care power of attorney preview',
   notAdvice:
     'A general template, not legal or medical advice. States set their own forms, witnesses and limits for this document, and several publish a statutory form that hospitals there expect. Check it with a lawyer in your state before you sign.',

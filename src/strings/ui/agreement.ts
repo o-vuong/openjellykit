@@ -7,6 +7,10 @@ export const s = defineStrings('ui/agreement', {
   downloadWord: 'Download Word (.docx)',
   downloadPdf: 'Download PDF',
   downloadText: 'Download text',
+  /** Under the preview: the paper the PDF and Word downloads use. */
+  paperLetter: 'Paper: US Letter, 8.5 × 11 in',
+  paperA4: 'Paper: A4, 210 × 297 mm',
+  paperLegal: 'Paper: US Legal, 8.5 × 14 in',
   policyPreviewLabel: (title: string) => `${title} preview`,
   markdown: 'Markdown',
   plainText: 'Plain text',

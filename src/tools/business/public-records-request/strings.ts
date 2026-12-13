@@ -42,9 +42,11 @@ export const s = defineStrings('business/public-records-request', {
   purpose: 'Public interest reason',
   purposePlaceholder: 'reporting on how the city awards towing contracts',
   purposeHelp: 'Completes “The records will be used for…”. Only used when asking for a waiver.',
-  pageSize: 'PDF page size',
+  pageSize: 'Paper size',
+  pageSizeHelp: 'Letter or A4 fits any standard printer. Choose Legal only for 8.5 × 14 in paper.',
   letter: 'Letter',
   a4: 'A4',
+  legal: 'Legal',
   previewLabel: 'Letter preview',
   notAdvice:
     'This is a general template, not legal advice. Each jurisdiction has its own records law with its own name, deadlines, fees and exemptions, and many agencies have their own request form or portal. Name the law that covers the agency you are writing to, and check its rules before you send this.',

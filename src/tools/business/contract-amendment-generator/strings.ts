@@ -32,9 +32,11 @@ export const s = defineStrings('business/contract-amendment-generator', {
   changesEffectiveHelp: 'Leave empty if they take effect on the date of the amendment.',
   noWaiver: 'Keep rights over earlier breaches',
   noWaiverHelp: 'Says that signing this does not forgive anything that already went wrong.',
-  pageSize: 'PDF page size',
+  pageSize: 'Paper size',
+  pageSizeHelp: 'Letter or A4 fits any standard printer. Choose Legal only for 8.5 × 14 in paper.',
   letter: 'Letter',
   a4: 'A4',
+  legal: 'Legal',
   notAdvice:
     'This is a general template, not legal advice. Check how the original agreement says it can be changed: some require a particular form or more signatures. Have a lawyer check changes that matter.',
 

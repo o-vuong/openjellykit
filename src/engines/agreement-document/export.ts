@@ -1,10 +1,8 @@
 import { pdfText, unwritableCharacters, wrapText } from '@/engines/ledger-document';
 import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
-import { pdfProblems, type Agreement, type Block, type PageSize } from './document';
+import { PAGE_POINTS, pdfProblems, type Agreement, type Block, type PageSize } from './document';
 import { s } from './strings';
-
-const PAGE = { letter: [612, 792], a4: [595.28, 841.89] } as const;
 
 type Signature = Extract<Block, { kind: 'signature' }>;
 type TableBlock = Extract<Block, { kind: 'table' }>;
@@ -86,7 +84,7 @@ export async function agreementToPdf(
   const sansBold = await pdf.embedFont(StandardFonts.HelveticaBold);
   type Font = typeof serif;
 
-  const [width, height] = PAGE[pageSize];
+  const [width, height] = PAGE_POINTS[pageSize];
   const margin = 72;
   const textWidth = width - margin * 2;
   const ink = rgb(0.067, 0.067, 0.067);
@@ -457,8 +455,11 @@ export async function agreementToPdf(
   return pdf.save();
 }
 
-/** The agreement as a Word document, laid out as the PDF is. */
-export async function agreementToDocx(agreement: Agreement): Promise<Uint8Array> {
+/** The agreement as a Word document, laid out as the PDF is and on the same paper. */
+export async function agreementToDocx(
+  agreement: Agreement,
+  pageSize: PageSize,
+): Promise<Uint8Array> {
   const {
     AlignmentType,
     BorderStyle,
@@ -468,7 +469,6 @@ export async function agreementToDocx(agreement: Agreement): Promise<Uint8Array>
     PageNumber,
     Paragraph,
     Tab,
-    TabStopPosition,
     TabStopType,
     Table,
     TableCell,
@@ -476,6 +476,11 @@ export async function agreementToDocx(agreement: Agreement): Promise<Uint8Array>
     TextRun,
     WidthType,
   } = await import('docx');
+  // Word measures in twips, 20 to the point. Without a size, docx writes A4 whatever was chosen.
+  const twips = (points: number) => Math.round(points * 20);
+  const pageWidth = twips(PAGE_POINTS[pageSize][0]);
+  const pageHeight = twips(PAGE_POINTS[pageSize][1]);
+  const MARGIN = 1440;
   const INK = '111111';
   const GREY = '444444';
   const SANS = code`Arial`;
@@ -723,7 +728,7 @@ export async function agreementToDocx(agreement: Agreement): Promise<Uint8Array>
             color: GREY,
           }),
         ],
-        tabStops: [{ type: TabStopType.RIGHT, position: TabStopPosition.MAX }],
+        tabStops: [{ type: TabStopType.RIGHT, position: pageWidth - MARGIN * 2 }],
         border: { top: { ...line(6), space: 6 } },
       }),
     ],
@@ -733,7 +738,18 @@ export async function agreementToDocx(agreement: Agreement): Promise<Uint8Array>
     styles: {
       default: { document: { run: { font: 'Times New Roman', size: 24, color: INK } } },
     },
-    sections: [{ footers: { default: footer }, children }],
+    sections: [
+      {
+        properties: {
+          page: {
+            size: { width: pageWidth, height: pageHeight },
+            margin: { top: MARGIN, right: MARGIN, bottom: MARGIN, left: MARGIN },
+          },
+        },
+        footers: { default: footer },
+        children,
+      },
+    ],
   });
   return new Uint8Array(await Packer.toArrayBuffer(document));
 }

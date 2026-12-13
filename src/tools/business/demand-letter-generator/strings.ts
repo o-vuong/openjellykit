@@ -40,9 +40,11 @@ export const s = defineStrings('business/demand-letter-generator', {
   openHelp: 'Offers to discuss a dispute or a payment plan before the deadline.',
   signer: 'Signed by',
   signerPlaceholder: 'Name, Title',
-  pageSize: 'PDF page size',
+  pageSize: 'Paper size',
+  pageSizeHelp: 'Letter or A4 fits any standard printer. Choose Legal only for 8.5 × 14 in paper.',
   letter: 'Letter',
   a4: 'A4',
+  legal: 'Legal',
   previewLabel: 'Letter preview',
   notAdvice:
     'This is a general template for someone collecting money owed to them, not legal advice. Some courts expect particular steps before a claim, and businesses that collect debts for others face stricter rules. State only what is true, and threaten only steps you are entitled and prepared to take.',

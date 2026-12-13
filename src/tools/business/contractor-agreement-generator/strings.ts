@@ -62,9 +62,11 @@ export const s = defineStrings('business/contractor-agreement-generator', {
   clientSigner: 'Client signs as',
   providerSigner: 'Contractor or consultant signs as',
   signerPlaceholder: 'Name, Title',
-  pageSize: 'PDF page size',
+  pageSize: 'Paper size',
+  pageSizeHelp: 'Letter or A4 fits any standard printer. Choose Legal only for 8.5 × 14 in paper.',
   letter: 'Letter',
   a4: 'A4',
+  legal: 'Legal',
   notAdvice:
     'This is a general template, not legal advice. Whether someone is a contractor or an employee is decided by law and by how the work is actually done, not by this document. Have a lawyer check it before you rely on it.',
 

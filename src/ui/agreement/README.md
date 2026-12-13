@@ -23,4 +23,8 @@ export default function LeaseAgreementGenerator() {
 `warnings` is for what the answers themselves run into, such as a clause the chosen state does not
 enforce. Each is shown as a caution above the standing notice, and none is written into the document.
 
+`pageSize` sets the paper of both the PDF and the Word download, and the preview names it. Offer
+it as a `letter` / `a4` / `legal` field that defaults to `letter`; `src/site/document-paper.test.ts`
+holds every generator to that.
+
 Use `persist="none"`: names, addresses and terms do not belong in the page address.

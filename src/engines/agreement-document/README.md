@@ -20,6 +20,10 @@ supplies:
   numbered clauses that is signed after them gets a signature page: everything after the last clause
   starts a new page under “Signature page”, with signature blocks side by side in two columns.
   Letters and notices, which have no clauses, are signed where the text ends;
+- paper: `PageSize` is `letter`, `a4` or `legal`, with `PAGE_POINTS` giving each size and
+  `DEFAULT_PAGE_SIZE` (`letter`) used when a tool names none. The PDF and Word writers lay the
+  document out on the same paper with one-inch margins. Legal (8.5 × 14 in) is never a default: a
+  tool offers it only as a choice;
 - `pdfProblems`, which lists characters the PDF's standard fonts cannot draw.
 
 The interface for these documents is `@/ui/agreement`.

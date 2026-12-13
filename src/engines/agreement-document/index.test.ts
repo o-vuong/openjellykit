@@ -3,6 +3,8 @@ import { strFromU8, unzipSync } from 'fflate';
 import { ToolError } from '@/lib/errors';
 import {
   BLANK,
+  DEFAULT_PAGE_SIZE,
+  PAGE_POINTS,
   agreementToDocx,
   agreementToPdf,
   agreementToText,
@@ -167,16 +169,30 @@ describe('tables', () => {
 describe('PDF', () => {
   it('builds a PDF on the chosen page size', async () => {
     const { PDFDocument } = await import('pdf-lib');
-    for (const [size, width] of [
-      ['letter', 612],
-      ['a4', 595.28],
+    for (const [size, width, height] of [
+      ['letter', 612, 792],
+      ['a4', 595.28, 841.89],
+      ['legal', 612, 1008],
     ] as const) {
       const bytes = await agreementToPdf(sample(), size);
       expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe('%PDF-');
       const pdf = await PDFDocument.load(bytes);
-      expect(pdf.getPage(0).getWidth()).toBeCloseTo(width, 1);
+      expect(pdf.getPageCount()).toBeGreaterThan(0);
+      for (const page of pdf.getPages()) {
+        expect(page.getWidth()).toBeCloseTo(width, 1);
+        expect(page.getHeight()).toBeCloseTo(height, 1);
+      }
       expect(pdf.getTitle()).toBe('Sample Agreement');
     }
+  });
+
+  it('defaults to US Letter and offers Legal only as a choice', () => {
+    expect(DEFAULT_PAGE_SIZE).toBe('letter');
+    // 8.5 x 11 in, 210 x 297 mm and 8.5 x 14 in, in points.
+    expect(PAGE_POINTS.letter).toEqual([8.5 * 72, 11 * 72]);
+    expect(PAGE_POINTS.a4[0]).toBeCloseTo((210 / 25.4) * 72, 1);
+    expect(PAGE_POINTS.a4[1]).toBeCloseTo((297 / 25.4) * 72, 1);
+    expect(PAGE_POINTS.legal).toEqual([8.5 * 72, 14 * 72]);
   });
 
   it('accepts Western European accents and reports other scripts', async () => {
@@ -200,5 +216,38 @@ describe('Word', () => {
     expect(xml).toContain('Sam Lee');
     expect(xml).toContain('Signature page');
     expect(xml).toContain('Name and title');
+  });
+
+  const paper = async (...size: [] | [Parameters<typeof agreementToDocx>[1]]) => {
+    const files = unzipSync(await agreementToDocx(sample(), ...size));
+    const xml = strFromU8(files['word/document.xml'] ?? new Uint8Array());
+    const footer = Object.entries(files)
+      .filter(([name]) => /^word\/footer\d*\.xml$/.test(name))
+      .map(([, bytes]) => strFromU8(bytes))
+      .join('');
+    return {
+      width: Number(/<w:pgSz[^>]*w:w="(\d+)"/.exec(xml)?.[1]),
+      height: Number(/<w:pgSz[^>]*w:h="(\d+)"/.exec(xml)?.[1]),
+      margins: /<w:pgMar[^>]*>/.exec(xml)?.[0] ?? '',
+      tab: Number(/<w:tab w:val="right"[^>]*w:pos="(\d+)"/.exec(footer)?.[1]),
+    };
+  };
+
+  it('lays the Word file out on US Letter unless another size is chosen', async () => {
+    // Twips: 20 to the point, 1440 to the inch. docx alone would write A4.
+    expect(await paper()).toMatchObject({ width: 12240, height: 15840 });
+    for (const [size, width, height] of [
+      ['letter', 12240, 15840],
+      ['a4', 11906, 16838],
+      ['legal', 12240, 20160],
+    ] as const) {
+      const page = await paper(size);
+      expect(page).toMatchObject({ width, height });
+      for (const side of ['top', 'right', 'bottom', 'left']) {
+        expect(page.margins).toContain(`w:${side}="1440"`);
+      }
+      // The page number sits at the right margin of this paper, not of A4.
+      expect(page.tab).toBe(width - 2 * 1440);
+    }
   });
 });
