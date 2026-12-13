@@ -28,7 +28,7 @@ export default defineTool({
     'business/demand-letter-generator',
   ],
   howItWorks: [
-    'The agreement opens with a summary of its main terms, then sets out the loan and its payout, interest, repayment, early repayment, late charges, the borrower’s representations and undertakings, events of default, the lender’s remedies, security, any guaranty, transfer, notices, governing law and general terms.',
+    'It uses the same numbered-clause layout as the other contracts: the loan and its payout, interest, repayment, early repayment, late charges, the borrower’s representations and undertakings, events of default, the lender’s remedies, security, any guaranty, transfer, notices, governing law and general terms.',
     'For equal monthly installments, the payment is the standard level payment that clears the loan over the term at a twelfth of the yearly rate each month, rounded to the cent; the last installment is adjusted to clear what is left. Schedule A lists every payment with its interest, principal and remaining balance.',
     'Interest is capped by the agreement at the highest rate the law allows. If you choose a US state, rates above its general limit for loans between individuals are flagged, and a secured loan gets a security interest under that state’s Uniform Commercial Code.',
     'Both parties sign on a separate signature page; a guarantor signs too, and a notary certificate can be added.',
