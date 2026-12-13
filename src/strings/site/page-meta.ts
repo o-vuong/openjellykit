@@ -10,6 +10,7 @@ export const s = defineStrings('site/page-meta', {
   aboutName: 'About',
   privacyName: 'Privacy',
   termsName: 'Terms of use',
+  disclaimerName: 'Disclaimer',
   contactName: 'Contact',
   methodologyName: 'Methodology',
   verifyName: 'Verify',
@@ -28,6 +29,9 @@ export const s = defineStrings('site/page-meta', {
   termsTitle: 'Terms of Use for the Site and Its Free Tools',
   termsDescription:
     'Plain-language terms for using this site: the tools are free and provided as they are, your files stay yours and on your device, and how to reach us.',
+  disclaimerTitle: 'Disclaimer: No Legal, Financial or Medical Advice',
+  disclaimerDescription:
+    'The tools are provided as is and used at your own risk. Nothing here is legal, financial, tax or medical advice. Generated documents are not lawyer-reviewed.',
   contactTitle: 'Contact: Report a Problem or Ask a Question',
   contactDescription:
     'How to reach the people behind this site by email: report a broken tool or a wrong result, ask about a licence, or suggest a tool you would like.',

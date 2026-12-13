@@ -205,3 +205,61 @@ export function clearAllSiteStorage(): void {
     // Storage unavailable.
   }
 }
+
+/** What a backup file says it is, so a restore can refuse anything else. */
+export const BACKUP_FORMAT = 'openjellykit-backup';
+const MAX_BACKUP_BYTES = 1_000_000;
+
+export type SiteBackup = {
+  format: typeof BACKUP_FORMAT;
+  version: 1;
+  savedAt: string;
+  /** Every key this site has written, without its prefix, with its stored text. */
+  data: Record<string, string>;
+};
+
+/** Everything this site keeps in localStorage, as one object to save as a file. */
+export function exportSiteStorage(): SiteBackup {
+  const data: Record<string, string> = {};
+  try {
+    for (let index = 0; index < window.localStorage.length; index += 1) {
+      const key = window.localStorage.key(index);
+      if (!key?.startsWith(PREFIX)) continue;
+      const value = window.localStorage.getItem(key);
+      if (value !== null) data[key.slice(PREFIX.length)] = value;
+    }
+  } catch {
+    // Storage unavailable: an empty backup.
+  }
+  return { format: BACKUP_FORMAT, version: 1, savedAt: new Date().toISOString(), data };
+}
+
+/**
+ * Writes a backup back. Only this site's own keys are touched, and only with text values; each
+ * store still checks what it reads, so a hand-edited file cannot put a store into a bad state.
+ * Returns how many entries were restored, or null when the file is not a backup.
+ */
+export function importSiteStorage(text: string): number | null {
+  if (text.length > MAX_BACKUP_BYTES) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== 'object' || parsed === null) return null;
+  const { format, data } = parsed as Record<string, unknown>;
+  if (format !== BACKUP_FORMAT || typeof data !== 'object' || data === null) return null;
+  let restored = 0;
+  try {
+    for (const [name, value] of Object.entries(data as Record<string, unknown>)) {
+      if (typeof value !== 'string' || !/^[a-z][a-z0-9.:/_-]{0,120}$/i.test(name)) continue;
+      window.localStorage.setItem(storageKey(name), value);
+      restored += 1;
+    }
+  } catch {
+    // Storage full or blocked: what was written stays.
+  }
+  window.dispatchEvent(new StorageEvent('storage', { key: null }));
+  return restored;
+}

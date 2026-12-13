@@ -8,12 +8,13 @@ export type MotionChoice = 'system' | 'reduce';
 export type PageViewChoice = 'count' | 'off';
 export type Settings = { theme: ThemeChoice; motion: MotionChoice; pageViews: PageViewChoice };
 
-const DEFAULT_SETTINGS: Settings = { theme: 'system', motion: 'system', pageViews: 'count' };
+/** Dark until the visitor picks otherwise: the owner's choice for a work tool. */
+const DEFAULT_SETTINGS: Settings = { theme: 'dark', motion: 'system', pageViews: 'count' };
 
 export const settingsStore = createStore<Settings>('settings', DEFAULT_SETTINGS, (value) => {
   const raw = (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>;
   return {
-    theme: raw.theme === 'light' || raw.theme === 'dark' ? raw.theme : 'system',
+    theme: raw.theme === 'light' || raw.theme === 'system' ? raw.theme : 'dark',
     motion: raw.motion === 'reduce' ? 'reduce' : 'system',
     pageViews: raw.pageViews === 'off' ? 'off' : 'count',
   };

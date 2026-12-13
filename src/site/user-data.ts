@@ -67,3 +67,81 @@ export function recordVisit(tool: Pinned): void {
     return [tool, ...current.filter((item) => item.id !== tool.id)].slice(0, MAX_RECENTS);
   });
 }
+
+/** A named set of tools the visitor made, such as "Photo prep for listings". */
+export type Collection = {
+  id: string;
+  name: string;
+  tools: Pinned[];
+};
+
+const COLLECTION_ID = /^c[a-z0-9]{1,20}$/;
+const MAX_COLLECTIONS = 24;
+const MAX_IN_COLLECTION = 60;
+const MAX_COLLECTION_NAME = 40;
+const NO_COLLECTIONS: Collection[] = [];
+
+function collectionList(value: unknown): Collection[] {
+  if (!Array.isArray(value)) return NO_COLLECTIONS;
+  const seen = new Set<string>();
+  const out: Collection[] = [];
+  for (const item of value) {
+    if (typeof item !== 'object' || item === null) continue;
+    const { id, name, tools } = item as Record<string, unknown>;
+    if (typeof id !== 'string' || !COLLECTION_ID.test(id) || seen.has(id)) continue;
+    if (typeof name !== 'string' || name.trim() === '') continue;
+    seen.add(id);
+    out.push({
+      id,
+      name: name.trim().slice(0, MAX_COLLECTION_NAME),
+      tools: pinnedList(tools).slice(0, MAX_IN_COLLECTION),
+    });
+    if (out.length === MAX_COLLECTIONS) break;
+  }
+  return out;
+}
+
+export const collectionsStore = createStore<Collection[]>(
+  'collections',
+  NO_COLLECTIONS,
+  collectionList,
+);
+
+/** Makes a collection, optionally holding a first tool. Returns its id, or null when refused. */
+export function createCollection(name: string, first?: Pinned): string | null {
+  const trimmed = name.trim().slice(0, MAX_COLLECTION_NAME);
+  if (trimmed === '' || collectionsStore.get().length >= MAX_COLLECTIONS) return null;
+  const id = `c${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
+  collectionsStore.set((current) => [
+    ...current,
+    { id, name: trimmed, tools: first ? [first] : [] },
+  ]);
+  return id;
+}
+
+export function renameCollection(id: string, name: string): void {
+  const trimmed = name.trim().slice(0, MAX_COLLECTION_NAME);
+  if (trimmed === '') return;
+  collectionsStore.set((current) =>
+    current.map((item) => (item.id === id ? { ...item, name: trimmed } : item)),
+  );
+}
+
+export function deleteCollection(id: string): void {
+  collectionsStore.set((current) => current.filter((item) => item.id !== id));
+}
+
+/** Adds the tool to the collection, or takes it out if it is there. True when it is now in. */
+export function toggleInCollection(id: string, tool: Pinned): boolean {
+  let added = false;
+  collectionsStore.set((current) =>
+    current.map((item) => {
+      if (item.id !== id) return item;
+      if (isFavorite(item.tools, tool.id))
+        return { ...item, tools: item.tools.filter((entry) => entry.id !== tool.id) };
+      added = true;
+      return { ...item, tools: [...item.tools, tool].slice(0, MAX_IN_COLLECTION) };
+    }),
+  );
+  return added;
+}

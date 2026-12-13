@@ -14,29 +14,23 @@ function normaliseUrl(raw: string | undefined): string {
 
 export const siteConfig = {
   /** Product name. */
-  name: 'Open Jellykit',
+  name: 'Thoth',
   /** Maintainer label used in Organization and page attribution metadata. */
-  teamName: 'Open Jellykit Team',
+  teamName: 'Thoth contributors',
   /**
    * The name as people write it with this site's domain. Used where the site must be told apart
    * from an unrelated project with a similar name, and as a Schema.org alternateName.
    */
-  domainName: 'openjellykit.com',
+  domainName: 'Thoth',
   /** Schema.org alternateName: only names this site is actually known by. */
-  alternateNames: ['openjellykit.com', 'OpenJellykit'] as readonly string[],
+  alternateNames: ['Open Jellykit'] as readonly string[],
   /**
    * An earlier, unrelated project with a similar name. Set to `undefined` in self-hosted forks
    * that use a different brand name.
    */
-  namesake: {
-    name: 'Jellykit',
-    domain: 'jellykit.site',
-    url: 'https://jellykit.site',
-    creator: 'Abhinav Jha',
-  } as { name: string; domain: string; url: string; creator: string } | undefined,
+  namesake: undefined as { name: string; domain: string; url: string; creator: string } | undefined,
   /** One sentence for structured data descriptions when `namesake` is set. */
-  independenceNote: 'Independent browser toolbox, not affiliated with jellykit.site.' as
-    string | undefined,
+  independenceNote: undefined as string | undefined,
   /**
    * Public source repository URL, linked from the header, the home page, the footer, /about/ and
    * /verify/. Set to `undefined` to hide every one of them. The words beside the links name GitHub
@@ -46,10 +40,10 @@ export const siteConfig = {
   /** Verified external profile URLs (GitHub, X, directories, extensions) for Organization.sameAs. */
   sameAs: ['https://github.com/OpenJellyKit/openjellykit'] as readonly string[],
   /** Short line shown next to the name, in the default title, and on social cards. */
-  tagline: 'Every small tool, on your device',
+  tagline: 'Document, file and data tools that run in your browser',
   /** One-sentence pitch used for meta descriptions and the manifest. */
   description:
-    'A private toolbox for PDFs, images, audio, video, code, data and text. Every tool runs in your browser, so your files never leave your device.',
+    'Tools for documents, PDFs, images, data, text and business paperwork. Every tool runs in your browser, so your files never leave your device.',
   /** Canonical base URL, no trailing slash. Set with NEXT_PUBLIC_SITE_URL. */
   url: normaliseUrl(process.env.NEXT_PUBLIC_SITE_URL),
   /**

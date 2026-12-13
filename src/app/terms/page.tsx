@@ -8,7 +8,7 @@ import { contactEmail, staticPageBreadcrumb, staticPageMetadata } from '@/site/s
 export const metadata: Metadata = staticPageMetadata('terms');
 
 /** Change this date whenever the text below changes. */
-const LAST_UPDATED = { iso: '2026-12-06', text: '6 December 2026' };
+const LAST_UPDATED = { iso: '2026-12-13', text: '13 December 2026' };
 
 /*
  * Every statement here describes what the site's code does (see /privacy/ and /methodology/
@@ -60,6 +60,9 @@ export default function TermsPage() {
         <p>
           Check results that matter before you rely on them, especially figures for money, health,
           legal or safety decisions, and keep your own copy of any file you cannot afford to lose.
+        </p>
+        <p>
+          The <Link href="/disclaimer/">disclaimer</Link> forms part of these terms.
         </p>
 
         <h2>Limits of our responsibility</h2>

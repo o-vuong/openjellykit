@@ -11,6 +11,7 @@ import {
 import { isStateHash, readHashParams, writeHashParams } from '@/lib/hash-state';
 import { isShortcut, likelyHasKeyboard, shortcutLabel } from '@/lib/platform';
 import { createStore, sameShapeAs, type Store } from '@/lib/storage';
+import { rememberedQuery, rememberSettings, settingsToRemember } from '@/lib/tool-memory';
 import { code } from '@/lib/strings';
 import { useMounted, useStore } from './store-hooks';
 import { useToolRuntime } from './tool-runtime';
@@ -18,6 +19,9 @@ import { useToolRuntime } from './tool-runtime';
 export { useMounted, useStore };
 
 const toolStores = new Map<string, Store<unknown>>();
+
+/** Categories whose fields are mostly the person's own figures (loans, pay, prices): not remembered. */
+const FIGURE_CATEGORIES = /^(?:calc|business)\//;
 
 /**
  * `useState` that survives reloads, for small per-tool preferences.
@@ -123,6 +127,12 @@ export type FieldValuesOptions<F extends Fields> = {
    * top, and with `persist: 'hash'` whatever the address holds on top of that.
    */
   initialValues?: Partial<FieldValues<F>>;
+  /**
+   * Remember the option fields in this browser, so the tool opens the way it was left
+   * (`lib/tool-memory.ts`; text fields are never kept). On by default; a tool whose fields are
+   * the person's own figures, such as a calculator's, passes false.
+   */
+  remember?: boolean;
 };
 
 /**
@@ -145,11 +155,27 @@ export function useFieldValues<F extends Fields>(
   const [base] = useState<FieldValues<F>>(() =>
     startingValues(fields, { ...options.initialValues, ...runtime?.initialValues }),
   );
-  const [values, setValues] = useState<FieldValues<F>>(() =>
-    persist === 'hash' && typeof window !== 'undefined' && isStateHash()
-      ? parseValues(fields, readHashParams(), base)
-      : base,
-  );
+  const memoryId =
+    options.remember !== false && runtime && !FIGURE_CATEGORIES.test(runtime.host)
+      ? runtime.id
+      : null;
+  const [values, setValues] = useState<FieldValues<F>>(() => {
+    if (typeof window === 'undefined') return base;
+    if (persist === 'hash' && isStateHash()) return parseValues(fields, readHashParams(), base);
+    const remembered = memoryId ? rememberedQuery(memoryId) : null;
+    return remembered ? parseValues(fields, new URLSearchParams(remembered), base) : base;
+  });
+
+  // Saved a moment after the last change, so dragging a slider writes once, not on every step.
+  // Back at the starting values (after "reset", say) the tool's entry is forgotten.
+  useEffect(() => {
+    if (!memoryId) return;
+    const timer = setTimeout(
+      () => rememberSettings(memoryId, settingsToRemember(fields, values, base)),
+      400,
+    );
+    return () => clearTimeout(timer);
+  }, [fields, memoryId, values, base]);
 
   useEffect(() => {
     if (persist !== 'hash') return;

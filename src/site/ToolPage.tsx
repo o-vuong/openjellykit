@@ -21,11 +21,13 @@ import { Link } from './Link';
 import { pageMetadata, toolDocumentTitle } from './metadata';
 import { OfflineFact } from './OfflineFact';
 import { getTool, relatedTools, toolRuntime, toolsInCategory } from './registry';
-import { FavoriteButton, VisitRecorder } from './tool-client';
+import { CollectionButton, FavoriteButton, VisitRecorder } from './tool-client';
 import type { ToolHostProps } from './tool-host';
+import { adviceKind, type AdviceKind } from '@/content/advice-notices';
 import { ToolList } from './ToolList';
 import { s as fileEntry } from '@/strings/site/file-entry';
 import { s } from '@/strings/site/tool-page';
+import { s as toolWords } from '@/strings/site/tool';
 
 export type ToolPageProps = { params: Promise<{ slug: string }> };
 
@@ -110,6 +112,31 @@ function Fact({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   );
 }
 
+const NOTICE_WORDS: Record<AdviceKind, { title: string; body: string }> = {
+  legal: { title: toolWords.noticeLegalTitle, body: toolWords.noticeLegal },
+  financial: { title: toolWords.noticeFinancialTitle, body: toolWords.noticeFinancial },
+  health: { title: toolWords.noticeHealthTitle, body: toolWords.noticeHealth },
+};
+
+/**
+ * The "not professional advice" notice above a legal, financial or health tool. In the page
+ * itself, where the tool is used, not only in the footer: that is what makes it count.
+ */
+function AdviceNotice({ kind }: { kind: AdviceKind }) {
+  const words = NOTICE_WORDS[kind];
+  return (
+    <aside
+      aria-label={words.title}
+      className="mb-5 rounded-lg border border-line-strong bg-sunken px-4 py-3 text-[13px] leading-relaxed text-ink-soft"
+    >
+      <strong className="font-semibold text-ink">{words.title}</strong> {words.body}{' '}
+      <Link href="/disclaimer/" className="font-medium text-accent-text hover:underline">
+        {toolWords.readDisclaimer}
+      </Link>
+    </aside>
+  );
+}
+
 /**
  * The page around every tool: header, the tool itself (lazy, client-only),
  * explanatory copy from meta.ts, related tools and structured data. Rendered
@@ -128,6 +155,7 @@ export async function ToolPage({
   const categoryMeta = getCategory(category);
   const related = relatedTools(tool);
   const id = toolId(tool);
+  const notice = adviceKind(tool.host);
   const runtime = toolRuntime(tool);
 
   return (
@@ -206,8 +234,13 @@ export async function ToolPage({
             </ul>
           </div>
         </div>
-        <FavoriteButton id={id} title={tool.title} />
+        <div className="flex shrink-0 flex-wrap items-start gap-2">
+          <FavoriteButton id={id} title={tool.title} />
+          <CollectionButton id={id} title={tool.title} />
+        </div>
       </header>
+
+      {notice ? <AdviceNotice kind={notice} /> : null}
 
       <section
         aria-label={tool.title}

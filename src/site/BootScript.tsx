@@ -40,7 +40,8 @@ const source = `(function () {
   var keys = ${KEYS};
   try {
     var settings = read(keys.settings, {});
-    var chosen = settings.theme === 'dark' || settings.theme === 'light' ? settings.theme : null;
+    var theme = settings.theme === 'light' || settings.theme === 'system' ? settings.theme : 'dark';
+    var chosen = theme === 'system' ? null : theme;
     var dark = chosen === 'dark' || (!chosen && matchMedia('(prefers-color-scheme: dark)').matches);
     root.dataset.theme = dark ? 'dark' : 'light';
     if (settings.motion === 'reduce') root.dataset.motion = 'reduce';
@@ -53,7 +54,7 @@ const source = `(function () {
       document.head.insertBefore(meta, document.head.querySelector('meta[name="theme-color"]'));
     }
   } catch (error) {
-    if (!root.dataset.theme) root.dataset.theme = 'light';
+    if (!root.dataset.theme) root.dataset.theme = 'dark';
   }
   try {
     var id = /^[a-z]+\\/[a-z0-9-]+$/;
@@ -69,7 +70,7 @@ const source = `(function () {
     };
     var favorites = pins(read(keys.favorites, []));
     var recents = pins(read(keys.recents, []));
-    var rows = favorites.length > 0 ? 1 : 0;
+    var rows = (favorites.length > 0 ? 1 : 0) + (favorites.length > 3 ? 1 : 0);
     for (var j = 0; j < recents.length; j++) {
       if (favorites.indexOf(recents[j]) < 0) { rows += 1; break; }
     }

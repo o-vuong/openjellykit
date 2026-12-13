@@ -88,7 +88,7 @@ describe('page titles and descriptions', () => {
 
   it('give a short tool title its category before the site name', () => {
     expect(toolDocumentTitle({ title: 'Crop PDF', category: 'pdf' })).toBe(
-      `Crop PDF · PDF Tools · ${siteConfig.name}`,
+      `Crop PDF · Free PDF Tools · ${siteConfig.name}`,
     );
     expect(toolDocumentTitle({ title: 'JSON Formatter & Validator', category: 'code' })).toBe(
       `JSON Formatter & Validator · ${siteConfig.name}`,

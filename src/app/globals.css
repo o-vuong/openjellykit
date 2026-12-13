@@ -40,29 +40,28 @@
   color-scheme: light;
 
   /*
-   * The neutrals are paper, not screen grey: a trace of warmth (hue 90) under
-   * ink that stays blue-black, so the teal reads as the one colour on the page.
-   * Only hue and chroma differ from a plain grey; the lightness steps, and so
-   * every contrast figure, are what they would be without it.
+   * Neutral zinc greys: a work tool, so no colour competes with the content.
+   * The one accent is the quiet blue of links; primary buttons are ink.
    */
-  --canvas: oklch(0.984 0.004 90);
+  --canvas: oklch(0.985 0.001 286);
   --surface: oklch(1 0 0);
-  --sunken: oklch(0.962 0.006 90);
-  --line: oklch(0.912 0.008 90);
-  --line-strong: oklch(0.83 0.012 90);
+  --sunken: oklch(0.967 0.002 286);
+  --line: oklch(0.92 0.004 286);
+  --line-strong: oklch(0.871 0.006 286);
   /* Boundary of form controls: 3:1 against the surface (WCAG 1.4.11). */
-  --field: oklch(0.6 0.008 90);
+  --field: oklch(0.6 0.01 286);
 
-  --ink: oklch(0.21 0.02 255);
-  --ink-soft: oklch(0.4 0.02 255);
-  --ink-faint: oklch(0.5 0.02 255);
+  --ink: oklch(0.21 0.006 286);
+  --ink-soft: oklch(0.442 0.017 286);
+  --ink-faint: oklch(0.52 0.016 286);
 
-  --accent: oklch(0.5 0.095 187);
-  --accent-strong: oklch(0.43 0.085 187);
-  --accent-soft: oklch(0.955 0.028 187);
-  --accent-line: oklch(0.8 0.07 187);
-  --accent-text: oklch(0.42 0.09 187);
-  --on-accent: oklch(1 0 0);
+  /* Primary actions are ink-dark, links a quiet blue: one restrained accent. */
+  --accent: oklch(0.21 0.006 286);
+  --accent-strong: oklch(0.3 0.008 286);
+  --accent-soft: oklch(0.955 0.004 286);
+  --accent-line: oklch(0.82 0.008 286);
+  --accent-text: oklch(0.47 0.13 262);
+  --on-accent: oklch(0.99 0 0);
 
   --ok: oklch(0.47 0.12 152);
   --ok-soft: oklch(0.955 0.04 152);
@@ -97,32 +96,32 @@
   --motion-press: 0.97; /* a button under the finger */
   --motion-press-small: 0.92; /* an icon button: a small target needs more to be felt */
 
-  --cat-bg-l: 0.945;
-  --cat-bg-c: 0.04;
-  --cat-fg-l: 0.44;
-  --cat-fg-c: 0.13;
+  --cat-bg-l: 0.955;
+  --cat-bg-c: 0.018;
+  --cat-fg-l: 0.42;
+  --cat-fg-c: 0.07;
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --canvas: oklch(0.172 0.012 255);
-  --surface: oklch(0.214 0.014 255);
-  --sunken: oklch(0.148 0.012 255);
-  --line: oklch(0.295 0.016 255);
-  --line-strong: oklch(0.4 0.02 255);
-  --field: oklch(0.58 0.02 250);
+  --canvas: oklch(0.16 0.004 286);
+  --surface: oklch(0.205 0.005 286);
+  --sunken: oklch(0.135 0.004 286);
+  --line: oklch(0.274 0.006 286);
+  --line-strong: oklch(0.37 0.012 286);
+  --field: oklch(0.56 0.014 286);
 
-  --ink: oklch(0.955 0.005 250);
-  --ink-soft: oklch(0.8 0.012 250);
-  --ink-faint: oklch(0.68 0.016 250);
+  --ink: oklch(0.97 0.001 286);
+  --ink-soft: oklch(0.8 0.008 286);
+  --ink-faint: oklch(0.69 0.012 286);
 
-  --accent: oklch(0.78 0.12 187);
-  --accent-strong: oklch(0.85 0.11 187);
-  --accent-soft: oklch(0.275 0.04 187);
-  --accent-line: oklch(0.43 0.07 187);
-  --accent-text: oklch(0.82 0.11 187);
-  --on-accent: oklch(0.17 0.03 190);
+  --accent: oklch(0.95 0.002 286);
+  --accent-strong: oklch(0.87 0.004 286);
+  --accent-soft: oklch(0.255 0.006 286);
+  --accent-line: oklch(0.42 0.012 286);
+  --accent-text: oklch(0.78 0.09 262);
+  --on-accent: oklch(0.2 0.006 286);
 
   --ok: oklch(0.8 0.14 152);
   --ok-soft: oklch(0.27 0.05 152);
@@ -137,10 +136,10 @@
 
   --shadow-color: 250 60% 2%;
   --lit: hsl(0 0% 100% / 0.055);
-  --cat-bg-l: 0.29;
-  --cat-bg-c: 0.05;
+  --cat-bg-l: 0.27;
+  --cat-bg-c: 0.025;
   --cat-fg-l: 0.84;
-  --cat-fg-c: 0.11;
+  --cat-fg-c: 0.06;
 }
 
 @theme inline {
@@ -508,11 +507,9 @@
 @layer components {
   /* Small uppercase mono label used for pane titles and section eyebrows. */
   .label-caps {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    line-height: 1rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    font-weight: 500;
     color: var(--ink-faint);
   }
 
@@ -522,7 +519,7 @@
     color: oklch(var(--cat-fg-l) var(--cat-fg-c) var(--hue, 250));
   }
   .cat-dot {
-    background: oklch(0.66 0.14 var(--hue, 250));
+    background: oklch(0.66 0.08 var(--hue, 250));
   }
 
   /*
@@ -917,10 +914,13 @@ html[data-nopaste] [data-file-paste] {
 /* Space reserved before hydration for the "your tools" strip on the home page,
    so returning visitors do not see the page jump. Set by the boot script. */
 html[data-pins] [data-pins-slot]:not([data-ready]) {
-  min-height: 4.5rem;
+  min-height: 12rem;
 }
 html[data-pins='2'] [data-pins-slot]:not([data-ready]) {
-  min-height: 7.125rem;
+  min-height: 20rem;
+}
+html[data-pins='3'] [data-pins-slot]:not([data-ready]) {
+  min-height: 30rem;
 }
 
 /* While the palette is open, the page behind it stays where it is: scrolling

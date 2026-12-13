@@ -58,9 +58,18 @@ const FAVORITES = storageKey('favorites');
 const RECENTS = storageKey('recents');
 
 describe('boot script', () => {
-  it('follows the system theme when nothing is chosen, and leaves the bar colours alone', () => {
-    expect(boot({}).dataset.theme).toBe('light');
-    const dark = boot({}, true);
+  it('opens in the dark theme when nothing is chosen, whatever the system prefers', () => {
+    for (const systemDark of [false, true]) {
+      const page = boot({}, systemDark);
+      expect(page.dataset.theme).toBe('dark');
+      expect(page.themeColor).toBe(THEME_COLORS.dark);
+    }
+  });
+
+  it('follows the system theme when System is chosen, and leaves the bar colours alone', () => {
+    const system = { [SETTINGS]: JSON.stringify({ theme: 'system' }) };
+    expect(boot(system).dataset.theme).toBe('light');
+    const dark = boot(system, true);
     expect(dark.dataset.theme).toBe('dark');
     expect(dark.metas).toHaveLength(2);
     expect(dark.themeColor).toBe(THEME_COLORS.dark);

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { categoryHues } from '@/content/categories';
+import { CollectionsList } from '@/site/CollectionsList';
 import { JsonLd } from '@/site/JsonLd';
 import { PageHeader } from '@/site/PageHeader';
 import { PinnedList } from '@/site/PinnedList';
@@ -15,6 +16,7 @@ export default function FavoritesPage() {
         {s.toolsYouHaveStarred}
       </PageHeader>
       <PinnedList kind="favorites" hues={categoryHues} />
+      <CollectionsList hues={categoryHues} />
       <JsonLd data={staticPageBreadcrumb('favorites')} />
     </div>
   );
