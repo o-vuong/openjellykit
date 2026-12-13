@@ -63,15 +63,13 @@ describe('formatting', () => {
 });
 
 describe('buildAgreement', () => {
-  it('writes an amortizing loan with a summary and Schedule A', () => {
+  it('writes an amortizing loan that opens straight into its clauses, with Schedule A', () => {
     const out = text(filledIn);
     expect(out.startsWith('LOAN AGREEMENT\n')).toBe(true);
     expect(out).toContain(
-      'made on March 2, 2026 between Sam Lee, of 1 Harbour Road, Boston (the “Lender”) and Ada Byron, of 2 Quay Street, Bristol (the “Borrower”).',
+      'made on March 2, 2026 (the “Effective Date”) between Sam Lee, of 1 Harbour Road, Boston (the “Lender”) and Ada Byron, of 2 Quay Street, Bristol (the “Borrower”), each a “Party” and together the “Parties”.',
     );
-    expect(out).toContain('Amount lent: USD 10,000.00');
-    expect(out).toContain('Repaid: in 36 equal monthly installments of USD 304.22');
-    expect(out).toContain('Final payment due: March 1, 2029');
+    expect(out).toMatch(/”\.\n\n1\. The Loan\n/u);
     expect(out).toContain(
       'The Lender shall lend the Borrower USD 10,000.00 (ten thousand and 00/100 USD) (the “Loan”).',
     );
@@ -165,7 +163,6 @@ describe('buildAgreement', () => {
 
   it('writes an interest-free loan without interest figures', () => {
     const out = text({ ...filledIn, interestRate: 0 });
-    expect(out).toContain('Interest: none');
     expect(out).toContain('No interest is charged on the Loan');
     expect(out).toContain('installments of USD 277.78 each');
     expect(out).toContain('the last will be USD 277.70');
@@ -174,7 +171,6 @@ describe('buildAgreement', () => {
 
   it('leaves blanks and rejects bad answers', () => {
     const out = text(defaults);
-    expect(out).toContain('Amount lent: ____________________');
     expect(out).toContain('The Lender shall lend the Borrower ____________________ (the “Loan”).');
     expect(out).not.toContain('Schedule A');
     expect(pdfProblems(buildAgreement(defaults))).toEqual([]);

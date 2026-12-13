@@ -200,7 +200,6 @@ export function buildAgreement(values: Options): Agreement {
   const repaid = plan(values);
   const rows = repaid?.rows ?? [];
   const lastDue = firstDate ? contractDate(addMonths(firstDate, months - 1)) : BLANK;
-  const maturity = monthly ? lastDue : values.repayment === 'lump' ? lumpDue : null;
   const regular = rows[0]?.payment ?? 0;
   const finalRow = rows.at(-1);
   const totalInterest = cents(rows.reduce((sum, row) => sum + row.interest, 0));
@@ -293,29 +292,6 @@ export function buildAgreement(values: Options): Agreement {
     ? stateNotarization(s.notaryDocument, values.usState, values.notaryState, values.notaryCounty)
     : null;
 
-  const summary: Block = {
-    kind: 'lines',
-    lines: [
-      s.summaryPrincipal(amount),
-      s.summaryRate(
-        values.interestRate === 0 ? s.summaryNoInterest : `${rateText(values.interestRate)}%`,
-      ),
-      s.summaryRepayment(
-        {
-          amortizing: s.summaryAmortizing(months, cash(regular)),
-          interestOnly: s.summaryInterestOnly(months),
-          lump: s.summaryLump,
-          demand: s.summaryDemand(values.demandDays),
-        }[values.repayment],
-      ),
-      ...(monthly ? [s.summaryFirst(first)] : []),
-      ...(maturity !== null ? [s.summaryMaturity(maturity)] : []),
-      ...(repaid && values.interestRate > 0
-        ? [s.summaryInterest(money(totalInterest, currency))]
-        : []),
-    ],
-  };
-
   const scheduleBlocks: Block[] =
     values.schedule && repaid && (values.repayment === 'amortizing' || values.interestRate > 0)
       ? [
@@ -356,9 +332,6 @@ export function buildAgreement(values: Options): Agreement {
           partyText(values.borrower, values.borrowerAddress),
         ),
       },
-      { kind: 'paragraph', text: s.summaryLead },
-      summary,
-      { kind: 'paragraph', text: s.agreed },
       ...numberClauses([
         { heading: s.loanHeading, text: loan },
         { heading: s.advanceHeading, text: advance },

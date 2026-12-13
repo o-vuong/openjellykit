@@ -1,8 +1,6 @@
 import { defineStrings, plural } from '@/lib/strings';
 
 const days = (count: number) => plural(count, { one: `${count} day`, other: `${count} days` });
-const months = (count: number) =>
-  plural(count, { one: `${count} month`, other: `${count} months` });
 const installments = (count: number) =>
   plural(count, {
     one: `${count} monthly installment`,
@@ -135,21 +133,7 @@ export const s = defineStrings('business/loan-agreement-generator', {
   title: 'Loan Agreement',
   agreementName: 'this Agreement',
   opening: (date: string, lender: string, borrower: string) =>
-    `This Loan Agreement (the “Agreement”) is made on ${date} between ${lender} (the “Lender”) and ${borrower} (the “Borrower”). Each is a “Party”.`,
-  summaryLead: 'The main terms, set out in full below, are:',
-  summaryPrincipal: (amount: string) => `Amount lent: ${amount}`,
-  summaryRate: (rate: string) => `Interest: ${rate}`,
-  summaryNoInterest: 'none',
-  summaryRepayment: (how: string) => `Repaid: ${how}`,
-  summaryAmortizing: (count: number, payment: string) => `in ${installments(count)} of ${payment}`,
-  summaryInterestOnly: (count: number) =>
-    `interest monthly for ${months(count)}, the amount lent with the last payment`,
-  summaryLump: 'in one payment',
-  summaryDemand: (count: number) => `within ${days(count)} of the Lender’s written demand`,
-  summaryFirst: (date: string) => `First payment: ${date}`,
-  summaryMaturity: (date: string) => `Final payment due: ${date}`,
-  summaryInterest: (total: string) => `Total interest if every payment is made on time: ${total}`,
-  agreed: 'The Parties agree as follows.',
+    `This Loan Agreement (the “Agreement”) is made on ${date} (the “Effective Date”) between ${lender} (the “Lender”) and ${borrower} (the “Borrower”), each a “Party” and together the “Parties”.`,
 
   loanHeading: 'The Loan',
   loanText: (amount: string, words: string) =>
