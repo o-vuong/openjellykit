@@ -82,6 +82,7 @@ export function SideNav({
 
   return (
     <nav
+      data-side-nav
       aria-label={words.label}
       className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-68 shrink-0 flex-col overflow-y-auto border-r border-line bg-surface px-3 pt-4 pb-6 lg:flex"
     >

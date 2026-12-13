@@ -8,7 +8,7 @@
  * the first theme-color meta that applies. The boot script adds it before first
  * paint and `applyThemeColor` keeps it in step on every switch.
  */
-export const THEME_COLORS = { light: '#fafafa', dark: '#141416' } as const;
+export const THEME_COLORS = { light: '#fafafa', dark: '#0b1117' } as const;
 
 /** Marks the meta that states the visitor's own choice. */
 export const CHOSEN_THEME_COLOR_ATTR = 'data-theme-color';

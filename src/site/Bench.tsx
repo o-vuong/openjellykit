@@ -78,7 +78,8 @@ export function Bench({
     <div data-pins-slot data-ready={mounted || undefined}>
       {mounted && !empty ? (
         <section aria-label={s.yourBench} className="flex animate-fade flex-col gap-4">
-          <div>
+          {/* With nothing pinned, the heading would stand over the recent list instead. */}
+          <div hidden={favorites.length === 0}>
             <div className="flex items-baseline justify-between gap-4">
               <h2 className="text-base font-semibold text-ink">{s.pinned}</h2>
               <Link

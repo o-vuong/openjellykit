@@ -127,9 +127,9 @@ function AdviceNotice({ kind }: { kind: AdviceKind }) {
   return (
     <aside
       aria-label={words.title}
-      className="mb-5 rounded-lg border border-line-strong bg-sunken px-4 py-3 text-[13px] leading-relaxed text-ink-soft"
+      className="mb-5 rounded-lg border border-line-strong bg-sunken px-4 py-3 text-[13px] leading-relaxed text-ink-soft dark:border-warn/40"
     >
-      <strong className="font-semibold text-ink">{words.title}</strong> {words.body}{' '}
+      <strong className="font-semibold text-ink dark:text-warn">{words.title}</strong> {words.body}{' '}
       <Link href="/disclaimer/" className="font-medium text-accent-text hover:underline">
         {toolWords.readDisclaimer}
       </Link>

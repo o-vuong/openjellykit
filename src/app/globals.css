@@ -56,11 +56,11 @@
   --ink-faint: oklch(0.52 0.016 286);
 
   /* Primary actions are ink-dark, links a quiet blue: one restrained accent. */
-  --accent: oklch(0.21 0.006 286);
-  --accent-strong: oklch(0.3 0.008 286);
-  --accent-soft: oklch(0.955 0.004 286);
-  --accent-line: oklch(0.82 0.008 286);
-  --accent-text: oklch(0.47 0.13 262);
+  --accent: oklch(0.42 0.09 224);
+  --accent-strong: oklch(0.36 0.09 226);
+  --accent-soft: oklch(0.955 0.02 214);
+  --accent-line: oklch(0.78 0.06 214);
+  --accent-text: oklch(0.5 0.11 222);
   --on-accent: oklch(0.99 0 0);
 
   --ok: oklch(0.47 0.12 152);
@@ -105,41 +105,60 @@
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --canvas: oklch(0.16 0.004 286);
-  --surface: oklch(0.205 0.005 286);
-  --sunken: oklch(0.135 0.004 286);
-  --line: oklch(0.274 0.006 286);
-  --line-strong: oklch(0.37 0.012 286);
-  --field: oklch(0.56 0.014 286);
+  /*
+   * Grid at night: blue-black surfaces, cyan for lines, focus and the one primary action, and
+   * orange kept for warnings. Chroma stays low on everything that is not a signal, so the page
+   * reads as a work tool rather than a game.
+   */
+  --canvas: oklch(0.135 0.016 240);
+  --surface: oklch(0.175 0.02 236);
+  --sunken: oklch(0.11 0.013 240);
+  --line: oklch(0.29 0.035 222);
+  --line-strong: oklch(0.42 0.07 214);
+  --field: oklch(0.58 0.06 214);
 
-  --ink: oklch(0.97 0.001 286);
-  --ink-soft: oklch(0.8 0.008 286);
-  --ink-faint: oklch(0.69 0.012 286);
+  --ink: oklch(0.96 0.008 210);
+  --ink-soft: oklch(0.82 0.02 212);
+  --ink-faint: oklch(0.7 0.03 214);
 
-  --accent: oklch(0.95 0.002 286);
-  --accent-strong: oklch(0.87 0.004 286);
-  --accent-soft: oklch(0.255 0.006 286);
-  --accent-line: oklch(0.42 0.012 286);
-  --accent-text: oklch(0.78 0.09 262);
-  --on-accent: oklch(0.2 0.006 286);
+  --accent: oklch(0.86 0.13 204);
+  --accent-strong: oklch(0.92 0.1 204);
+  --accent-soft: oklch(0.23 0.045 218);
+  --accent-line: oklch(0.64 0.12 208);
+  --accent-text: oklch(0.86 0.13 204);
+  --on-accent: oklch(0.15 0.02 236);
+  --glow: oklch(0.86 0.13 204 / 0.35);
 
-  --ok: oklch(0.8 0.14 152);
-  --ok-soft: oklch(0.27 0.05 152);
-  --warn: oklch(0.82 0.12 82);
-  --warn-soft: oklch(0.28 0.05 80);
-  --danger: oklch(0.76 0.14 25);
-  --danger-soft: oklch(0.27 0.06 25);
+  --ok: oklch(0.82 0.14 165);
+  --ok-soft: oklch(0.26 0.05 165);
+  --warn: oklch(0.79 0.15 58);
+  --warn-soft: oklch(0.27 0.06 55);
+  --danger: oklch(0.74 0.16 28);
+  --danger-soft: oklch(0.26 0.07 28);
 
-  --mark-add: oklch(0.36 0.08 152);
-  --mark-remove: oklch(0.36 0.09 25);
-  --mark-hit: oklch(0.42 0.09 95);
+  --mark-add: oklch(0.36 0.08 165);
+  --mark-remove: oklch(0.36 0.09 28);
+  --mark-hit: oklch(0.42 0.1 60);
 
-  --shadow-color: 250 60% 2%;
-  --lit: hsl(0 0% 100% / 0.055);
-  --cat-bg-l: 0.27;
-  --cat-bg-c: 0.025;
+  --shadow-color: 220 70% 3%;
+  --lit: oklch(0.86 0.13 204 / 0.07);
+  --cat-bg-l: 0.25;
+  --cat-bg-c: 0.03;
   --cat-fg-l: 0.84;
-  --cat-fg-c: 0.06;
+  --cat-fg-c: 0.07;
+}
+
+/* The light edge: the primary action and the focused control carry a faint cyan halo in the dark. */
+[data-theme='dark'] .bg-accent {
+  box-shadow:
+    0 0 0 1px var(--accent-line),
+    0 0 16px var(--glow);
+}
+[data-theme='dark'] :focus-visible {
+  box-shadow: 0 0 12px var(--glow);
+}
+[data-theme='dark'] [data-side-nav] [aria-current='page'] {
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 
 @theme inline {

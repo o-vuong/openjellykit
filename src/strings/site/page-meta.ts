@@ -7,6 +7,8 @@ import { defineStrings } from '@/lib/strings';
  */
 export const s = defineStrings('site/page-meta', {
   home: 'Home',
+  // A fuller form of a category, tried in a tool's title when the short one leaves it too short.
+  freeCategory: (label: string) => `Free ${label}`,
   aboutName: 'About',
   privacyName: 'Privacy',
   termsName: 'Terms of use',
