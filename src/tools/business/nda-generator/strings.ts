@@ -118,4 +118,7 @@ export const s = defineStrings('business/nda-generator', {
   general:
     'This Agreement is the entire agreement between the Parties about its subject and replaces any earlier understanding about it. It may be changed only in writing signed by both Parties. Neither Party may transfer it without the other’s written consent, which shall not be unreasonably withheld. A delay or failure to enforce a right is not a waiver of it. This Agreement binds and benefits each Party’s successors and permitted assigns. It may be signed in counterparts and by electronic signature, each of which counts as an original.',
   signatureLead: 'Signed by the Parties on the dates below.',
+  // Demo answers: made-up examples, `|` between entries.
+  demoPurposes:
+    'evaluating a possible joint venture to distribute the Parties’ products in the Pacific Northwest|discussing a possible acquisition of the second Party’s software business|evaluating a supply agreement for custom packaging|exploring a co-marketing partnership for the coming season',
 });

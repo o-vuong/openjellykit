@@ -89,4 +89,8 @@ export const s = defineStrings('business/cookie-policy-generator', {
     `Questions about this policy can be sent to ${org} at ${email}.`,
   contactPlain: (org: string) =>
     `Questions about this policy can be sent to ${org} using the contact details on the site.`,
+  // Demo answers: made-up examples, `|` between entries.
+  demoCookies: (site: string) =>
+    `session_id: keeps you signed in on ${site}, expires when you close the browser\ncart: remembers what is in your basket, 30 days\nconsent: remembers your cookie choices, 12 months\n_ga: Google Analytics, counts visits, 2 years`,
+  demoPrivacyUrl: (site: string) => `${site}/privacy`,
 });

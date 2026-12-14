@@ -1,6 +1,6 @@
 'use client';
 
-import { Eraser, FileText, Plus, Printer, Save, Sparkles, Trash2 } from 'lucide-react';
+import { Dices, Eraser, FileText, Plus, Printer, Save, Sparkles, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -33,6 +33,7 @@ import {
   useFieldValues,
 } from '@/ui';
 import { DocumentSheet } from './DocumentSheet';
+import { demoDraft } from './demo';
 import { buildDocument, draftSizeError, isoDate, sampleDraft } from './logic';
 import { fields } from './options';
 import { PRINT_ROOT, SHEET_CSS } from './sheet-css';
@@ -159,6 +160,11 @@ export default function InvoiceGenerator() {
             label={s.loadSample}
             icon={<Sparkles aria-hidden="true" />}
             onClick={() => replaceDraft(sampleDraft(isoDate(new Date())))}
+          />
+          <IconButton
+            label={s.demo}
+            icon={<Dices aria-hidden="true" />}
+            onClick={() => replaceDraft(demoDraft(values.kind))}
           />
           <IconButton
             label={s.clear}

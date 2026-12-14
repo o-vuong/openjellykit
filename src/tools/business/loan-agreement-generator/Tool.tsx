@@ -3,6 +3,7 @@
 import { code } from '@/lib/strings';
 import { VisualShell } from '@/shells';
 import { agreementPanels } from '@/ui/agreement';
+import { demoAnswers } from './demo';
 import { buildAgreement, warnings } from './logic';
 import { fields, type Options } from './options';
 import { s } from './strings';
@@ -17,5 +18,5 @@ const panels = agreementPanels<Options>({
 });
 
 export default function LoanAgreementGenerator() {
-  return <VisualShell fields={fields} persist="none" {...panels} />;
+  return <VisualShell fields={fields} persist="none" demo={demoAnswers} {...panels} />;
 }

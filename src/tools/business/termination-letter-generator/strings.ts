@@ -98,4 +98,14 @@ export const s = defineStrings('business/termination-letter-generator', {
   receipt:
     'I confirm that I have received this letter. Signing does not mean that I agree with it.',
   receivedBy: 'Received by',
+  // Demo answers: made-up examples, `|` between entries.
+  demoJobs:
+    'Product Designer|Operations Coordinator|Account Executive|Junior Accountant|Support Specialist',
+  demoDetails: (first: string, second: string) =>
+    `the written warnings of ${first} and ${second} about missed deadlines`,
+  demoSeverance: 'four weeks’ pay|two weeks’ pay for each full year of service|eight weeks’ pay',
+  demoBenefitsEnd: (date: string) => `Your health cover continues until ${date}`,
+  demoProperty:
+    'Laptop and charger\nAccess card and keys|Company phone\nAccess card|Laptop\nParking permit\nCorporate credit card',
+  demoContact: (name: string, email: string) => `${name} at ${email}`,
 });

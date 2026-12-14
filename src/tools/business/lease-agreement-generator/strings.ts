@@ -250,4 +250,13 @@ export const s = defineStrings('business/lease-agreement-generator', {
   signatureLead: 'Signed by the Parties on the dates below.',
   landlordRole: 'Landlord',
   tenantRole: 'Tenant',
+  // Demo answers: made-up examples, `|` between entries.
+  demoTenants: (first: string, second: string) => `${first} and ${second}`,
+  demoOccupants: (tenants: string, children: string) => `${tenants} and ${children}`,
+  demoChildren: 'one child|two children|a teenage child',
+  demoParking:
+    'parking space 12 and storage locker B|one assigned parking space|garage bay 3|street parking permit for one car',
+  demoIncluded: 'Water\nTrash collection|Water\nSewer\nBuilding insurance|Heat\nWater',
+  demoEarlyFees: 'two months’ rent|one month’s rent|USD 1,500',
+  demoInsurance: 'USD 100,000|USD 300,000|USD 50,000',
 });

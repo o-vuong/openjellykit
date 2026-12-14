@@ -108,4 +108,7 @@ export const s = defineStrings('business/terms-of-service-generator', {
     `Questions about these terms can be sent to ${org} at ${email}.`,
   contactPlain: (org: string) =>
     `Questions about these terms can be sent to ${org} using the contact details on the Service.`,
+  // Demo answers: made-up examples, `|` between entries.
+  demoLaws:
+    'the State of New York|the State of California|the State of Texas|the State of Colorado',
 });

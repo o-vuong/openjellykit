@@ -116,4 +116,7 @@ export const s = defineStrings('business/refund-policy-generator', {
     `Questions about this policy can be sent to ${org} at ${email}.`,
   contactPlain: (org: string) =>
     `Questions about this policy can be sent to ${org} using the contact details on our website.`,
+  // Demo answers: made-up examples, `|` between entries.
+  demoNonReturnable:
+    'Gift cards\nPersonalized or made-to-order items\nSale items marked final|Opened software and downloads\nGift cards|Perishable goods\nIntimate apparel\nGift cards',
 });

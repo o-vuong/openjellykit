@@ -103,4 +103,17 @@ export const s = defineStrings('business/timesheet-to-invoice', {
   badIssueDate: (text: string) => `Issue date: “${text}” is not a date. Use YYYY-MM-DD.`,
   tooManyEntries: (limit: number) =>
     `The timesheet has more than ${limit} entries. Split it into several invoices.`,
+  // Demo answers: made-up examples, `|` between entries.
+  demo: 'Fill the details and the timesheet with made-up sample answers',
+  demoTasks:
+    'Discovery workshop|Stakeholder interviews|Wireframes, onboarding flow|Usability test sessions|Report and recommendations|Design review|Prototype build|Data migration|Bug fixes and QA|Training session|Project management',
+  demoFrom: (name: string, street: string, town: string, email: string) =>
+    `${name}\n${street}\n${town}\n${email}`,
+  demoBillTo: (firm: string, street: string, town: string) =>
+    `${firm}\nAccounts Payable\n${street}\n${town}`,
+  demoTown: (town: string, state: string, zip: string) => `${town}, ${state} ${zip}`,
+  demoSalesTax: 'Sales tax',
+  demoNotes: (name: string) =>
+    `Payment by bank transfer to ${name}, account number 000123456 (demo).\nThank you!`,
+  demoHeader: 'Date\tTask\tHours',
 });

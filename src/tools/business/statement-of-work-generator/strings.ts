@@ -152,4 +152,21 @@ export const s = defineStrings('business/statement-of-work-generator', {
   general:
     'The Provider acts as an independent contractor. Each Party shall keep the other’s non-public information confidential and use it only for the Project. Once paid for in full, the Deliverables belong to the Client; the Provider keeps its tools, methods and earlier work and licenses the Client to use any of them that form part of the Deliverables, and shall sign any document reasonably needed to record the Client’s ownership. Neither Party is liable to the other for loss of profit or for indirect or consequential loss, and each Party’s total liability under this SOW is limited to the fees paid and payable under it; these limits do not reduce the fees the Client owes and do not apply to fraud, deliberate wrongdoing or anything the law does not allow to be limited. Either Party may end this SOW by written notice if the other commits a serious breach and does not put it right within 14 days of being asked to, and the Client shall pay for work done up to the end date. The terms on payment, ownership, confidentiality and liability continue after this SOW ends. This SOW is the entire agreement between the Parties about the Project and may be changed only in writing signed by both. It may be signed in counterparts and by electronic signature.',
   signatureLead: 'Signed by the Parties on the dates below.',
+  // Demo answers: made-up examples, `|` between entries.
+  demoProjects: 'Online shop redesign|Customer portal build|Brand refresh|Warehouse routing study',
+  demoScope:
+    'Audit the current shop\nDesign new product and checkout pages\nBuild and test the new theme|Gather requirements from the Client’s support team\nBuild a portal where customers see orders and invoices\nTest it with ten customers|Interview the Client’s leadership and five customers\nDesign a new logo, palette and type system\nApply them to the website and two print pieces|Measure current picking times\nDesign a new route through the warehouse\nTrain the shift leads on it',
+  demoDeliverables:
+    'Audit report\nPage designs\nWorking theme installed on the live shop|Requirements document\nWorking portal on the Client’s servers\nTest report|Brand guidelines\nLogo files\nUpdated website pages|Baseline report\nNew route plan\nTraining session notes',
+  demoOutOfScope:
+    'Product photography\nCopywriting|Mobile apps\nData migration from the old system|Packaging design\nSigns for the shop|Buying new shelving or equipment',
+  demoAssumptions:
+    'The Client supplies product data in a spreadsheet\nOne round of revisions per design|The Client names one person who can approve each stage\nThe Client’s systems allow the access needed|The Client gives feedback within five business days|The warehouse runs normal hours during the study',
+  demoCriteria:
+    'Every page loads in under two seconds\nCheckout completes on current Chrome, Safari and Firefox|Each deliverable matches the scope above\nNo error of severity 1 or 2 remains open',
+  demoMilestone: (name: string, date: string) => `${name}: ${date}`,
+  demoMilestoneNames: 'Kick-off|First deliverable|Final delivery',
+  demoLead: (name: string, email: string) => `${name}, ${email}`,
+  demoSowNumber: (number: number) => `SOW-${String(number).padStart(3, '0')}`,
+  demoFee: (amount: string) => `USD ${amount}`,
 });

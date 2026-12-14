@@ -378,4 +378,9 @@ export const s = defineStrings('business/loan-agreement-generator', {
   columnPrincipal: 'Principal',
   columnBalance: 'Balance',
   columnTotal: 'Total',
+  // Demo answers: made-up purposes and security, `|` between entries.
+  demoPurposes:
+    'buying equipment for the Borrower’s bakery|renovating the Borrower’s kitchen|buying a used delivery van|paying for the Borrower’s final year of college|opening a second retail location|consolidating the Borrower’s credit card balances',
+  demoCollateral:
+    'the Borrower’s 2018 Subaru Outback|the commercial espresso machine bought with the loan|the Borrower’s inventory and accounts receivable|the delivery van bought with the loan',
 });

@@ -4,11 +4,13 @@ import { VisualShell } from '@/shells';
 import { Notice } from '@/ui';
 import { buildPolicy, toHtmlDocument, toMarkdown, toPlainText } from './logic';
 import { fields } from './options';
+import { demoAnswers } from './demo';
 import { s } from './strings';
 
 export default function PrivacyPolicyGenerator() {
   return (
     <VisualShell
+      demo={demoAnswers}
       fields={fields}
       // The business details are not secret, but nothing is gained by putting them in the address.
       persist="none"
