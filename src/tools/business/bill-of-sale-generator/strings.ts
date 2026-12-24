@@ -133,6 +133,8 @@ export const s = defineStrings('business/bill-of-sale-generator', {
   // Demo answers: made-up examples, `|` between entries.
   demoItems:
     'Specialized Allez road bike, 54 cm, red, serial WSBC604123456\nSaddle bag, pump and two spare tubes|Yamaha U1 upright piano, black polished finish, serial 5123456\nMatching bench|Canon EOS R6 camera body, serial 012345678901\n24-105 mm lens, two batteries and charger|Walnut dining table seating eight\nSix matching chairs|Husqvarna riding lawn mower, model TS 142\nGrass catcher attachment',
+  demoVehicleExtras:
+    'Two keys and the owner’s manual|Roof rack and a set of winter tires|Floor mats and a cargo cover|Spare tire, jack and tow hitch',
   demoVehicles:
     '2018 Toyota RAV4 XLE, blue|2016 Ford F-150 XLT, white|2020 Honda Accord LX, gray|2017 Subaru Forester Premium, green|2015 Jeep Wrangler Sport, black',
   demoWarranties:

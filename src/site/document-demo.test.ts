@@ -156,8 +156,13 @@ function pair(
   };
 }
 
-/** Telephone numbers that are not in the 555-0100 to 555-0199 range set aside for fiction. */
-const REAL_PHONE = /\(\d{3}\) (?!555-01\d\d)\d{3}-\d{4}/;
+/**
+ * Telephone numbers, in the common US layouts ((212) 555-0142, 212-555-0142, 212.555.0142,
+ * 212 555 0142, +1 212 555 0142), that are not in the 555-0100 to 555-0199 range set aside for
+ * fiction. A longer run of digits, such as a serial number, is not a telephone number.
+ */
+const REAL_PHONE =
+  /(?<!\d)(?:\+1[\s.-]?)?\(?\d{3}\)?[\s.-]?(?!555[\s.-]?01\d\d)\d{3}[\s.-]?\d{4}(?!\d)/;
 /** Email domains: only those reserved for examples (example.com, anything.example). */
 const EMAIL = /[\w.+-]+@([\w-]+(?:\.[\w-]+)+)/g;
 const EXAMPLE_DOMAIN = /(^|\.)example(\.(com|org|net))?$/;

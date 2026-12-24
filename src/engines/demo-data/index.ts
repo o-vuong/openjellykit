@@ -10,7 +10,8 @@
  * default within their range, and every text field from `text`. A tool supplies its own words and
  * whatever must agree with each other (a start date before an end date, a total that adds up).
  *
- * Everything is invented: names pair a random first and family name, firms and towns are made up,
+ * The people, firms, places and contact details are invented (goods and services in the samples
+ * may name real makes): names pair a random first and family name, firms and towns are made up,
  * telephone numbers sit in the 555-0100 to 555-0199 range set aside for fiction, and email
  * addresses use example.com, example.org or example.net.
  *

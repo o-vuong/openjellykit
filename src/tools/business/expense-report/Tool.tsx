@@ -246,6 +246,7 @@ export default function ExpenseReport() {
     patch(demo.values);
     setRows(sampleRows(demo.rows, () => newId()));
     setProblems([]);
+    setBuildError(null);
   }
 
   const accept = runtime?.files?.accept;

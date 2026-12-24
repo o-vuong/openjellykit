@@ -35,7 +35,8 @@ press is a new draw, and a preset route's own values (a credit note, a consultan
 - `demoMoney`, `demoLongDate`, `demoBusiness` for the free-text amounts, policy dates and the
   business behind a policy.
 
-Everything is invented. First and family names are paired at random from lists in `strings.ts`;
+The people, firms, places and contact details are invented; the goods and services in the
+samples (a Toyota, Google Analytics) are real kinds of things people buy and use. First and family names are paired at random from lists in `strings.ts`;
 firm and town names are made up; telephone numbers are in 555-0100 to 555-0199, the range set
 aside for fiction; email addresses and websites use example.com, example.org, example.net or the
 `.example` top-level domain (RFC 2606). Bank details, where a document needs them, are marked

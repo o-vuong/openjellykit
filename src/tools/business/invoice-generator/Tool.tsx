@@ -164,7 +164,10 @@ export default function InvoiceGenerator() {
           <IconButton
             label={s.demo}
             icon={<Dices aria-hidden="true" />}
-            onClick={() => replaceDraft(demoDraft(values.kind))}
+            onClick={() => {
+              replaceDraft(demoDraft(values.kind));
+              setFileError(null);
+            }}
           />
           <IconButton
             label={s.clear}

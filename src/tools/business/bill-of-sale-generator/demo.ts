@@ -22,7 +22,8 @@ export function demoAnswers(demo: Demo = createDemo()): Partial<Options> {
     buyerAddress: buyer.address,
     saleDate: demo.date(demo.int(0, 7)),
     kind,
-    description: demo.pick(s.demoItems.split('|')),
+    // For a vehicle the description lists what goes with it; for an item, the item itself.
+    description: demo.pick((kind === 'vehicle' ? s.demoVehicleExtras : s.demoItems).split('|')),
     vehicle: demo.pick(s.demoVehicles.split('|')),
     vin,
     odometer: s.demoMiles(demo.amount(18_000, 120_000, 100).toLocaleString('en-US')),
