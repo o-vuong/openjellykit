@@ -1,6 +1,6 @@
 'use client';
 
-import { Eraser, FileText, Paperclip, Plus, Sparkles, Trash2, X } from 'lucide-react';
+import { Dices, Eraser, FileText, Paperclip, Plus, Sparkles, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { decodeBitmap } from '@/engines/image-canvas';
 import { assertWritable, type LedgerDocument } from '@/engines/ledger-document';
@@ -49,6 +49,7 @@ import {
 } from './logic';
 import { fields } from './options';
 import type { PdfWorkerApi } from './pdf.worker';
+import { demoExpenses } from './demo';
 import { s } from './strings';
 
 /*
@@ -240,6 +241,14 @@ export default function ExpenseReport() {
     setProblems([]);
   }
 
+  function loadDemo() {
+    const demo = demoExpenses();
+    patch(demo.values);
+    setRows(sampleRows(demo.rows, () => newId()));
+    setProblems([]);
+    setBuildError(null);
+  }
+
   const accept = runtime?.files?.accept;
 
   return (
@@ -257,6 +266,7 @@ export default function ExpenseReport() {
               icon={<Sparkles aria-hidden="true" />}
               onClick={loadSample}
             />
+            <IconButton label={s.demo} icon={<Dices aria-hidden="true" />} onClick={loadDemo} />
             <IconButton
               label={s.clearAll}
               icon={<Eraser aria-hidden="true" />}

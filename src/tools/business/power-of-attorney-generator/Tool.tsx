@@ -5,6 +5,7 @@ import { VisualShell } from '@/shells';
 import { agreementPanels } from '@/ui/agreement';
 import { buildAgreement, warnings } from './logic';
 import { fields, type Options } from './options';
+import { demoAnswers } from './demo';
 import { s } from './strings';
 
 const panels = agreementPanels<Options>({
@@ -17,5 +18,5 @@ const panels = agreementPanels<Options>({
 });
 
 export default function PowerOfAttorneyGenerator() {
-  return <VisualShell fields={fields} persist="none" {...panels} />;
+  return <VisualShell demo={demoAnswers} fields={fields} persist="none" {...panels} />;
 }

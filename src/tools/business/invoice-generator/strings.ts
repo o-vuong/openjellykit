@@ -173,4 +173,23 @@ export const s = defineStrings('business/invoice-generator', {
   sampleSku1: 'SRV-WKSHP',
   sampleSku2: 'SRV-LOGO',
   sampleSku3: 'PRT-BC500',
+  // Demo answers: made-up examples. Items are description~SKU~lowest price~highest price.
+  demo: 'Fill every field with made-up sample answers',
+  demoItems:
+    'Brand identity workshop (half day)~SRV-WKSHP~600~1200|Logo design, three concepts and two revisions~SRV-LOGO~900~1800|Business cards, 500 per box~PRT-BC500~45~90|Website hosting, 12 months~HST-12M~180~420|Photography session, two hours~SRV-PHOTO~250~600|Printed brochures, 250 copies~PRT-BRO250~160~380|Copywriting, per page~SRV-COPY~90~180|Consulting, per hour~SRV-HOUR~85~160|Canvas tote bags, pack of 50~MRC-TOTE50~120~240|Shipping and handling~SHP-STD~15~45',
+  demoFrom: (firm: string, street: string, town: string, email: string) =>
+    `${firm}\n${street}\n${town}\n${email}`,
+  demoTo: (firm: string, street: string, town: string) =>
+    `${firm}\nAttn: Accounts Payable\n${street}\n${town}`,
+  demoShipTo: (firm: string, street: string, town: string) =>
+    `${firm}\nLoading dock B\n${street}\n${town}`,
+  demoTown: (town: string, state: string, zip: string) => `${town}, ${state} ${zip}`,
+  demoTerms: 'Net 15|Net 30|Net 30|Due on receipt|Net 45',
+  demoMethods: 'Bank transfer|Check|Card|ACH transfer',
+  demoShipping:
+    'Ground freight, 2 cartons|UPS Ground, 1 parcel|Courier, same day|USPS Priority Mail',
+  demoReasons:
+    'Returned one box of business cards (misprint).|Discount agreed after a late delivery.|One item was billed twice.',
+  demoNotes:
+    'Thank you for your business. Please quote the document number with your payment.|Questions about this document? Reply to the email it came with.|Thank you! Payment details are on the left.',
 });

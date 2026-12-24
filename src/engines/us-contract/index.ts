@@ -15,6 +15,7 @@ import {
   type Block,
   type ClauseDraft,
 } from '@/engines/agreement-document';
+import type { Demo } from '@/engines/demo-data';
 import { field, type FieldValue } from '@/lib/fields';
 import type { SigningRule } from './poa';
 import { juryWaiverVoid, ownNotaryCertificate } from './rules';
@@ -305,3 +306,21 @@ export const warn = {
   agentMustSign: s.warnAgentMustSign,
   healthImmediate: s.warnHealthImmediate,
 };
+
+/**
+ * Demo answers for the state controls: a state chosen at random, its governing law written out (for
+ * a person who then switches to "no state"), a county, and the notary's place. `place` is where the
+ * parties' addresses should be, so the document reads as one place.
+ */
+export function demoStateAnswers(demo: Demo) {
+  const usState = demo.pick(Object.keys(STATE_NAMES) as (keyof typeof STATE_NAMES)[]);
+  const place = demo.place(usState);
+  return {
+    usState,
+    governingLaw: stateLaw(usState),
+    county: place.county,
+    notaryState: STATE_NAMES[usState],
+    notaryCounty: place.county,
+    place,
+  };
+}

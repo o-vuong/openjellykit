@@ -289,4 +289,8 @@ export const s = defineStrings('business/power-of-attorney-generator', {
     'A doctor may refuse to discuss the principal’s condition with the agent before the power takes effect. The principal should also sign a separate HIPAA release naming the agent, since privacy rules do not let one be part of this document.',
   warnNoEndDate:
     'No end date is set. Other people cannot easily tell when a task is complete, so set a date.',
+  // Demo answers: made-up examples, `|` between entries.
+  demoTasks: (home: string, bank: string) =>
+    `Sell my house at ${home} and sign the deed and closing documents\nReceive the sale proceeds into my account at ${bank}`,
+  demoBanks: 'Harborlight Credit Union|Stonebridge Community Bank|Kestrel Savings Bank',
 });

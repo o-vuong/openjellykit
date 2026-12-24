@@ -78,4 +78,11 @@ export const s = defineStrings('business/contract-amendment-generator', {
   general:
     'This Amendment is governed by the same law as the Agreement, and disputes about it are resolved in the same way. It is the whole of what the Parties have agreed about the changes it makes, and may itself be changed only in the way the Agreement allows. It binds and benefits each Party’s successors and permitted assigns. It may be signed in counterparts and by electronic signature, each of which counts as an original.',
   signatureLead: 'Signed by the Parties on the dates below.',
+  // Demo answers: made-up examples, `|` between entries.
+  demoAgreements:
+    'Consulting Agreement|Master Services Agreement|Software License Agreement|Supply Agreement|Commercial Lease',
+  demoChanges:
+    'Clause 3 (Fees) is replaced with: “The Client shall pay the Consultant USD 110 per hour.”\nThe end date in clause 2 is changed to 30 June 2027.|Clause 5 (Delivery) is replaced with: “The Supplier shall deliver each order within 10 business days.”\nA new clause 12 is added: “Either Party may end this Agreement on 60 days’ written notice.”|The monthly fee in Schedule A is changed to USD 4,200.\nClause 8 (Support Hours) is changed to read 8:00 a.m. to 6:00 p.m. Eastern Time, Monday to Friday.|Clause 4 (Term) is changed so that the Agreement renews for successive one-year terms.\nA new clause 15 is added: “The Consultant may use subcontractors with the Client’s written consent.”',
+  demoReasons:
+    'extend the term and update the hourly rate|shorten delivery times and add a right to end on notice|update the monthly fee and support hours|add automatic renewal and allow subcontracting',
 });

@@ -129,4 +129,17 @@ export const s = defineStrings('business/earnings-statement-generator', {
   cannotWrite: (characters: string) => `The PDF cannot contain these characters: ${characters}`,
   cannotWriteDetail:
     'PDFs made here use the standard PDF fonts, which cover English and Western European languages. Replace or remove the characters, or download the CSV, which keeps every character.',
+  // Demo answers: made-up examples.
+  demo: 'Fill the details, earnings and deductions with made-up sample answers',
+  demoWages: 'Regular wages',
+  demoOvertime: 'Overtime',
+  demoSocialSecurity: 'Social Security',
+  demoMedicare: 'Medicare',
+  demoFederalTax: 'Federal income tax',
+  demoStateTax: 'State income tax',
+  demoRetirement: '401(k) contribution',
+  demoAddress: (street: string, town: string, state: string, zip: string) =>
+    `${street}\n${town}, ${state} ${zip}`,
+  demoNotes:
+    'Paid by direct deposit.|Paid by direct deposit to the account on file.|Paid by check.',
 });

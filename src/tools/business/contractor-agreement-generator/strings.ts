@@ -161,4 +161,11 @@ export const s = defineStrings('business/contractor-agreement-generator', {
   general:
     'This Agreement is the entire agreement between the Parties about its subject and replaces any earlier understanding about it. It may be changed only in writing signed by both Parties. Neither Party may transfer it without the other’s written consent, which shall not be unreasonably withheld. A delay or failure to enforce a right is not a waiver of it, and a waiver is effective only in writing. The terms that are meant to continue, including those on payment, Work Product, confidentiality, indemnities and liability, continue after this Agreement ends. Headings are for convenience and do not affect meaning. This Agreement binds and benefits each Party’s successors and permitted assigns, and no one else has rights under it. It may be signed in counterparts and by electronic signature, each of which counts as an original.',
   signatureLead: 'Signed by the Parties on the dates below.',
+  // Demo answers: made-up examples, `|` between entries.
+  demoServices:
+    'Design and build the Client’s online shop\nTrain two members of staff to run it|Audit the Client’s bookkeeping for the last two financial years\nPrepare a written report with recommendations|Plan and run a six-week social media campaign\nReport weekly on reach and sign-ups|Review the Client’s warehouse layout\nDesign a new picking route and train the shift leads|Write and test a mobile app for booking appointments\nPublish it to the Apple and Google app stores',
+  demoFees:
+    'USD 85 per hour|USD 95 per hour|USD 120 per hour|USD 6,500 in total|USD 1,200 per week|USD 14,000 in total',
+  demoInsurance:
+    'USD 1,000,000 per occurrence|USD 2,000,000 per occurrence|USD 500,000 per occurrence',
 });

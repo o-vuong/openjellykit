@@ -131,4 +131,7 @@ export const s = defineStrings('business/promissory-note-generator', {
   signatureLeadBoth: 'Signed by the Borrower, and acknowledged by the Lender, on the dates below.',
   borrowerRole: 'Borrower',
   lenderRole: 'Lender',
+  // Demo answers: made-up examples, `|` between entries.
+  demoCollateral:
+    'the Borrower’s 2018 Subaru Outback|the Borrower’s commercial espresso machine|the Borrower’s inventory and accounts receivable',
 });

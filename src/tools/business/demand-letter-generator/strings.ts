@@ -71,4 +71,12 @@ export const s = defineStrings('business/demand-letter-generator', {
     'We would prefer to settle this without further steps. If you dispute the amount, or need to arrange payment in instalments, please reply in writing before the deadline and explain your position.',
   paid: 'If you have already paid, please send us the payment details so that we can trace it.',
   yours: 'Yours sincerely,',
+  // Demo answers: made-up examples, `|` between entries.
+  demoOwedFor:
+    'invoice 2087 for website design|invoice 314 for catering at the spring open house|the unpaid balance of the March office cleaning contract|invoice 1150 for kitchen cabinet installation|rent for the storage unit for August and September',
+  demoHistory: (first: string, second: string) =>
+    `Reminder emailed on ${first}\nPhone call and second reminder on ${second}`,
+  demoPayTo: (payee: string, reference: string) =>
+    `Bank transfer to ${payee}, account number 000123456 (demo)\nReference: ${reference}`,
+  demoReference: (number: number) => `demand ${number}`,
 });

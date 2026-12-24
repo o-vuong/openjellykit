@@ -6,6 +6,8 @@ export const s = defineStrings('shells/visual', {
   previewTitle: 'Preview',
   reset: 'Reset to defaults',
   resetWord: 'Reset',
+  demo: 'Fill every field with made-up sample answers',
+  demoWord: 'Demo',
   chooseImage: 'Choose an image',
   removeImage: 'Remove image',
   emptyTitle: 'Choose an image to begin',

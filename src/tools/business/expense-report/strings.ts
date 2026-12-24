@@ -91,4 +91,18 @@ export const s = defineStrings('business/expense-report', {
   enterDate: 'enter the date.',
   notADate: (text: string) => `“${text}” is not a date. Use YYYY-MM-DD.`,
   enterAmount: 'enter the amount.',
+  // Demo answers: made-up examples. Expenses are category~description~lowest~highest.
+  demo: 'Fill the details and expenses with made-up sample answers',
+  demoTeams: 'Sales, West region|Customer Success|Engineering|Marketing|Operations',
+  demoPurposes: (town: string) =>
+    [
+      `Client visits, ${town}`,
+      `Trade show, ${town}`,
+      `Quarterly planning offsite, ${town}`,
+      `Customer training, ${town}`,
+    ].join('|'),
+  demoExpenses:
+    'travel~Round-trip flight~280~640|travel~Train ticket~45~140|lodging~Hotel, 2 nights~240~520|lodging~Hotel, 1 night~120~260|meals~Lunch with client (3 people)~60~140|meals~Team dinner~90~260|meals~Breakfast~12~28|transport~Taxi from airport to hotel~28~75|transport~Rental car, 2 days~110~220|transport~Parking at the airport~30~70|other~Printing of handouts~20~60|other~Conference registration~150~450',
+  demoNotes:
+    'Taxi from the airport has no receipt: the driver could not print one.|All receipts attached.|Client lunch approved in advance by the team lead.',
 });

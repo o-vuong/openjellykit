@@ -1,6 +1,6 @@
 'use client';
 
-import { Eraser, FileText, Sparkles } from 'lucide-react';
+import { Dices, Eraser, FileText, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { assertWritable, type LedgerDocument } from '@/engines/ledger-document';
 import type { Readout as ReadoutData } from '@/lib/readout';
@@ -30,6 +30,7 @@ import {
   invoiceReadout,
   type Invoice,
 } from './logic';
+import { demoTimesheet } from './demo';
 import { fields } from './options';
 import type { PdfWorkerApi } from './pdf.worker';
 import { s } from './strings';
@@ -57,7 +58,7 @@ type Outcome =
 
 export default function TimesheetToInvoice() {
   // Names, addresses and bank details stay out of the address bar.
-  const { values, set } = useFieldValues(fields, { persist: 'none' });
+  const { values, set, patch } = useFieldValues(fields, { persist: 'none' });
   const { checkText } = useInputLimits();
   const [text, setText] = useState('');
   const [refusal, setRefusal] = useState<ToolError | null>(null);
@@ -143,6 +144,15 @@ export default function TimesheetToInvoice() {
                   label={s.loadSample}
                   icon={<Sparkles aria-hidden="true" />}
                   onClick={() => take(s.sampleEntries)}
+                />
+                <IconButton
+                  label={s.demo}
+                  icon={<Dices aria-hidden="true" />}
+                  onClick={() => {
+                    const demo = demoTimesheet();
+                    patch(demo.values);
+                    take(demo.entries);
+                  }}
                 />
                 <IconButton
                   label={s.clear}

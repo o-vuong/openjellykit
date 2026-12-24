@@ -196,4 +196,8 @@ export const s = defineStrings('business/healthcare-power-of-attorney-generator'
     'Nearly every state requires witnesses, a notary or both for this document. Without them it is unlikely to be honored.',
   warnCopies:
     'Give copies to your agent, your alternates and your doctor, and take one with you to hospital. It does no good locked away.',
+  // Demo answers: made-up examples, `|` between entries.
+  demoContact: (address: string, phone: string) => `${address}, ${phone}`,
+  demoWishes:
+    'I want to die at home if possible\nI want my pastor called if I am seriously ill|I do not want to be kept alive by machines if I will not wake up\nPlease play music for me|I want pain relief even if it shortens my life\nI want my family to be able to visit at any hour',
 });

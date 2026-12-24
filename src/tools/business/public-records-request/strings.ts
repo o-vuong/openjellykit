@@ -79,4 +79,18 @@ export const s = defineStrings('business/public-records-request', {
   yours: 'Yours faithfully,',
   contactLine: (contact: string) => `Contact: ${contact}`,
   requesterRole: 'Requester',
+  // Demo answers: made-up examples, `|` between entries.
+  demoAgencies: (town: string) =>
+    [
+      `City of ${town} Police Department`,
+      `City of ${town} Department of Public Works`,
+      `${town} Unified School District`,
+      `City of ${town} Planning Department`,
+    ].join('|'),
+  demoRecords:
+    'All contracts between the department and Bluefinch Towing since 2024\nInvoices paid under those contracts\nEmails about renewing those contracts|The bid documents and scoring sheets for the 2025 road resurfacing contract\nThe signed contract and any change orders|Budget reports for school transportation for the last two school years\nThe current bus route contract|All permits issued for the Riverbend Plaza development\nCorrespondence with the developer about those permits',
+  demoPeriod: (from: string, to: string) => `${from} to ${to}`,
+  demoPurposes:
+    'reporting on how the city awards towing contracts|a neighborhood association review of road repair spending|research on school transportation costs|understanding the approval of a local development',
+  demoFeeLimits: 'USD 25|USD 50|USD 100',
 });

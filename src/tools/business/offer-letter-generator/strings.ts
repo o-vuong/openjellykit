@@ -99,4 +99,17 @@ export const s = defineStrings('business/offer-letter-generator', {
   acceptance: (employer: string) =>
     `I accept this offer of employment with ${employer} on the terms set out above.`,
   acceptedBy: 'Accepted by',
+  // Demo answers: made-up examples, `|` between entries.
+  demoJobs:
+    'Product Designer|Operations Manager|Senior Accountant|Customer Success Lead|Software Engineer|Marketing Coordinator',
+  demoManagers:
+    'the Head of Design|the Director of Operations|the Chief Financial Officer|the VP of Customer Success|the Engineering Manager|the Marketing Director',
+  demoLocation: (town: string) => `our ${town} office`,
+  demoPay: (amount: string) => `USD ${amount} per year`,
+  demoBonuses:
+    'an annual bonus of up to 10% of salary|a signing bonus of USD 5,000|an annual bonus of up to 8% of salary, based on company results',
+  demoLeave:
+    '15 days of paid vacation per year|20 days of paid vacation per year|25 days of paid time off per year',
+  demoBenefits:
+    'Health, dental and vision insurance\n401(k) plan with a 4% match\nHome office allowance|Health insurance\n401(k) plan\nCommuter allowance|Health and dental insurance\nTwo paid volunteer days a year',
 });

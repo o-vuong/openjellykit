@@ -1,6 +1,6 @@
 'use client';
 
-import { Eraser, FileText, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { Dices, Eraser, FileText, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { downloadBlob } from '@/lib/download';
 import { isAbortError } from '@/lib/errors';
@@ -39,6 +39,7 @@ import {
 import { fields } from './options';
 import type { PdfWorkerApi } from './pdf.worker';
 import { StatementSheet } from './StatementSheet';
+import { demoStatement } from './demo';
 import { s } from './strings';
 
 /*
@@ -137,6 +138,14 @@ export default function EarningsStatementGenerator() {
     setBuildError(null);
   }
 
+  function loadDemo() {
+    const demo = demoStatement();
+    patch(demo.values);
+    setEarnings(sampleEarnings(demo.earnings, newId));
+    setDeductions(sampleDeductions(demo.deductions, newId));
+    setBuildError(null);
+  }
+
   function clearAll() {
     reset();
     setEarnings(firstEarnings(newId));
@@ -184,6 +193,7 @@ export default function EarningsStatementGenerator() {
                   icon={<Sparkles aria-hidden="true" />}
                   onClick={loadSample}
                 />
+                <IconButton label={s.demo} icon={<Dices aria-hidden="true" />} onClick={loadDemo} />
                 <IconButton
                   label={s.clearAll}
                   icon={<Eraser aria-hidden="true" />}

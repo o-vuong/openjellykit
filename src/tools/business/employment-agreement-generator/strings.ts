@@ -181,4 +181,20 @@ export const s = defineStrings('business/employment-agreement-generator', {
     'This Agreement is the entire agreement between the Parties about the employment and replaces any earlier offer or understanding about it. It may be changed only in writing signed by both Parties. A delay or failure to enforce a right is not a waiver of it. The Employer may transfer this Agreement to a successor to its business; the Employee may not transfer it. The terms that are meant to continue after the employment ends do so. It may be signed in counterparts and by electronic signature, each of which counts as an original.',
   signatureLead: 'Signed by the Parties on the dates below.',
   employeeRole: 'Employee',
+  // Demo answers: made-up examples, `|` between entries.
+  demoJobs:
+    'Product Designer|Operations Manager|Senior Accountant|Customer Success Lead|Software Engineer|Marketing Coordinator|Warehouse Supervisor',
+  demoDuties:
+    'Lead the work of the team day to day\nReport progress to the Employer’s leadership each month\nTake on other reasonable duties that fit the role',
+  demoLocation: (town: string) => `the Employer’s ${town} office`,
+  demoPay: (amount: string) => `USD ${amount} per year`,
+  demoBonuses:
+    'an annual bonus of up to 10% of base salary|an annual bonus of up to 15% of base salary, based on company results|a quarterly bonus of up to USD 2,500',
+  demoEquity:
+    'an option to buy 5,000 shares of common stock|an option to buy 12,000 shares of common stock|a grant of 2,500 restricted stock units',
+  demoLeave:
+    '15 days of paid vacation per year|20 days of paid vacation per year|25 days of paid time off per year',
+  demoBenefits:
+    'health, dental and vision insurance and a 401(k) plan with a 4% match|health and dental insurance and a 401(k) plan|health insurance, a commuter allowance and a 401(k) plan',
+  demoArea: (town: string, state: string) => `within 25 miles of ${town}, ${state}`,
 });

@@ -175,4 +175,7 @@ export const s = defineStrings('business/privacy-policy-generator', {
   contactEmailLine: (email: string) => `Email: ${email}`,
   contactAddressLine: (address: string) => `Post: ${address}`,
   contactWebsiteLine: (site: string) => `Website: ${site}`,
+  // Demo answers: made-up examples, `|` between entries.
+  demoProcessors: (hosting: string, mail: string) =>
+    `${hosting}: website hosting\n${mail}: email newsletters`,
 });

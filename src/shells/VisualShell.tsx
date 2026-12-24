@@ -1,6 +1,6 @@
 'use client';
 
-import { Download, ImageUp, RotateCcw } from 'lucide-react';
+import { Dices, Download, ImageUp, RotateCcw } from 'lucide-react';
 import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
 import { downloadBlob } from '@/lib/download';
 import { isAbortError, ToolError } from '@/lib/errors';
@@ -126,6 +126,13 @@ export type VisualShellProps<F extends Fields> = {
    * "Image ready": "QR code for example.com". Called with the values.
    */
   headline?: (values: FieldValues<F>) => string;
+  /**
+   * Offers a button that fills the controls with made-up but believable answers, so a document
+   * generator can show a complete copy. Called on each press; return a new draw each time
+   * (`createDemo` and `demoValues` from `@/engines/demo-data`). A preset route's own values
+   * are kept.
+   */
+  demo?: () => Partial<FieldValues<F>>;
   /** Keep the controls in the URL hash so a design can be shared. Default 'hash'. */
   persist?: 'hash' | 'none';
   controlsTitle?: string;
@@ -166,11 +173,15 @@ export function VisualShell<F extends Fields>({
   exports,
   footer,
   headline,
+  demo,
   persist = 'hash',
   controlsTitle = s.controlsTitle,
   previewTitle = s.previewTitle,
 }: VisualShellProps<F>) {
-  const { values, set, reset, pristine } = useFieldValues(fields, { persist, initialValues });
+  const { values, set, patch, reset, pristine } = useFieldValues(fields, {
+    persist,
+    initialValues,
+  });
   // Asked only where a format some browsers cannot write is on offer.
   const writable = useEncodeTypes(canvas?.formats?.includes('webp') ?? false);
   const runtime = useToolRuntime();
@@ -359,13 +370,26 @@ export function VisualShell<F extends Fields>({
         <Pane
           title={controlsTitle}
           actions={
-            <IconButton
-              label={s.reset}
-              caption={s.resetWord}
-              icon={<RotateCcw aria-hidden="true" />}
-              disabled={pristine}
-              onClick={reset}
-            />
+            <>
+              {demo ? (
+                <IconButton
+                  label={s.demo}
+                  caption={s.demoWord}
+                  icon={<Dices aria-hidden="true" />}
+                  onClick={() =>
+                    // A preset route's values (a credit note, a consultant) stay what the route is.
+                    patch({ ...demo(), ...(runtime?.initialValues as Partial<FieldValues<F>>) })
+                  }
+                />
+              ) : null}
+              <IconButton
+                label={s.reset}
+                caption={s.resetWord}
+                icon={<RotateCcw aria-hidden="true" />}
+                disabled={pristine}
+                onClick={reset}
+              />
+            </>
           }
         >
           <FieldsForm fields={fields} values={values} onChange={set} layout="stack" />
