@@ -75,6 +75,11 @@ export type TextTransformShellProps<F extends Fields = NoFields> = {
     accept?: readonly string[];
     /** Proportional font and spellcheck, for prose rather than code. */
     prose?: boolean;
+    /**
+     * The text may be confidential. Turns the browser's spelling check off even for prose: some
+     * browsers' extended checks send the text to a server.
+     */
+    confidential?: boolean;
   };
   output?: {
     label?: string;
@@ -101,6 +106,7 @@ export type TextTransformShellProps<F extends Fields = NoFields> = {
 };
 
 const NO_FIELDS: Fields = {};
+const NO_CHECKS = { spellCheck: false, autoCorrect: 'off', autoCapitalize: 'off' } as const;
 
 function StatLine({ text }: { text: string }) {
   const stats = useMemo(() => textStats(text), [text]);
@@ -313,6 +319,7 @@ export function TextTransformShell<F extends Fields = NoFields>({
               hideLabel
               bare
               mono={!input.prose}
+              {...(input.confidential ? NO_CHECKS : null)}
               value={text}
               onChange={take}
               onPaste={(event) => {
@@ -377,6 +384,7 @@ export function TextTransformShell<F extends Fields = NoFields>({
                   bare
                   readOnly
                   mono={!output.prose}
+                  {...(input.confidential ? NO_CHECKS : null)}
                   value={outputText}
                   placeholder={s.outputPlaceholder}
                   className="h-full"

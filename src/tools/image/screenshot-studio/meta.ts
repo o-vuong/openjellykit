@@ -5,9 +5,9 @@ export default defineTool({
   category: 'image',
   title: 'Screenshot Studio',
   description:
-    'Set a screenshot on a gradient with padding, rounded corners and a soft shadow, blur private details, add arrows and numbered steps, and save it.',
+    'Set a screenshot on a gradient with padding, rounded corners and a soft shadow, find and hide private details, add arrows and numbered steps, and save it.',
   intro:
-    'Drop in a screenshot, or paste one straight from the clipboard, and it lands on a backdrop with room around it, rounded corners and a soft shadow: ready for a changelog, a help article, a slide or a post. Pick a gradient from the gallery or mix your own, use one flat color, or keep the background transparent. Set the canvas to 16:9, 4:3, 1:1, 4:5 or 9:16, and add a plain light or dark window bar if the capture has none.\n\nThen mark it up. Blur, pixelate or cover an address or a key, draw a rounded box around what matters, point at it with an arrow, and number the steps of a walkthrough. Marks can be moved, resized, recolored and undone. The picture is saved at the screenshot’s own resolution or at twice that, as PNG, WebP or JPEG, and a sample is on the stage from the start so you can try all of it first.',
+    'Drop in a screenshot, or paste one straight from the clipboard, and it lands on a backdrop with room around it, rounded corners and a soft shadow: ready for a changelog, a help article, a slide or a post. Pick a gradient from the gallery or mix your own, use one flat color, or keep the background transparent. Set the canvas to 16:9, 4:3, 1:1, 4:5 or 9:16, and add a plain light or dark window bar if the capture has none.\n\nThen mark it up. Blur, pixelate or cover an address or a key, or have names, emails, phone numbers and ID numbers found and covered for you. Draw a rounded box around what matters, point at it with an arrow, and number the steps of a walkthrough. Marks can be moved, resized, recolored and undone. The picture is saved at the screenshot’s own resolution or at twice that, as PNG, WebP or JPEG, and a sample is on the stage from the start so you can try all of it first.',
   keywords: [
     'screenshot beautifier',
     'screenshot editor',
@@ -17,6 +17,8 @@ export default defineTool({
     'blur part of a screenshot',
     'pixelate text in image',
     'redact screenshot',
+    'hide personal information in screenshot',
+    'redact pii in image',
     'add arrow to screenshot',
     'numbered steps on image',
     'screenshot with shadow',
@@ -38,13 +40,14 @@ export default defineTool({
     'The screenshot is decoded by your browser and, at 1×, placed without resizing: the backdrop, the padding and the frame are built around its own pixels, so text in it stays as sharp as it was captured.',
     'Marks are kept in pixels of the screenshot, not of the screen. The preview and the saved file are drawn by the same code from the same numbers, so what you place is what you get, at 1× and at 2×.',
     'A hidden area is made from the screenshot itself: its pixels are averaged into coarse squares, or replaced by a solid block. Only the result is saved; the original pixels under it are not in the file.',
+    'To find personal details, the text in the screenshot is read by a recogniser that runs in the page, and solid blocks are placed over names, addresses, numbers and the like for you to check. It reads English and can miss things.',
     'The window bar, arrows, boxes and badges are drawn as shapes sized to the capture, so a large Retina screenshot gets proportionally larger marks.',
     'Everything happens on your device. The screenshot is not uploaded, and it is gone from memory when you close the tab.',
   ],
   faq: [
     {
       q: 'Is blurring enough to hide a password or a key?',
-      a: 'For anything that must stay secret, choose Solid. Pixels and Blur hide text from a reader, but a determined person can sometimes work short text back out of a pixelated or blurred patch. A solid block leaves nothing to work from, and in every style the original pixels are left out of the saved file.',
+      a: 'For anything that must stay secret, choose Solid. Pixels and Blur hide text from a reader, but a determined person can sometimes work short text back out of a pixelated or blurred patch. A solid block leaves nothing to work from, and in every style the original pixels are left out of the saved file. “Find and cover” switches to Solid for you. It can miss things, so it does not by itself make a picture of a health record HIPAA compliant: someone has to check it.',
     },
     {
       q: 'Will my screenshot lose quality?',

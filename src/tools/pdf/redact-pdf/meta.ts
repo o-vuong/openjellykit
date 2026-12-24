@@ -7,8 +7,12 @@ export default defineTool({
   description:
     'Black out names, numbers and whole passages in a PDF for good: redacted pages are rebuilt as pictures, so the text under a box is gone, not hidden.',
   intro:
-    'A black rectangle drawn over text in a PDF hides nothing: the words are still in the file, and anyone can select them, search for them or copy them out. Real redaction removes what is underneath. Here you draw boxes over what must go, or search for a name, an email address or a number and have boxes placed over every match, then check them on the page.\n\nWhen you save, each page with a box is drawn again from scratch, the boxes are painted into its pixels, and that picture replaces the page. Nothing of the original page is carried into the new file. Pages you did not mark keep their selectable text unless you ask for every page to be flattened, and the document’s title, author and other properties are left out by default. The file never leaves your device.',
+    'A black rectangle drawn over text in a PDF hides nothing: the words are still in the file for anyone to copy out. Real redaction removes what is underneath. Draw boxes over what must go, search for a word, or have personal details marked for you: names, addresses, dates, phone numbers, emails and ID numbers, on scanned pages too. One search follows the HIPAA Safe Harbor list. It helps the person who reviews the pages and does not replace them.\n\nWhen you save, each page with a box is drawn again, the boxes are painted into its pixels, and that picture replaces the page. Nothing of the original page is carried over. Pages you did not mark keep their selectable text unless you flatten every page, and the title, author and other properties are left out by default. The file never leaves your device.',
   keywords: [
+    'redact pii',
+    'hipaa redaction',
+    'redact phi',
+    'de-identify medical records',
     'black out text',
     'blackout pdf',
     'censor pdf',
@@ -34,7 +38,7 @@ export default defineTool({
   ],
   flags: { heavy: true, needsWorker: true },
   howItWorks: [
-    'The pages are drawn by the site’s own copy of pdf.js. You drag boxes onto them, or a search reads the positions of the text the PDF stores and places a box over each match for you to check.',
+    'The pages are drawn by the site’s own copy of pdf.js. You drag boxes onto them, or a search reads the positions of the text the PDF stores and places a box over each match for you to check. Scanned pages are first read by a text recogniser that runs in the page.',
     'On saving, every page with a box is drawn again at the resolution you chose, each box is painted into the picture as solid black or white, and the picture is stored as a JPEG on a new page of the same size.',
     'The result is a new document, never an edit of the old one: pages you did not mark are copied into it, each with only the pictures and forms it draws itself. A page that cannot be checked that way is flattened too.',
     'Bookmarks, attachments, scripts and links to redacted pages are not copied. With “Strip PDF metadata” on, the title, author and other properties are left out as well.',
@@ -49,8 +53,8 @@ export default defineTool({
       a: 'Because they are pictures now. That is what makes the redaction real. Pages without a box keep their text unless you turn on “Flatten all pages”. To make the pictures searchable again afterwards, run the saved file through an OCR tool.',
     },
     {
-      q: 'Does the search find everything?',
-      a: 'It finds text the PDF stores as text, including a phrase split across words. It cannot read scanned pages, text inside pictures or handwriting, and a box placed from a match is an estimate of where the letters are. Always look at the boxes and adjust them before saving.',
+      q: 'Does the search find everything, and is the result HIPAA compliant?',
+      a: 'No to both. The health search looks for the 18 kinds of identifier in the Safe Harbor list, 45 CFR 164.514(b)(2), and reads scanned pages in English. It can still miss unusual names, and it cannot see faces, signatures or handwriting. The rule also asks that you know of nothing left that could identify the person. Someone has to read every page and adjust the boxes, which only estimate where the letters are.',
     },
     {
       q: 'What happens to pages I did not redact?',

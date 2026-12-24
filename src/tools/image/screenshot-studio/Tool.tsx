@@ -9,6 +9,7 @@ import {
   ImageIcon,
   ListOrdered,
   MousePointer2,
+  ScanSearch,
   Square,
   Trash2,
   Undo2,
@@ -19,6 +20,7 @@ import { cx } from '@/lib/cx';
 import { downloadBlob } from '@/lib/download';
 import { isAbortError, ToolError } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
+import { lazyLib } from '@/lib/lazy';
 import {
   Button,
   Dropzone,
@@ -57,6 +59,7 @@ import {
   studioName,
   undo,
   type BarStyle,
+  type DetailKind,
   type History,
   type MarkKind,
   type Marks,
@@ -64,6 +67,9 @@ import {
 import { fields as allFields } from './options';
 import { Stage } from './Stage';
 import { s } from './strings';
+
+/** The text reader and the detector: large, and fetched only when someone asks for them. */
+const loadFinder = lazyLib(() => import('./find'));
 
 /** The format each choice writes, for offering only those this browser can. */
 const TYPE_OF = { png: 'image/png', webp: 'image/webp', jpeg: 'image/jpeg' } as const;
@@ -115,6 +121,11 @@ const HINTS: Record<StageTool, string> = {
   badge: s.hintBadge,
 };
 
+const DETAIL_KINDS: readonly { value: DetailKind; label: string }[] = [
+  { value: 'personal', label: s.findPersonal },
+  { value: 'health', label: s.findHealth },
+];
+
 type Picture = {
   /** Counts the pictures opened, so two of the same name and size are still told apart. */
   id: number;
@@ -150,11 +161,23 @@ function Studio({ fields }: { fields: typeof allFields }) {
   const [error, setError] = useState<unknown>(null);
   const [loading, setLoading] = useState(true);
   const [said, setSaid] = useState('');
+  const [detailKind, setDetailKind] = useState<DetailKind>('personal');
+  const [finding, setFinding] = useState<string | null>(null);
+  const [findNote, setFindNote] = useState<string | null>(null);
+  const hunt = useRef<AbortController | null>(null);
   const loadAbort = useRef<AbortController | null>(null);
   const opened = useRef(0);
   const toolbar = useRef<HTMLDivElement>(null);
 
-  useEffect(() => () => picture?.bitmap.close(), [picture]);
+  // A search belongs to one picture: it stops when that picture goes.
+  useEffect(
+    () => () => {
+      hunt.current?.abort();
+      hunt.current = null;
+      picture?.bitmap.close();
+    },
+    [picture],
+  );
 
   /** Fetches the annotation code once. Asked for at the first sign that it will be wanted. */
   async function wantKit(): Promise<Kit | null> {
@@ -191,6 +214,8 @@ function Studio({ fields }: { fields: typeof allFields }) {
       // Marks are measured in the old picture's pixels: they do not carry over.
       setHistory(NO_MARKS);
       setSelected(null);
+      setFinding(null);
+      setFindNote(null);
       setSaid('');
     } catch (caught) {
       if (!controller.signal.aborted && !isAbortError(caught)) setError(caught);
@@ -364,6 +389,63 @@ function Studio({ fields }: { fields: typeof allFields }) {
     if (kit && chosen && chosen.kind !== 'redact' && chosen.color !== color) {
       change(kit.putMark(marks, kit.recolorMark(chosen, color)), 'record');
     }
+  }
+
+  /** Reads the screenshot and covers what it finds. The areas are one step to undo. */
+  async function findAndCover() {
+    if (hunt.current) return;
+    const controller = new AbortController();
+    hunt.current = controller;
+    setError(null);
+    setFindNote(null);
+    setFinding(s.loadingReader);
+    try {
+      const [ready, { findDetails, hideRects }] = await Promise.all([wantKit(), loadFinder()]);
+      if (!ready || controller.signal.aborted) return;
+      const { rects, left, words } = await findDetails(
+        bitmap,
+        detailKind,
+        controller.signal,
+        (label) => {
+          if (hunt.current === controller) setFinding(label);
+        },
+      );
+      if (controller.signal.aborted) return;
+      // A block leaves nothing to work the text back out of; blur and pixels can.
+      if (rects.length > 0) set('redact', 'solid');
+      setHistory((current) => {
+        const next = hideRects(current.present, rects);
+        return next.length > current.present.length ? record(current, next) : current;
+      });
+      const added = hideRects(marks, rects).length - marks.length;
+      setSelected(null);
+      setFindNote(
+        words === 0
+          ? s.noWords
+          : [
+              added > 0
+                ? s.foundCovered(added)
+                : rects.length > 0
+                  ? s.foundAlready
+                  : s.foundNothing,
+              ...(left.length > 0 ? [s.leftovers(left.join(s.listJoin))] : []),
+              ...(detailKind === 'health' ? [s.healthReview] : []),
+            ].join(' '),
+      );
+    } catch (caught) {
+      if (!controller.signal.aborted && !isAbortError(caught)) setError(caught);
+    } finally {
+      if (hunt.current === controller) {
+        hunt.current = null;
+        setFinding(null);
+      }
+    }
+  }
+
+  function stopFinding() {
+    hunt.current?.abort();
+    hunt.current = null;
+    setFinding(null);
   }
 
   /** The picture as a file, drawn from the screenshot's own pixels by the code the stage uses. */
@@ -605,6 +687,42 @@ function Studio({ fields }: { fields: typeof allFields }) {
             </div>
           </Pane>
         </div>
+
+        <Pane title={s.findTitle}>
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-end gap-3">
+              <Segmented
+                label={s.findKind}
+                value={detailKind}
+                options={DETAIL_KINDS}
+                onChange={setDetailKind}
+              />
+              {finding === null ? (
+                <Button
+                  icon={<ScanSearch aria-hidden="true" />}
+                  onClick={() => void findAndCover()}
+                >
+                  {s.find}
+                </Button>
+              ) : (
+                <Button onClick={stopFinding}>{s.stopFinding}</Button>
+              )}
+            </div>
+            <p className="text-xs text-ink-soft">
+              {detailKind === 'health' ? s.findHealthHelp : s.findPersonalHelp}
+            </p>
+            <div role="status">
+              {finding !== null ? (
+                <p className="flex items-center gap-2 text-sm text-ink-soft">
+                  <Spinner />
+                  {finding}
+                </p>
+              ) : findNote !== null ? (
+                <Notice tone="warn">{findNote}</Notice>
+              ) : null}
+            </div>
+          </div>
+        </Pane>
 
         {plan.asked ? (
           <Notice tone="warn" role="status">

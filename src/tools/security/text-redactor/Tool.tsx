@@ -10,7 +10,12 @@ export default function TextRedactor() {
     <TextTransformShell
       fields={fields}
       sample={s.sample}
-      input={{ label: s.inputLabel, placeholder: s.inputPlaceholder, prose: true }}
+      input={{
+        label: s.inputLabel,
+        placeholder: s.inputPlaceholder,
+        prose: true,
+        confidential: true,
+      }}
       output={{ label: s.outputLabel, filename: 'redacted.txt', prose: true }}
       transform={(input, options) => redactForDisplay(input, options)}
       delayMs={150}

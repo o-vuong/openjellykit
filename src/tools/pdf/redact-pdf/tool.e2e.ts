@@ -342,3 +342,56 @@ test('a protected PDF opens with its password and every page is flattened', asyn
   expect(pdf.getPageCount()).toBe(2);
   expect(await pageTexts(saved.bytes)).toEqual(['', '']);
 });
+
+/** A made-up record: page 1 has text, page 2 is only a picture of text. */
+async function record(page: Page): Promise<Buffer> {
+  const dataUrl = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1600;
+    canvas.height = 1000;
+    const context = canvas.getContext('2d')!;
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = '#000000';
+    context.font = '56px Arial, Helvetica, sans-serif';
+    context.fillText('Reviewed with Kowalczyk by phone', 100, 200);
+    context.fillText('Phone 217-555-0148', 100, 500);
+    context.fillText('Blood pressure normal', 100, 800);
+    return canvas.toDataURL('image/png');
+  });
+  const pdf = await PDFDocument.create();
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const first = pdf.addPage([480, 300]);
+  first.drawText('Patient: Jane Kowalczyk', { x: 30, y: 250, size: 14, font });
+  first.drawText('MRN 00482913', { x: 30, y: 200, size: 14, font });
+  first.drawText('Seen 11/02/2026 for a cough', { x: 30, y: 150, size: 14, font });
+  const picture = await pdf.embedPng(Buffer.from(dataUrl.split(',')[1] ?? '', 'base64'));
+  pdf.addPage([480, 300]).drawImage(picture, { x: 0, y: 0, width: 480, height: 300 });
+  return Buffer.from(await pdf.save());
+}
+
+test('finds health record identifiers on typed and scanned pages, and asks for a review', async ({
+  page,
+}) => {
+  // Reading the scan runs in every browser project on a shared machine: give it room.
+  test.setTimeout(300_000);
+  await openTool(page, 'pdf/redact-pdf');
+  await open(page, 'record.pdf', await record(page));
+  await shown(page, 1);
+  await page
+    .getByLabel('Look for')
+    .selectOption({ label: 'Health record identifiers (HIPAA list)' });
+  await page.getByRole('button', { name: 'Mark matches' }).click();
+  await expect(page.locator('[data-tool]')).toContainText('not make the file de-identified', {
+    timeout: 240_000,
+  });
+  // A name, a record number and a date; on the scan the name page 1 gave away, and a phone number.
+  await expect(marks(page)).toHaveCount(3);
+  await expect(summary(page)).toContainText('5 redactions across 2 pages');
+  await expectAccessible(page, 'the desk after the health search');
+
+  const saved = await applyAndSave(page, 'record-redacted.pdf');
+  const all = await everythingIn(saved.bytes);
+  for (const secret of ['Kowalczyk', '00482913', '11/02/2026'])
+    expect(holds(all, secret)).toBe(false);
+});
