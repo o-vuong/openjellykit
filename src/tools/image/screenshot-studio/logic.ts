@@ -434,6 +434,9 @@ export type Mark =
   | { id: number; kind: 'arrow'; from: Point; to: Point; color: string }
   | { id: number; kind: 'badge'; at: Point; color: string };
 
+/** What is looked for: personal details, or the wider list of health record identifiers. */
+export type DetailKind = 'personal' | 'health';
+
 export type MarkKind = Mark['kind'];
 export type Marks = readonly Mark[];
 

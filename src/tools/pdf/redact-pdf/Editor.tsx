@@ -4,6 +4,7 @@ import { Eraser, Search, SquarePlus, Trash2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Mark } from '@/engines/page-marks';
 import { placeRuns, type Matrix } from '@/engines/pdf-text';
+import { createPictureReader, type PictureReader } from '@/engines/placed-text';
 import { isAbortError, ToolError } from '@/lib/errors';
 import { bytesToBlob, canvasToBlob, context2d, createCanvas } from '@/lib/files';
 import { code } from '@/lib/strings';
@@ -38,11 +39,15 @@ import {
   type StageMark,
 } from '@/ui/pdf-stage';
 import {
+  annotationRuns,
   checkBoxes,
   chosenDpi,
   cleanLabel,
+  detailBoxes,
   fillColors,
   findMarks,
+  isDetailKind,
+  isScan,
   labelSize,
   MOST_BOXES,
   MOST_MATCHES,
@@ -53,8 +58,10 @@ import {
   searchFor,
   STARTING_MARK,
   summarize,
+  type DetailKind,
   type Measure,
   type PageImage,
+  type ReadPage,
   type RedactBox,
   type SearchKind,
 } from './logic';
@@ -74,6 +81,8 @@ const worker = createWorkerClient<RedactWorkerApi>(
   () => new Worker(new URL('./redact.worker.ts', import.meta.url), { type: 'module' }),
 );
 
+/** Pixels per inch a page is drawn at for the text recogniser: what it was trained on is near 300. */
+const READING_DPI = 220;
 /** JPEG quality of a flattened page: text stays crisp, files stay reasonable. */
 const PAGE_QUALITY = 0.9;
 /** Changes to one box closer together than this are one step to undo: a drag, a held key. */
@@ -99,8 +108,10 @@ type Saved = {
 };
 type SearchNote = { tone: 'ok' | 'info' | 'warn'; text: string };
 
-const KINDS: readonly { value: SearchKind; label: string }[] = [
+const KINDS: readonly { value: SearchKind | DetailKind; label: string }[] = [
   { value: 'text', label: s.kindText },
+  { value: 'personal', label: s.kindPersonal },
+  { value: 'health', label: s.kindHealth },
   { value: 'email', label: s.kindEmail },
   { value: 'ssn', label: s.kindSsn },
   { value: 'number', label: s.kindNumber },
@@ -169,9 +180,10 @@ export default function RedactEditor({
   const [past, setPast] = useState<RedactBox[][]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [drawing, setDrawing] = useState(true);
-  const [kind, setKind] = useState<SearchKind>('text');
+  const [kind, setKind] = useState<SearchKind | DetailKind>('text');
   const [query, setQuery] = useState('');
   const [scope, setScope] = useState<'page' | 'document'>('document');
+  const [readPictures, setReadPictures] = useState(false);
   const [matchCase, setMatchCase] = useState(false);
   const [searching, setSearching] = useState<Progress | null>(null);
   const [searchNote, setSearchNote] = useState<SearchNote | null>(null);
@@ -302,8 +314,122 @@ export default function RedactEditor({
     setSearchNote(null);
   }
 
+  /**
+   * Reads the pages asked for, then marks every personal detail on them. All text is read before
+   * anything is looked for, so a name given on one page is found on the others.
+   */
+  async function markDetails(wanted: DetailKind) {
+    if (!opened || busy) return;
+    hunt.current?.abort();
+    const controller = new AbortController();
+    hunt.current = controller;
+    const { signal } = controller;
+    const report = (next: Progress) => {
+      if (hunt.current === controller && !signal.aborted) setSearching(next);
+    };
+    setProblem(null);
+    setSearchNote(null);
+    let reader: PictureReader | null = null;
+    try {
+      const numbers =
+        scope === 'page' ? [current] : Array.from({ length: pageCount }, (_unused, at) => at + 1);
+      const read: ReadPage[] = [];
+      const unread: number[] = [];
+      for (const [done, number] of numbers.entries()) {
+        signal.throwIfAborted();
+        const fraction = numbers.length > 1 ? done / numbers.length : null;
+        report({ fraction, label: s.searching(number, pageCount) });
+        const proxy = await opened.pdf.getPage(number);
+        let runs: ReturnType<typeof placeRuns>;
+        let viewport: ReturnType<typeof proxy.getViewport>;
+        try {
+          viewport = proxy.getViewport({ scale: 1 });
+          const content = await proxy.getTextContent();
+          const matrix = viewport.transform as unknown as Matrix;
+          runs = placeRuns(content.items, matrix);
+          const typed = annotationRuns(await proxy.getAnnotations(), matrix);
+          signal.throwIfAborted();
+          read.push({ page: number, runs: [...runs, ...typed], shown: viewport });
+        } finally {
+          proxy.cleanup();
+        }
+        const scan = isScan(runs);
+        if (!scan && !readPictures) continue;
+        reader ??= await createPictureReader(signal, (_part, label) =>
+          report({ fraction, label: label || s.loadingReader }),
+        );
+        report({ fraction, label: s.readingScan(number, pageCount) });
+        const { rasterSize } = await import('@/engines/pdf-page-raster');
+        const { canvas, shown } = await drawPage(
+          opened.pdf,
+          number,
+          (size) => rasterSize(size.width, size.height, READING_DPI),
+          signal,
+        );
+        try {
+          const seen = await reader.read(canvas, canvas.width / shown.width);
+          read.push({ page: number, runs: seen, shown });
+          if (scan && isScan(seen)) unread.push(number);
+        } finally {
+          releaseCanvas(canvas);
+        }
+      }
+      report({ fraction: null, label: s.lookingFor });
+      // A moment for the line above to be drawn: what follows holds the page for a while.
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      signal.throwIfAborted();
+      const { boxes: found, left } = detailBoxes(read, wanted, canvasMeasure());
+      const fresh: RedactBox[] = [];
+      for (const number of numbers) {
+        const here = found.filter((box) => box.page === number).map((box) => box.mark);
+        for (const mark of newMarks(here, number, boxes)) {
+          fresh.push({ id: mint(), page: number, mark });
+        }
+      }
+      const added = fresh.slice(0, Math.max(0, MOST_BOXES - boxes.length));
+      const first = added[0];
+      if (first) {
+        lastEdit.current = { id: '', at: 0 };
+        commit([...boxes, ...added]);
+        setSelected(null);
+        preloadResultBar();
+        if (!added.some((box) => box.page === current)) setPage(first.page);
+      }
+      const pieces = [
+        first
+          ? s.detailsMarked(added.length, new Set(added.map((box) => box.page)).size)
+          : found.length > 0
+            ? s.detailsAlready
+            : s.noDetails,
+        ...(fresh.length > added.length ? [s.mostBoxes(MOST_BOXES)] : []),
+        ...(unread.length > 0 ? [s.notReadable(unread.join(s.listJoin), unread.length)] : []),
+        ...(left.length > 0 ? [s.leftovers(left.join(s.listJoin))] : []),
+        ...(wanted === 'health' ? [s.healthReview] : []),
+      ];
+      setSearchNote({ tone: 'warn', text: pieces.join(' ') });
+    } catch (error) {
+      if (mounted.current && !signal.aborted && !isAbortError(error)) setProblem(error);
+    } finally {
+      reader?.close();
+      if (hunt.current === controller) {
+        hunt.current = null;
+        if (mounted.current) setSearching(null);
+      }
+    }
+  }
+
+  function stopSearch() {
+    hunt.current?.abort();
+    hunt.current = null;
+    setSearching(null);
+  }
+
   async function markMatches() {
     if (!opened || busy) return;
+    if (isDetailKind(kind)) {
+      await markDetails(kind);
+      return;
+    }
     hunt.current?.abort();
     const controller = new AbortController();
     hunt.current = controller;
@@ -560,12 +686,30 @@ export default function RedactEditor({
                       <Toggle label={s.matchCase} checked={matchCase} onChange={setMatchCase} />
                     </>
                   ) : null}
+                  {isDetailKind(kind) ? (
+                    <>
+                      <p className="text-xs text-ink-soft">
+                        {kind === 'health' ? s.healthHelp : s.personalHelp}
+                      </p>
+                      <Toggle
+                        label={s.readPictures}
+                        hint={s.readPicturesHelp}
+                        checked={readPictures}
+                        onChange={setReadPictures}
+                      />
+                    </>
+                  ) : null}
                   <Segmented label={s.scope} value={scope} onChange={setScope} options={SCOPES} />
                   <Button type="submit" icon={<Search aria-hidden="true" />} disabled={busy}>
                     {s.markMatches}
                   </Button>
                   {searching ? (
-                    <ProgressBar value={searching.fraction} label={searching.label} />
+                    <>
+                      <ProgressBar value={searching.fraction} label={searching.label} />
+                      <Button size="sm" onClick={stopSearch}>
+                        {s.stopSearch}
+                      </Button>
+                    </>
                   ) : null}
                   <div role="status">
                     {searchNote ? <Notice tone={searchNote.tone}>{searchNote.text}</Notice> : null}
