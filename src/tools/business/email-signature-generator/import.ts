@@ -8,7 +8,7 @@
  * checks as a typed answer.
  */
 import { code } from '@/lib/strings';
-import { isEmail, webUrl } from './logic';
+import { initialsOf, isEmail, webUrl } from './logic';
 import type { Options } from './options';
 
 /** The longest paste that is read. A signature is a few kilobytes; Outlook's can reach 100. */
@@ -42,6 +42,7 @@ const BLANK = {
   website: '',
   address: '',
   photoUrl: '',
+  logoUrl: '',
   linkedin: '',
   x: '',
   github: '',
@@ -333,6 +334,15 @@ export function readSignature(input: string, parseHtml: (html: string) => Docume
       if (width !== null && width > 320 && (height === null || width / height > 3)) continue;
       const link = image.closest('a[href]')?.getAttribute('href') ?? '';
       if (/^https?:/iu.test(link) && network(link)) continue;
+      // A height left to the picture is how a logo is written: its shape is its own.
+      if (/^auto$/iu.test((styleValue(style, 'height') ?? '').trim())) {
+        if (values.logoUrl !== '') continue;
+        values.logoUrl = address;
+        if (width !== null)
+          values.logoWidth = Math.min(240, Math.max(40, Math.round(width / 4) * 4));
+        continue;
+      }
+      if (values.photoUrl !== '') continue;
       values.photoUrl = address;
       const side = width ?? height;
       if (side !== null) values.photoSize = Math.min(160, Math.max(40, Math.round(side / 4) * 4));
@@ -346,7 +356,6 @@ export function readSignature(input: string, parseHtml: (html: string) => Docume
         cell?.parentElement && cell.parentElement.querySelectorAll(':scope > td').length > 1
           ? 'side'
           : 'stacked';
-      break;
     }
 
     const { accent, serif } = readStyle(root);
@@ -423,6 +432,9 @@ export function readSignature(input: string, parseHtml: (html: string) => Docume
 
   // What is left reads top to bottom as a card does: name, role, company, then the address.
   while (free.length > 1 && SIGN_OFF.test(free[0]?.text ?? '')) free.shift();
+  // Initials on a block of color, as this tool draws them, come before the name they stand for.
+  const lead = free[0]?.text ?? '';
+  if (/^\p{Lu}{1,2}$/u.test(lead) && initialsOf(free[1]?.text ?? '') === lead) free.shift();
   const isPlace = (text: string) =>
     /\d/u.test(text) && (text.includes(',') || /\b\d{4,}\b/u.test(text));
   set('name', free[0]?.text ?? '');

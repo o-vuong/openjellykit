@@ -1,69 +1,19 @@
 'use client';
 
 import { Copy, FileInput } from 'lucide-react';
-import { createElement, useState, type CSSProperties, type ReactNode } from 'react';
-import { code } from '@/lib/strings';
+import { useState } from 'react';
 import { VisualShell } from '@/shells';
 import { Button, Card, Notice, TextArea, toast } from '@/ui';
 import { copyFormatted } from './clipboard';
+import { demoAnswers } from './demo';
 import { MAX_IMPORT, readSignature } from './import';
-import { buildSignature, toHtml, toPlainText, type SigNode } from './logic';
+import { buildSignature } from './logic';
 import type { Options } from './options';
 import { fields } from './options';
+import { renderSignature } from './SignatureView';
 import { s } from './strings';
-
-const REACT_ATTRIBUTES: Record<string, string> = {
-  cellpadding: 'cellPadding',
-  cellspacing: 'cellSpacing',
-  colspan: 'colSpan',
-};
-
-function cssObject(style: Readonly<Record<string, string>> | undefined): CSSProperties {
-  const result: Record<string, string> = {};
-  for (const [property, value] of Object.entries(style ?? {}))
-    result[property.replace(/-([a-z])/gu, (_, letter: string) => letter.toUpperCase())] = value;
-  return result;
-}
-
-/** Renders the signature tree as React elements; text is escaped by React. */
-function render(node: SigNode | string, key: number): ReactNode {
-  if (typeof node === 'string') return node;
-  const style = cssObject(node.style);
-  if (node.tag === 'img') {
-    // Images are hosted elsewhere and this page loads nothing from other sites,
-    // so the preview shows where the image will sit.
-    return (
-      <span
-        key={key}
-        style={{
-          ...style,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: '#e4e7eb',
-          color: '#52606d',
-          fontSize: '11px',
-          fontFamily: 'Arial, Helvetica, sans-serif',
-        }}
-      >
-        {s.photoPlaceholder}
-      </span>
-    );
-  }
-  const props: Record<string, unknown> = { key, style };
-  for (const [name, value] of Object.entries(node.attrs ?? {}))
-    props[REACT_ATTRIBUTES[name] ?? name] = value;
-  if (node.tag === 'a') {
-    props.target = '_blank';
-    props.rel = code`noopener noreferrer`;
-  }
-  if (node.tag === 'br') return createElement('br', { key });
-  return createElement(
-    node.tag,
-    props,
-    ...(node.children ?? []).map((child, index) => render(child, index)),
-  );
-}
+import { TemplatePicker } from './TemplatePicker';
+import { toHtml } from './tree';
 
 function Footer({ values }: { values: Options }) {
   const signature = buildSignature(values);
@@ -77,8 +27,7 @@ function Footer({ values }: { values: Options }) {
             disabled={values.name.trim() === ''}
             onClick={() => {
               const html = toHtml(signature.root);
-              const plain = toPlainText(signature.root);
-              void copyFormatted(html, plain).then((ok) =>
+              void copyFormatted(html, signature.plain).then((ok) =>
                 ok ? toast(s.copied, { tone: 'ok' }) : toast(s.copyFailed, { tone: 'danger' }),
               );
             }}
@@ -93,7 +42,12 @@ function Footer({ values }: { values: Options }) {
           {warning}
         </Notice>
       ))}
-      {signature.photo ? <Notice tone="info">{s.photoNotShown}</Notice> : null}
+      {signature.notes.map((note) => (
+        <Notice key={note} tone="info">
+          {note}
+        </Notice>
+      ))}
+      {signature.pictures ? <Notice tone="info">{s.photoNotShown}</Notice> : null}
     </div>
   );
 }
@@ -174,6 +128,15 @@ function Shell({ initialValues }: { initialValues?: Partial<Options> }) {
       {...(initialValues ? { initialValues } : {})}
       // Names, phone numbers and addresses stay out of the address bar.
       persist="none"
+      demo={demoAnswers}
+      header={(values, patch) => (
+        <TemplatePicker
+          value={values.layout}
+          accent={values.accent}
+          font={values.font}
+          onChange={(layout) => patch({ layout })}
+        />
+      )}
       preview={(values) => {
         const { root } = buildSignature(values);
         const name = values.name.trim();
@@ -185,15 +148,15 @@ function Shell({ initialValues }: { initialValues?: Partial<Options> }) {
             className="w-full overflow-x-auto rounded-md p-5"
             style={{ backgroundColor: '#ffffff' }}
           >
-            {render(root, 0)}
+            {renderSignature(root)}
           </div>
         );
       }}
       code={(values) => {
-        const { root } = buildSignature(values);
+        const { root, plain } = buildSignature(values);
         return [
           { label: s.htmlCode, text: toHtml(root), filename: 'email-signature.html' },
-          { label: s.plainText, text: toPlainText(root), filename: 'email-signature.txt' },
+          { label: s.plainText, text: plain, filename: 'email-signature.txt' },
         ];
       }}
       footer={(values) => <Footer values={values} />}

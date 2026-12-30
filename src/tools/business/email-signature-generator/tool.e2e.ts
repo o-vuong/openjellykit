@@ -32,3 +32,21 @@ test('fills the form from a pasted signature', async ({ page }) => {
   expect(await page.evaluate(() => 'pwned' in window)).toBe(false);
   watch.assertClean();
 });
+
+test('changes the template from the gallery and keeps what was typed', async ({ page }) => {
+  const watch = watchPage(page);
+  await openTool(page, 'business/email-signature-generator');
+  await page.getByRole('textbox', { name: 'Full name' }).fill('Ada Byron');
+  const templates = page.getByRole('group', { name: 'Template', exact: true });
+  await expect(templates.getByRole('radio')).toHaveCount(11);
+  await expect(templates.getByRole('radio', { name: 'Photo and divider' })).toBeChecked();
+  const preview = page.getByRole('group', {
+    name: 'Preview of the email signature for Ada Byron',
+  });
+  await expect(preview.getByText('AB', { exact: true })).toBeVisible();
+  await templates.getByText('Text only').click();
+  await expect(templates.getByRole('radio', { name: 'Text only' })).toBeChecked();
+  await expect(preview.getByText('Ada Byron')).toBeVisible();
+  await expect(preview.getByText('AB', { exact: true })).toHaveCount(0);
+  watch.assertClean();
+});

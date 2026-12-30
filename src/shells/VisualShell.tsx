@@ -119,6 +119,11 @@ export type VisualShellProps<F extends Fields> = {
   code?: (values: FieldValues<F>) => VisualCode[];
   /** Extra downloads beyond the canvas formats, e.g. SVG. */
   exports?: (values: FieldValues<F>) => VisualExport[];
+  /**
+   * Content above the preview that can change the controls: a gallery of templates to start from.
+   * `patch` sets several values at once.
+   */
+  header?: (values: FieldValues<F>, patch: (values: Partial<FieldValues<F>>) => void) => ReactNode;
   /** Extra content under the preview and its buttons: warnings, tips. */
   footer?: (values: FieldValues<F>) => ReactNode;
   /**
@@ -171,6 +176,7 @@ export function VisualShell<F extends Fields>({
   source,
   code,
   exports,
+  header,
   footer,
   headline,
   demo,
@@ -397,6 +403,7 @@ export function VisualShell<F extends Fields>({
       </div>
 
       <div className="flex min-w-0 flex-col gap-4 max-lg:order-1">
+        {header ? header(values, patch) : null}
         <Pane
           title={previewTitle}
           flush
