@@ -109,7 +109,11 @@ export function initialsOf(name: string): string {
     .toLocaleUpperCase();
 }
 
-export function buildSignature(options: Options): Signature {
+/** A picture held in the page rather than hosted: its data: address and its own size. */
+export type EmbeddedPicture = { src: string; width: number; height: number };
+
+/** `file` is the picture of the person's handwriting, when they chose one; an address wins. */
+export function buildSignature(options: Options, file: EmbeddedPicture | null = null): Signature {
   const warnings: string[] = [];
   const notes: string[] = [];
   const accent = safeColor(options.accent);
@@ -227,6 +231,34 @@ export function buildSignature(options: Options): Signature {
       }
     : null;
 
+  const hostedInk = picture(options.signatureUrl);
+  const embedded = options.signatureUrl.trim() === '' ? file : null;
+  const inkSrc = hostedInk ?? embedded?.src;
+  const inkWidth = Math.round(Math.min(280, Math.max(80, options.signatureWidth)));
+  // Classic Outlook sizes a picture from its attributes, so the height is given where it is known.
+  const inkHeight = embedded
+    ? String(Math.max(1, Math.round((inkWidth * embedded.height) / embedded.width)))
+    : null;
+  const handwriting: SigNode | null = inkSrc
+    ? {
+        tag: 'img',
+        picture: 'signature',
+        attrs: {
+          src: inkSrc,
+          alt: s.handwriting,
+          width: String(inkWidth),
+          ...(inkHeight ? { height: inkHeight } : {}),
+        },
+        style: {
+          display: 'block',
+          width: `${inkWidth}px`,
+          height: inkHeight ? `${inkHeight}px` : 'auto',
+          border: '0',
+        },
+      }
+    : null;
+  if (embedded) notes.push(s.handwritingEmbedded);
+
   const content: Content = {
     accent,
     onAccent: textColorOn(accent),
@@ -246,6 +278,7 @@ export function buildSignature(options: Options): Signature {
     initials: options.monogram ? initialsOf(name || company) : '',
     pictureSize: size,
     round,
+    handwriting,
     banner:
       bannerImage && bannerLink
         ? { tag: 'a', attrs: { href: bannerLink }, children: [bannerImage] }
@@ -254,14 +287,21 @@ export function buildSignature(options: Options): Signature {
 
   const root = arrange(options.layout, content);
   const length = toHtml(root).length;
-  if (length > GMAIL_LIMIT) warnings.push(s.tooLong(length, GMAIL_LIMIT));
+  if (length > GMAIL_LIMIT) {
+    const withoutPicture = length - (embedded?.src.length ?? 0);
+    warnings.push(
+      embedded && withoutPicture <= GMAIL_LIMIT
+        ? s.handwritingTooLong(length, GMAIL_LIMIT)
+        : s.tooLong(length, GMAIL_LIMIT),
+    );
+  }
   return {
     root,
     plain: plainText(content),
     warnings,
     notes,
     photo,
-    pictures: Boolean(inPhoto || inLogo || banner),
+    pictures: Boolean(inPhoto || inLogo || banner || hostedInk),
   };
 }
 

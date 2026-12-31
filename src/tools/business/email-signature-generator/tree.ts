@@ -14,7 +14,7 @@ export type SigNode = {
   attrs?: Readonly<Record<string, string>>;
   children?: readonly SigChild[];
   /** What a picture is, for the preview's placeholder. Not written to the HTML. */
-  picture?: 'photo' | 'logo' | 'banner';
+  picture?: 'photo' | 'logo' | 'banner' | 'signature';
 };
 
 export function escapeHtml(text: string): string {

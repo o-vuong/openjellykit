@@ -92,6 +92,7 @@ const TEXT_RECEIVERS: [what: string, pattern: RegExp][] = [
  * file kinds and is not offered to someone holding a file. Each needs a reason.
  */
 const INGREDIENT_INPUTS: Record<string, string> = {
+  'business/email-signature-generator': 'its file input takes a picture of a signature to add',
   'business/invoice-generator': 'its file input takes a logo to print on the invoice',
 };
 

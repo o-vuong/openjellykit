@@ -27,6 +27,27 @@ export const s = defineStrings('business/email-signature-generator', {
   logoUrl: 'Logo address (https)',
   logoUrlHelp: 'A wide or square logo, best as a PNG with a clear background for dark mode.',
   logoWidth: 'Logo width',
+  handwriting: 'Handwritten signature',
+  handwritingHelp:
+    'Optional: a photo, a scan or a PNG of your signature, shown above your name. It is not uploaded.',
+  handwritingDrop: 'Add an image of your signature',
+  handwritingChosen: 'Your signature image',
+  handwritingReading: 'Reading the image…',
+  handwritingSave: 'Save image',
+  handwritingRemove: 'Remove',
+  clearPaper: 'Remove the paper',
+  clearPaperHelp: 'Keeps only the ink, on a clear background. Turn off to use the image as it is.',
+  handwritingWidth: 'Signature width',
+  signatureUrl: 'Or its address (https)',
+  signatureUrlHelp:
+    'If the image is on the web, its public address works in more mail apps than a file does. It is used in place of the file.',
+  noInk: 'No signature could be found in this image.',
+  noInkDetail:
+    'Use dark ink on light paper that fills most of the picture, or turn off “Remove the paper” to use the image as it is.',
+  handwritingEmbedded:
+    'Your signature image is inside the copied signature. Gmail on the web does not show images sent this way. If it is missing after you paste, or in a test message, press Save image and add that file with the picture button of your mail app’s signature editor, or host it and enter its https address.',
+  handwritingTooLong: (length: number, limit: number) =>
+    `With your signature image inside it, this signature is ${formatNumber(length, 0)} characters of code, and Gmail saves up to ${formatNumber(limit, 0)}. For Gmail, enter an https address for the image instead of a file.`,
   linkedin: 'LinkedIn profile',
   x: 'X profile',
   github: 'GitHub profile',
@@ -96,6 +117,7 @@ export const s = defineStrings('business/email-signature-generator', {
   photoPlaceholder: 'Photo',
   logoPlaceholder: 'Logo',
   bannerPlaceholder: 'Banner',
+  signaturePlaceholder: 'Signature',
   thumbImage: 'https://example.com/image.png',
   thumbName: 'Alex Morgan',
   thumbEmail: 'alex@example.com',

@@ -10,6 +10,7 @@
 import { code } from '@/lib/strings';
 import { initialsOf, isEmail, webUrl } from './logic';
 import type { Options } from './options';
+import { s } from './strings';
 
 /** The longest paste that is read. A signature is a few kilobytes; Outlook's can reach 100. */
 export const MAX_IMPORT = 300_000;
@@ -43,6 +44,7 @@ const BLANK = {
   address: '',
   photoUrl: '',
   logoUrl: '',
+  signatureUrl: '',
   linkedin: '',
   x: '',
   github: '',
@@ -330,6 +332,13 @@ export function readSignature(input: string, parseHtml: (html: string) => Docume
       // Small pictures are the icons of contact rows and social links, a tracking pixel is
       // smaller still, and a wide strip is a banner.
       if (!address || address.length > 500) continue;
+      // This tool's own signature image, known by its description.
+      if (image.getAttribute('alt') === s.handwriting) {
+        values.signatureUrl = address;
+        if (width !== null)
+          values.signatureWidth = Math.min(280, Math.max(80, Math.round(width / 4) * 4));
+        continue;
+      }
       if (Math.min(width ?? Infinity, height ?? Infinity) < 32) continue;
       if (width !== null && width > 320 && (height === null || width / height > 3)) continue;
       const link = image.closest('a[href]')?.getAttribute('href') ?? '';

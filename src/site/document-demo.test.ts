@@ -116,7 +116,16 @@ const GENERATORS: Generator[] = [
   {
     name: 'email signature',
     // Hosted pictures and most networks are left out: there is nothing made-up to point them at.
-    blank: ['photoUrl', 'logoUrl', 'bannerUrl', 'github', 'instagram', 'facebook', 'youtube'],
+    blank: [
+      'photoUrl',
+      'logoUrl',
+      'signatureUrl',
+      'bannerUrl',
+      'github',
+      'instagram',
+      'facebook',
+      'youtube',
+    ],
     ...pair(signature, signatureOptions, signatureLogic.buildSignature),
   },
   {

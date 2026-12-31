@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { defaultValues } from '@/lib/fields';
-import { buildSignature, displayUrl, isEmail, telHref, textColorOn, webUrl } from './logic';
+import { LAYOUT_KEYS } from './layouts';
+import {
+  buildSignature,
+  displayUrl,
+  GMAIL_LIMIT,
+  isEmail,
+  telHref,
+  textColorOn,
+  webUrl,
+} from './logic';
 import { fields, type Options } from './options';
 import { s } from './strings';
 import { escapeHtml, toHtml } from './tree';
@@ -197,5 +206,48 @@ describe('plain text', () => {
         'LinkedIn: https://www.linkedin.com/in/example',
       ].join('\n'),
     );
+  });
+});
+
+describe('handwritten signature', () => {
+  const file = { src: 'data:image/png;base64,AAAA', width: 360, height: 120 };
+
+  it('goes above the details in every template, at the chosen width', () => {
+    for (const layout of LAYOUT_KEYS) {
+      const { root, notes } = buildSignature({ ...defaults, layout, signatureWidth: 180 }, file);
+      const html = toHtml(root);
+      expect(html, layout).toContain(
+        '<img src="data:image/png;base64,AAAA" alt="Handwritten signature" width="180" height="60"',
+      );
+      expect(html.indexOf('data:image'), layout).toBeLessThan(html.indexOf(defaults.name));
+      expect(notes).toContain(s.handwritingEmbedded);
+    }
+  });
+
+  it('uses the web address in place of the file', () => {
+    const { root, notes, pictures } = buildSignature(
+      { ...defaults, signatureUrl: 'https://cdn.example.com/ink.png' },
+      file,
+    );
+    const html = toHtml(root);
+    expect(html).toContain('src="https://cdn.example.com/ink.png"');
+    expect(html).not.toContain('data:');
+    expect(notes).not.toContain(s.handwritingEmbedded);
+    expect(pictures).toBe(true);
+  });
+
+  it('refuses an address that is not https', () => {
+    const { root, warnings } = buildSignature({
+      ...defaults,
+      signatureUrl: 'data:image/png;base64,AAAA',
+    });
+    expect(toHtml(root)).not.toContain('<img');
+    expect(warnings).toEqual([s.badPhotoUrl('data:image/png;base64,AAAA')]);
+  });
+
+  it('names the image when it is what passes the Gmail limit', () => {
+    const large = { ...file, src: `data:image/png;base64,${'A'.repeat(GMAIL_LIMIT)}` };
+    const { root, warnings } = buildSignature(defaults, large);
+    expect(warnings).toEqual([s.handwritingTooLong(toHtml(root).length, GMAIL_LIMIT)]);
   });
 });

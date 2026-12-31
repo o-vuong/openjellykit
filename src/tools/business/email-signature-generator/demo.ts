@@ -46,6 +46,8 @@ export function demoAnswers(demo: Demo = createDemo()): Partial<Options> {
         'photoSize',
         'logoUrl',
         'logoWidth',
+        'signatureUrl',
+        'signatureWidth',
         'bannerUrl',
         'bannerLink',
         'bannerAlt',

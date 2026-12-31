@@ -5,9 +5,9 @@ export default defineTool({
   category: 'business',
   title: 'Email Signature Generator',
   description:
-    'Choose from 11 email signature templates, add your details, photo, logo and links, then copy the result into Gmail, Outlook or Apple Mail.',
+    'Choose from 11 email signature templates, add your details, logo, links and handwritten signature, then copy it into Gmail, Outlook or Apple Mail.',
   intro:
-    'Pick a template, fill in your details and watch the signature take shape. The templates cover the common arrangements: a photo beside a divider, two columns, a logo on the right, a color header, a centered card, a single column and plain text. Each can carry a button, a banner and a closing note, and changing template keeps what you typed.\n\nPress Copy signature and paste it into your mail app’s signature settings, or take the HTML code for a client that asks for it. Photos, logos and banners are linked from the public https address where you host them, and nothing is uploaded from here.',
+    'Pick a template, fill in your details and watch the signature take shape. The templates cover the common arrangements: a photo beside a divider, two columns, a logo on the right, a color header, a centered card, a single column and plain text. Each can carry a button, a banner and a closing note, and changing template keeps what you typed.\n\nPress Copy signature and paste it into your mail app’s signature settings, or take the HTML code for a client that asks for it. Photos, logos and banners are linked from the public https address where you host them. An image of your handwritten signature can also be added from your device; it is read in this page and nothing is uploaded.',
   keywords: [
     'html signature',
     'gmail signature',
@@ -15,6 +15,8 @@ export default defineTool({
     'apple mail signature',
     'signature template',
     'signature with logo',
+    'handwritten email signature',
+    'signature image',
     'signature with photo',
     'corporate signature',
     'edit html signature',
@@ -26,6 +28,8 @@ export default defineTool({
     'business/business-card-maker',
     'business/vcard-qr-code',
     'social/qr-code-generator',
+    'image/signature-generator',
+    'image/signature-extractor',
     'business/invoice-generator',
   ],
   howItWorks: [
@@ -33,6 +37,7 @@ export default defineTool({
     'Phone numbers become tel: links and the email address a mailto: link. Website and profile addresses must be web addresses; anything else, such as a script link, is left out with a warning.',
     'Everything you type is escaped, so a name with < or & in it shows as written and cannot turn into code.',
     'If you already have a signature, paste its HTML or plain text and the form is filled in from it: name, role, phone numbers, email, website, social profiles, image address, accent color and font. Only text and addresses are read; none of the pasted code is run, loaded or reused.',
+    'An image of your signature is made smaller, the paper around the ink is cleared by comparing each point with its surroundings, and the ink is saved in one color as a PNG of a few kilobytes that sits above your name.',
     'Copy signature puts formatted HTML and a plain-text version on the clipboard together, so the mail app pastes whichever it understands.',
   ],
   faq: [
@@ -45,8 +50,8 @@ export default defineTool({
       a: 'Yes. Open “Already have a signature?”, paste its HTML code or its text, and press Fill in the form. The details are read into the controls and the signature is rebuilt in this tool’s layout, so the original design is not kept. Check each field afterwards, since a line the reader cannot place goes into the address.',
     },
     {
-      q: 'Why do my images show as grey boxes, and can I upload them?',
-      a: 'This page loads nothing from other sites, so the preview shows where each image will sit. Uploading is not offered, because images embedded in a signature are often stripped or shown as attachments. Host the image on the web and paste its https address. Use one around twice the size you set, so it stays sharp, and a square one for the photo.',
+      q: 'Can I add images from my device?',
+      a: 'Only your handwritten signature. It goes inside the copied signature, which Gmail on the web does not show; there, press Save image and insert the file with Gmail’s own image button. Photos, logos and banners need a public https address. They show as grey boxes here because this page loads nothing from other sites. Use images about twice the size you set.',
     },
     {
       q: 'How do I add it to Gmail or Outlook?',

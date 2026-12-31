@@ -29,6 +29,17 @@ const full: Options = {
 };
 
 describe('readSignature', () => {
+  it('tells its own signature image from the photo', () => {
+    const signatureUrl = 'https://example.com/ink.png';
+    const options = { ...full, signatureUrl, signatureWidth: 200 };
+    expect(readSignature(toHtml(buildSignature(options).root)).values).toMatchObject({
+      signatureUrl,
+      signatureWidth: 200,
+      photoUrl: full.photoUrl,
+      logoUrl: '',
+    });
+  });
+
   it('reads back a signature this tool made', () => {
     const { values, found } = readSignature(toHtml(buildSignature(full).root));
     expect(values).toMatchObject({
