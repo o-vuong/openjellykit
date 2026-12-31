@@ -69,6 +69,12 @@ export type VisualCanvas<F extends Fields> = {
    * each read is a copy instead of a stall while a slider is dragged.
    */
   readsPixels?: boolean;
+  /**
+   * Pixels per inch of an artwork with a real printed size. Recorded in the saved PNG or JPEG, so
+   * that software which reads it prints the picture at that size. Leave out, or return undefined,
+   * where the picture has no such size.
+   */
+  dpi?: (values: FieldValues<F>) => number | undefined;
 };
 
 export type VisualCode = {
@@ -124,6 +130,14 @@ export type VisualShellProps<F extends Fields> = {
    * `patch` sets several values at once.
    */
   header?: (values: FieldValues<F>, patch: (values: Partial<FieldValues<F>>) => void) => ReactNode;
+  /**
+   * Controls of the tool's own after the fields, for options that depend on each other: one size in
+   * two units. Their values are still `fields` (hidden with `when: () => false`), so reset works.
+   */
+  controls?: (
+    values: FieldValues<F>,
+    patch: (values: Partial<FieldValues<F>>) => void,
+  ) => ReactNode;
   /** Extra content under the preview and its buttons: warnings, tips. */
   footer?: (values: FieldValues<F>) => ReactNode;
   /**
@@ -177,6 +191,7 @@ export function VisualShell<F extends Fields>({
   code,
   exports,
   header,
+  controls,
   footer,
   headline,
   demo,
@@ -294,8 +309,12 @@ export function VisualShell<F extends Fields>({
   async function encode(format: ImageFormat): Promise<Blob> {
     const element = canvasRef.current;
     if (!element) throw new ToolError(s.noDrawingSurface);
-    const { canvasToBlob } = await import('@/lib/files');
-    return canvasToBlob(element, MIME[format], format === 'png' ? undefined : 0.92);
+    const { bytesToBlob, canvasToBlob } = await import('@/lib/files');
+    const blob = await canvasToBlob(element, MIME[format], format === 'png' ? undefined : 0.92);
+    const dpi = canvas?.dpi?.(values);
+    if (dpi === undefined || format === 'webp') return blob;
+    const { setDpi } = await import('@/engines/image-density');
+    return bytesToBlob(setDpi(new Uint8Array(await blob.arrayBuffer()), dpi).bytes, blob.type);
   }
 
   /** The plain way out while the result bar's code is still on its way. */
@@ -399,6 +418,7 @@ export function VisualShell<F extends Fields>({
           }
         >
           <FieldsForm fields={fields} values={values} onChange={set} layout="stack" />
+          {controls ? <div className="mt-4 empty:hidden">{controls(values, patch)}</div> : null}
         </Pane>
       </div>
 

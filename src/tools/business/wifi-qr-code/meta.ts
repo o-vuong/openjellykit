@@ -5,9 +5,9 @@ export default defineTool({
   category: 'business',
   title: 'Wi-Fi QR Code Generator',
   description:
-    'Turn a network name and password into a QR code that phones scan to join, with a printable card for guests.',
+    'Turn a network name and password into a QR code that phones scan to join, with a guest label printed at any size.',
   intro:
-    'Type the network name, choose the security type and enter the password, and this tool draws a QR code that the camera app on current iPhones and Android phones offers to join. Put it on a printable card with the network name (and, if you like, the password) for a café table, an office lobby or a holiday rental.\n\nThe password is checked against what the security type allows before anything is drawn, so a typo that no router would accept is caught here rather than by a guest. It is never put in the page address, and nothing is sent anywhere.',
+    'Type the network name, choose the security type and enter the password, and this tool draws a QR code that the camera app on current iPhones and Android phones offers to join. Put it on a printable label with the network name (and, if you like, the password) for a café table, an office lobby or a holiday rental, and set the label’s width and height in inches or millimetres.\n\nThe password is checked against what the security type allows before anything is drawn, so a typo that no router would accept is caught here rather than by a guest. It is never put in the page address, and nothing is sent anywhere.',
   keywords: [
     'wifi password qr',
     'guest wifi card',
@@ -17,6 +17,8 @@ export default defineTool({
     'wpa2',
     'wpa3',
     'printable wifi sign',
+    'label size',
+    'sticker',
     'share wifi',
   ],
   related: [
@@ -28,8 +30,8 @@ export default defineTool({
   howItWorks: [
     'The details are written in the WIFI: text format that phone cameras recognise, with semicolons, commas, colons, quotes and backslashes escaped so they cannot break the code.',
     'Choose WPA for WPA, WPA2 and WPA3 networks alike; phones work out the exact version when they connect.',
-    'The printable card is 1000 × 1400 pixels (4 × 5.6 inches at 250 dpi). Long names and passwords shrink, then wrap, to stay on the card.',
-    'Download the card or the bare code as PNG or JPEG, or the code as SVG for a sign maker.',
+    'Set the label’s width and height in inches or millimetres; typing one fills in the other. The layout follows the shape, and text too small to read is left out.',
+    'Save the label as a PDF page of exactly that size, or as PNG or JPEG with the print resolution recorded. The bare code also comes as SVG for a sign maker.',
   ],
   faq: [
     {
@@ -42,12 +44,16 @@ export default defineTool({
     },
     {
       q: 'Is my password stored or sent anywhere?',
-      a: 'No. It is used to draw the code in this page and is not saved, put in the address bar or sent to a server. Anyone who can see the printed code can join the network, which is the point; print the password on the card only if you are happy for it to be read.',
+      a: 'No. It is used to draw the code in this page and is not saved, put in the address bar or sent to a server. Anyone who can see the printed code can join the network, which is the point; print the password on the label only if you are happy for it to be read.',
+    },
+    {
+      q: 'How do I print the label at its exact size?',
+      a: 'Save the PDF and print it at 100%, which most print windows call Actual size; Fit to page would change it. On a label printer, choose the same label size in the printer settings.',
     },
     {
       q: 'What does the hidden network option do?',
       a: 'It tells the phone to look for a network that does not broadcast its name. Leave it off for ordinary networks: turning it on for a visible network can make some phones slower to connect.',
     },
   ],
-  produces: { kinds: ['image/png', 'image/jpeg', 'image/svg+xml'] },
+  produces: { kinds: ['image/png', 'image/jpeg', 'image/svg+xml', 'application/pdf'] },
 });

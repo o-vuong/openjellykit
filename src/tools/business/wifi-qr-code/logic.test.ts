@@ -1,14 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { decodeQrPixels, matrixToPixels } from '@/engines/qr-matrix';
-import {
-  CARD,
-  cardLayout,
-  escapeWifi,
-  fitText,
-  networkMatrix,
-  wifiPayload,
-  type Network,
-} from './logic';
+import { escapeWifi, fitText, networkMatrix, wifiPayload, type Network } from './logic';
 
 const home: Network = {
   ssid: 'HomeNet',
@@ -108,27 +100,6 @@ describe('networkMatrix', () => {
     };
     const { data, width, height } = matrixToPixels(networkMatrix(network, 'Q'));
     expect(await decodeQrPixels(data, width, height)).toBe(wifiPayload(network));
-  });
-});
-
-describe('cardLayout', () => {
-  it('centres the code and keeps it inside the card', () => {
-    const layout = cardLayout(29);
-    expect(layout.cell).toBe(24);
-    expect(layout.codeSide).toBe(696);
-    expect(layout.codeX).toBe(152);
-    expect(layout.codeX * 2 + layout.codeSide).toBe(CARD.width);
-    expect(layout.textTop).toBeLessThan(CARD.height - 250);
-  });
-
-  it('still fits the largest code that a 32-byte name and 63-character password make', () => {
-    const matrix = networkMatrix(
-      { ssid: '東'.repeat(10), security: 'WPA', password: '~'.repeat(63), hidden: true },
-      'H',
-    );
-    const layout = cardLayout(matrix.size);
-    expect(layout.codeSide).toBeLessThanOrEqual(CARD.codeSide);
-    expect(layout.cell).toBeGreaterThanOrEqual(1);
   });
 });
 
