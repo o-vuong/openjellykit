@@ -14,6 +14,7 @@ const PLACEHOLDER = {
   photo: { label: () => s.photoPlaceholder, ratio: '1' },
   logo: { label: () => s.logoPlaceholder, ratio: '3' },
   banner: { label: () => s.bannerPlaceholder, ratio: '4' },
+  signature: { label: () => s.signaturePlaceholder, ratio: '3' },
 } as const;
 
 function cssObject(style: SigStyle | undefined): CSSProperties {
@@ -30,6 +31,10 @@ function cssObject(style: SigStyle | undefined): CSSProperties {
 export function renderSignature(node: SigChild, still = false, key = 0): ReactNode {
   if (typeof node === 'string') return node;
   const style = cssObject(node.style);
+  if (node.tag === 'img' && node.attrs?.src?.startsWith('data:image/')) {
+    // A picture the person chose on this page: it is here already, so it is shown.
+    return createElement('img', { ...node.attrs, key, style });
+  }
   if (node.tag === 'img') {
     // Images are hosted elsewhere and this page loads nothing from other sites,
     // so the preview shows where the image will sit.

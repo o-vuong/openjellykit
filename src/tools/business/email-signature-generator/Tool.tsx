@@ -7,6 +7,8 @@ import { Button, Card, Notice, TextArea, toast } from '@/ui';
 import { copyFormatted } from './clipboard';
 import { demoAnswers } from './demo';
 import { MAX_IMPORT, readSignature } from './import';
+import type { Handwriting } from './handwriting';
+import { HandwritingSlot, useHandwriting } from './HandwritingSlot';
 import { buildSignature } from './logic';
 import type { Options } from './options';
 import { fields } from './options';
@@ -15,8 +17,8 @@ import { s } from './strings';
 import { TemplatePicker } from './TemplatePicker';
 import { toHtml } from './tree';
 
-function Footer({ values }: { values: Options }) {
-  const signature = buildSignature(values);
+function Footer({ values, ink }: { values: Options; ink: Handwriting | null }) {
+  const signature = buildSignature(values, ink);
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1.5">
@@ -111,17 +113,30 @@ export default function EmailSignatureGenerator() {
   const [imported, setImported] = useState<{ round: number; values: Partial<Options> } | null>(
     null,
   );
+  // Held here, so that filling in the form from a pasted signature keeps the picture.
+  const slot = useHandwriting();
   return (
     <div className="flex flex-col gap-4">
       <ImportPanel
         onImport={(values) => setImported((last) => ({ round: (last?.round ?? 0) + 1, values }))}
       />
-      <Shell key={imported?.round ?? 0} {...(imported ? { initialValues: imported.values } : {})} />
+      <Shell
+        key={imported?.round ?? 0}
+        slot={slot}
+        {...(imported ? { initialValues: imported.values } : {})}
+      />
     </div>
   );
 }
 
-function Shell({ initialValues }: { initialValues?: Partial<Options> }) {
+function Shell({
+  slot,
+  initialValues,
+}: {
+  slot: ReturnType<typeof useHandwriting>;
+  initialValues?: Partial<Options>;
+}) {
+  const ink = slot.picture;
   return (
     <VisualShell
       fields={fields}
@@ -130,15 +145,18 @@ function Shell({ initialValues }: { initialValues?: Partial<Options> }) {
       persist="none"
       demo={demoAnswers}
       header={(values, patch) => (
-        <TemplatePicker
-          value={values.layout}
-          accent={values.accent}
-          font={values.font}
-          onChange={(layout) => patch({ layout })}
-        />
+        <div className="flex min-w-0 flex-col gap-4">
+          <TemplatePicker
+            value={values.layout}
+            accent={values.accent}
+            font={values.font}
+            onChange={(layout) => patch({ layout })}
+          />
+          <HandwritingSlot slot={slot} values={values} patch={patch} />
+        </div>
       )}
       preview={(values) => {
-        const { root } = buildSignature(values);
+        const { root } = buildSignature(values, ink);
         const name = values.name.trim();
         return (
           // A signature is read on a white message body, so it is previewed on one.
@@ -153,13 +171,13 @@ function Shell({ initialValues }: { initialValues?: Partial<Options> }) {
         );
       }}
       code={(values) => {
-        const { root, plain } = buildSignature(values);
+        const { root, plain } = buildSignature(values, ink);
         return [
           { label: s.htmlCode, text: toHtml(root), filename: 'email-signature.html' },
           { label: s.plainText, text: plain, filename: 'email-signature.txt' },
         ];
       }}
-      footer={(values) => <Footer values={values} />}
+      footer={(values) => <Footer values={values} ink={ink} />}
     />
   );
 }

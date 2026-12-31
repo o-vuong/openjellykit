@@ -38,6 +38,8 @@ export type Content = {
   pictureSize: number;
   round: boolean;
   banner: SigNode | null;
+  /** A picture of the person's handwriting. It goes above every template, as on a letter. */
+  handwriting: SigNode | null;
 };
 
 const TEXT = '#1f2933';
@@ -633,6 +635,8 @@ export function arrange(layout: LayoutKey, content: Content): SigNode {
   const p = pieces(content);
   return stack(
     [
+      content.handwriting &&
+        box(content.handwriting, {}, layout === 'centered' ? { align: 'center' } : {}),
       box(TEMPLATES[layout](content)),
       content.banner && box(content.banner),
       content.note.length > 0

@@ -65,6 +65,14 @@ export const fields = {
     { min: 40, max: 240, step: 4, unit: s.px },
     { when: filled('logoUrl') },
   ),
+  // Set beside the picture itself (HandwritingSlot.tsx), not in the form.
+  signatureUrl: field.text(s.signatureUrl, '', { ...URL_FIELD, when: () => false }),
+  signatureWidth: field.slider(
+    s.handwritingWidth,
+    160,
+    { min: 80, max: 280, step: 4, unit: s.px },
+    { when: () => false },
+  ),
   linkedin: field.text(s.linkedin, s.sampleLinkedin, URL_FIELD),
   x: field.text(s.x, '', URL_FIELD),
   github: field.text(s.github, '', URL_FIELD),
