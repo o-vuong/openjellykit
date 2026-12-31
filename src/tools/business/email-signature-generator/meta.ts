@@ -5,15 +5,18 @@ export default defineTool({
   category: 'business',
   title: 'Email Signature Generator',
   description:
-    'Build an HTML email signature with your name, role, contact links, photo and social links, then copy it into Gmail, Outlook or Apple Mail.',
+    'Choose from 11 email signature templates, add your details, photo, logo and links, then copy the result into Gmail, Outlook or Apple Mail.',
   intro:
-    'Fill in the details you want under every message and watch the signature take shape. It is written as a simple table with inline styles, the form mail clients display most reliably, with tap-to-call phone numbers, a mailto link, your website and social profiles as small badges or plain text links.\n\nPress Copy signature and paste it into your mail app’s signature settings, or take the HTML code for a client that asks for it. A photo or logo is linked from the public https address where you host it: mail clients fetch images from there, and nothing is uploaded from here.',
+    'Pick a template, fill in your details and watch the signature take shape. The templates cover the common arrangements: a photo beside a divider, two columns, a logo on the right, a color header, a centered card, a single column and plain text. Each can carry a button, a banner and a closing note, and changing template keeps what you typed.\n\nPress Copy signature and paste it into your mail app’s signature settings, or take the HTML code for a client that asks for it. Photos, logos and banners are linked from the public https address where you host them, and nothing is uploaded from here.',
   keywords: [
     'html signature',
     'gmail signature',
     'outlook signature',
     'apple mail signature',
     'signature template',
+    'signature with logo',
+    'signature with photo',
+    'corporate signature',
     'edit html signature',
     'professional signature',
     'email footer',
@@ -26,7 +29,7 @@ export default defineTool({
     'business/invoice-generator',
   ],
   howItWorks: [
-    'Your details become a table with inline styles and web-safe fonts, with no style sheet and no classes, because Gmail and Outlook strip both.',
+    'Your details become tables with inline styles and web-safe fonts. Spacing sits in table cells and buttons are colored cells, because classic Outlook ignores padding on links and text.',
     'Phone numbers become tel: links and the email address a mailto: link. Website and profile addresses must be web addresses; anything else, such as a script link, is left out with a warning.',
     'Everything you type is escaped, so a name with < or & in it shows as written and cannot turn into code.',
     'If you already have a signature, paste its HTML or plain text and the form is filled in from it: name, role, phone numbers, email, website, social profiles, image address, accent color and font. Only text and addresses are read; none of the pasted code is run, loaded or reused.',
@@ -34,20 +37,24 @@ export default defineTool({
   ],
   faq: [
     {
+      q: 'Which template should I choose?',
+      a: 'If clients know you by face, use one with a photo, such as Photo and divider. For a company identity, use Corporate or Photo and logo. Single column suits narrow phone screens. Text only has no images to block, which suits internal mail and strict mail systems.',
+    },
+    {
       q: 'Can I edit a signature I already have?',
       a: 'Yes. Open “Already have a signature?”, paste its HTML code or its text, and press Fill in the form. The details are read into the controls and the signature is rebuilt in this tool’s layout, so the original design is not kept. Check each field afterwards, since a line the reader cannot place goes into the address.',
     },
     {
-      q: 'Why does my photo show as a grey box in the preview?',
-      a: 'This page loads nothing from other sites, so it shows where the image will sit instead. The copied signature points to your https address, and your mail app loads the picture from there. Use a small square image, around twice the size you set, so it stays sharp on high-resolution screens.',
-    },
-    {
-      q: 'Can I upload a photo instead of linking one?',
-      a: 'No. Images embedded in a signature are often stripped or shown as attachments, so mail clients expect a link to an image hosted on the web: your website, a company asset store or a profile picture address.',
+      q: 'Why do my images show as grey boxes, and can I upload them?',
+      a: 'This page loads nothing from other sites, so the preview shows where each image will sit. Uploading is not offered, because images embedded in a signature are often stripped or shown as attachments. Host the image on the web and paste its https address. Use one around twice the size you set, so it stays sharp, and a square one for the photo.',
     },
     {
       q: 'How do I add it to Gmail or Outlook?',
       a: 'Press Copy signature, open the signature settings in Gmail, Outlook or Apple Mail, click into the signature box and paste. If your mail app only accepts code, copy the HTML instead.',
+    },
+    {
+      q: 'Will it look the same in every mail app?',
+      a: 'The arrangement holds, but details differ. Classic Outlook for Windows draws square corners on photos, badges and buttons. Dark mode may change the colors, and some apps block images until the reader allows them. Send yourself a test message first.',
     },
     {
       q: 'Is anything I type stored or sent?',

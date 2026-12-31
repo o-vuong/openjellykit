@@ -1,18 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { defaultValues } from '@/lib/fields';
-import {
-  buildSignature,
-  displayUrl,
-  escapeHtml,
-  isEmail,
-  telHref,
-  textColorOn,
-  toHtml,
-  toPlainText,
-  webUrl,
-} from './logic';
+import { buildSignature, displayUrl, isEmail, telHref, textColorOn, webUrl } from './logic';
 import { fields, type Options } from './options';
 import { s } from './strings';
+import { escapeHtml, toHtml } from './tree';
 
 const defaults = defaultValues(fields) as Options;
 const blank: Options = {
@@ -108,7 +99,7 @@ describe('buildSignature', () => {
   it('keeps Unicode names and emoji', () => {
     const signature = buildSignature({ ...blank, name: 'Zoë 李 🚀' });
     expect(toHtml(signature.root)).toContain('Zoë 李 🚀');
-    expect(toPlainText(signature.root)).toBe('Zoë 李 🚀');
+    expect(signature.plain).toBe('Zoë 李 🚀');
   });
 
   it('leaves out links that are not web addresses, with a warning', () => {
@@ -193,9 +184,9 @@ describe('buildSignature', () => {
   });
 });
 
-describe('toPlainText', () => {
+describe('plain text', () => {
   it('writes one item per line with social links spelled out', () => {
-    expect(toPlainText(buildSignature(defaults).root)).toBe(
+    expect(buildSignature(defaults).plain).toBe(
       [
         'Jordan Okafor',
         'Head of Partnerships | Harbourline Logistics',

@@ -2,8 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { defaultValues } from '@/lib/fields';
 import { MAX_IMPORT, readSignature } from './import';
-import { buildSignature, toHtml, toPlainText } from './logic';
+import { buildSignature } from './logic';
 import { fields, type Options } from './options';
+import { toHtml } from './tree';
 
 const defaults: Options = defaultValues(fields);
 const full: Options = {
@@ -54,7 +55,7 @@ describe('readSignature', () => {
     expect(found).toBe(12);
     // Rebuilding from what was read gives the same signature.
     const again = { ...defaults, ...values };
-    expect(toPlainText(buildSignature(again).root)).toBe(toPlainText(buildSignature(full).root));
+    expect(buildSignature(again).plain).toBe(buildSignature(full).plain);
   });
 
   it('reads the tool’s side layout, round image and text links', () => {

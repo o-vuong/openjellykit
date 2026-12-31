@@ -26,6 +26,9 @@ import * as demandOptions from '@/tools/business/demand-letter-generator/options
 import * as earningsDemo from '@/tools/business/earnings-statement-generator/demo';
 import * as earningsLogic from '@/tools/business/earnings-statement-generator/logic';
 import * as earningsOptions from '@/tools/business/earnings-statement-generator/options';
+import * as signature from '@/tools/business/email-signature-generator/demo';
+import * as signatureLogic from '@/tools/business/email-signature-generator/logic';
+import * as signatureOptions from '@/tools/business/email-signature-generator/options';
 import * as employment from '@/tools/business/employment-agreement-generator/demo';
 import * as employmentLogic from '@/tools/business/employment-agreement-generator/logic';
 import * as employmentOptions from '@/tools/business/employment-agreement-generator/options';
@@ -110,6 +113,12 @@ const GENERATORS: Generator[] = [
   },
   { name: 'cookie policy', ...pair(cookie, cookieOptions, policy(cookieLogic.buildPolicy)) },
   { name: 'demand letter', ...pair(demand, demandOptions, demandLogic.buildAgreement) },
+  {
+    name: 'email signature',
+    // Hosted pictures and most networks are left out: there is nothing made-up to point them at.
+    blank: ['photoUrl', 'logoUrl', 'bannerUrl', 'github', 'instagram', 'facebook', 'youtube'],
+    ...pair(signature, signatureOptions, signatureLogic.buildSignature),
+  },
   {
     name: 'employment agreement',
     blank: ['endDate'],

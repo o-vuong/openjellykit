@@ -1,44 +1,34 @@
 import { code } from '@/lib/strings';
+import { LAYOUT_SLOTS } from './layouts';
 import type { Options } from './options';
 import { s } from './strings';
+import { arrange, type Contact, type Content, type Social } from './templates';
+import { toHtml, type SigNode } from './tree';
 
-/**
- * A signature is built once as a small tree of elements with inline styles,
- * then written out two ways: as HTML for mail clients (`toHtml`) and as React
- * elements for the preview (in Tool.tsx). Both read the same tree, so the
- * preview cannot drift from what is copied.
- */
-export type SigTag = 'table' | 'tbody' | 'tr' | 'td' | 'a' | 'span' | 'img' | 'br' | 'div';
-export type SigNode = {
-  tag: SigTag;
-  style?: Readonly<Record<string, string>>;
-  attrs?: Readonly<Record<string, string>>;
-  children?: readonly (SigNode | string)[];
-};
-
-export type Signature = {
-  root: SigNode;
-  warnings: string[];
-  /** The image address used, if any: the preview shows a placeholder for it. */
-  photo: string | null;
-};
-
-const TEXT_COLOR = '#1f2933';
-const MUTED_COLOR = '#52606d';
+/** The longest signature Gmail saves, counting its code (support.google.com/mail/answer/8395). */
+export const GMAIL_LIMIT = 10_000;
+/** The banner's width: it fits a phone and stays under what mail apps advise. */
+const BANNER_WIDTH = 420;
 
 const FONTS = {
   sans: code`Arial, Helvetica, sans-serif`,
   serif: code`Georgia, 'Times New Roman', serif`,
+  verdana: code`Verdana, Geneva, sans-serif`,
+  trebuchet: code`'Trebuchet MS', Tahoma, sans-serif`,
 } as const;
 
-export function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
+export type Signature = {
+  root: SigNode;
+  /** The same details as plain text, for mail apps that send text only. */
+  plain: string;
+  warnings: string[];
+  /** Things worth knowing that are not mistakes. */
+  notes: string[];
+  /** The photo address used, if any. */
+  photo: string | null;
+  /** Whether any hosted picture is used: the preview shows placeholders for them. */
+  pictures: boolean;
+};
 
 /** A web address the person typed, as an http(s) URL, or null if it is not one. */
 export function webUrl(value: string, requireHttps = false): string | null {
@@ -103,262 +93,194 @@ const NETWORKS: readonly { key: Network; label: () => string; badge: string }[] 
   { key: 'youtube', label: () => s.networkYoutube, badge: code`YT` },
 ];
 
-const text = (content: string, style: Record<string, string>): SigNode => ({
-  tag: 'span',
-  style,
-  children: [content],
-});
+const HONORIFIC = /^(?:dr|mr|mrs|ms|mx|prof|rev|sir|dame)\.?$/iu;
 
-const link = (href: string, content: string, style: Record<string, string>): SigNode => ({
-  tag: 'a',
-  attrs: { href },
-  style: { ...style, 'text-decoration': 'none' },
-  children: [content],
-});
+/** The first letters of the first and last names: "Dr. Ana María Ruiz, PhD" gives "AR". */
+export function initialsOf(name: string): string {
+  const words = (name.split(',')[0] ?? '')
+    .trim()
+    .split(/\s+/u)
+    .filter((word) => /^\p{L}/u.test(word) && !HONORIFIC.test(word));
+  const first = words[0];
+  const last = words.length > 1 ? words[words.length - 1] : undefined;
+  return [first, last]
+    .map((word) => /^\p{L}\p{M}*/u.exec(word ?? '')?.[0] ?? '')
+    .join('')
+    .toLocaleUpperCase();
+}
 
 export function buildSignature(options: Options): Signature {
   const warnings: string[] = [];
+  const notes: string[] = [];
   const accent = safeColor(options.accent);
-  const font = FONTS[options.font];
-  const base = { 'font-family': font, color: TEXT_COLOR };
-  const lines: SigNode[] = [];
-  const push = (node: SigNode) => {
-    if (lines.length > 0) lines.push({ tag: 'br' });
-    lines.push(node);
-  };
+  const slot = LAYOUT_SLOTS[options.layout];
 
   const name = options.name.trim();
+  const company = options.company.trim();
   if (name === '') warnings.push(s.emptyWarning);
-  else push(text(name, { ...base, 'font-size': '16px', 'font-weight': 'bold' }));
 
-  const role = [options.jobTitle.trim(), options.company.trim()].filter(Boolean);
-  if (role.length > 0) {
-    const roleNodes: (SigNode | string)[] = [];
-    const title = options.jobTitle.trim();
-    const company = options.company.trim();
-    if (title) roleNodes.push(text(title, { ...base, color: MUTED_COLOR }));
-    if (title && company) roleNodes.push(text(code` | `, { ...base, color: MUTED_COLOR }));
-    if (company) roleNodes.push(text(company, { ...base, color: accent, 'font-weight': 'bold' }));
-    push({ tag: 'span', style: { ...base, 'font-size': '13px' }, children: roleNodes });
-  }
-
-  const small = { ...base, 'font-size': '13px' };
-  const label = (letter: string) =>
-    text(code`${letter} `, { ...small, color: accent, 'font-weight': 'bold' });
-
-  const contact = (letter: string, value: string, href: string | null) => {
-    const shown = href ? link(href, value, { ...small, color: TEXT_COLOR }) : text(value, small);
-    push({ tag: 'span', style: small, children: [label(letter), shown] });
-  };
-
+  const contacts: Contact[] = [];
   const phone = options.phone.trim();
-  if (phone) contact(s.phoneLabel, phone, telHref(phone));
+  if (phone)
+    contacts.push({ letter: s.phoneLabel, word: s.phone, value: phone, href: telHref(phone) });
   const mobile = options.mobile.trim();
-  if (mobile) contact(s.mobileLabel, mobile, telHref(mobile));
+  if (mobile)
+    contacts.push({ letter: s.mobileLabel, word: s.mobile, value: mobile, href: telHref(mobile) });
   const email = options.email.trim();
   if (email) {
     const valid = isEmail(email);
     if (!valid) warnings.push(s.badEmail(email));
-    contact(s.emailLabel, email, valid ? code`mailto:${email}` : null);
-  }
-  const websiteText = options.website.trim();
-  if (websiteText) {
-    const href = webUrl(websiteText);
-    if (href) contact(s.websiteLabel, displayUrl(href), href);
-    else warnings.push(s.badLink(s.website, websiteText));
-  }
-  const address = options.address.trim();
-  if (address) push(text(address, { ...small, color: MUTED_COLOR }));
-
-  const socials: SigNode[] = [];
-  for (const network of NETWORKS) {
-    const value = options[network.key].trim();
-    if (!value) continue;
-    const href = webUrl(value);
-    if (!href) {
-      warnings.push(s.badLink(network.label(), value));
-      continue;
-    }
-    if (options.socialStyle === 'badges') {
-      socials.push({
-        tag: 'a',
-        attrs: { href, title: network.label() },
-        style: {
-          display: 'inline-block',
-          'min-width': '14px',
-          padding: '3px 5px',
-          'margin-right': '4px',
-          'border-radius': '4px',
-          'background-color': accent,
-          color: textColorOn(accent),
-          'font-family': FONTS.sans,
-          'font-size': '11px',
-          'font-weight': 'bold',
-          'line-height': '14px',
-          'text-align': 'center',
-          'text-decoration': 'none',
-        },
-        children: [network.badge],
-      });
-    } else {
-      if (socials.length > 0) socials.push(text(code` · `, { ...small, color: MUTED_COLOR }));
-      socials.push({
-        ...link(href, network.label(), { ...small, color: accent }),
-        attrs: { href, title: network.label() },
-      });
-    }
-  }
-  if (socials.length > 0) {
-    if (lines.length > 0) lines.push({ tag: 'br' });
-    lines.push({
-      tag: 'div',
-      style: { ...small, 'padding-top': '8px' },
-      children: socials,
+    contacts.push({
+      letter: s.emailLabel,
+      word: s.email,
+      value: email,
+      href: valid ? code`mailto:${email}` : null,
     });
   }
-
-  let photo: string | null = null;
-  const photoText = options.photoUrl.trim();
-  if (photoText) {
-    photo = webUrl(photoText, true);
-    if (!photo) warnings.push(s.badPhotoUrl(photoText));
-  }
-
-  const details: SigNode = {
-    tag: 'td',
-    style: {
-      ...base,
-      'font-size': '13px',
-      'line-height': '20px',
-      'vertical-align': 'top',
-      ...(photo && options.layout === 'side'
-        ? { 'border-left': code`2px solid ${accent}`, 'padding-left': '14px' }
-        : {}),
-    },
-    children: lines,
+  /** A web address, or null with a warning when what was typed is not one. */
+  const address = (label: string, value: string): string | null => {
+    if (value.trim() === '') return null;
+    const href = webUrl(value);
+    if (!href) warnings.push(s.badLink(label, value.trim()));
+    return href;
+  };
+  const picture = (value: string): string | null => {
+    if (value.trim() === '') return null;
+    const src = webUrl(value, true);
+    if (!src) warnings.push(s.badPhotoUrl(value.trim()));
+    return src;
   };
 
-  const size = String(Math.round(Math.min(160, Math.max(40, options.photoSize))));
-  const image: SigNode | null = photo
+  const website = address(s.website, options.website);
+  if (website) {
+    contacts.push({
+      letter: s.websiteLabel,
+      word: s.website,
+      value: displayUrl(website),
+      href: website,
+    });
+  }
+  const socials: Social[] = [];
+  for (const network of NETWORKS) {
+    const href = address(network.label(), options[network.key]);
+    if (href) socials.push({ label: network.label(), badge: network.badge, href });
+  }
+
+  const buttonText = options.buttonText.trim();
+  const buttonHref = buttonText ? address(s.buttonUrl, options.buttonUrl) : null;
+  const button = buttonHref ? { text: buttonText, href: buttonHref } : null;
+  if (buttonText && options.buttonUrl.trim() === '') warnings.push(s.buttonNeedsUrl);
+
+  const photo = picture(options.photoUrl);
+  const logo = picture(options.logoUrl);
+  const size = Math.round(Math.min(160, Math.max(40, options.photoSize)));
+  const round = options.photoShape === 'circle';
+  const photoNode: SigNode | null = photo
     ? {
         tag: 'img',
-        attrs: { src: photo, alt: name || options.company.trim(), width: size, height: size },
+        picture: 'photo',
+        attrs: { src: photo, alt: name || company, width: String(size), height: String(size) },
         style: {
           display: 'block',
           width: `${size}px`,
           height: `${size}px`,
           border: '0',
-          'border-radius': options.photoShape === 'circle' ? '50%' : '6px',
+          'border-radius': round ? '50%' : '6px',
+        },
+      }
+    : null;
+  const logoWidth = Math.round(Math.min(240, Math.max(40, options.logoWidth)));
+  const logoNode: SigNode | null = logo
+    ? {
+        tag: 'img',
+        picture: 'logo',
+        attrs: { src: logo, alt: company || name, width: String(logoWidth) },
+        style: { display: 'block', width: `${logoWidth}px`, height: 'auto', border: '0' },
+      }
+    : null;
+
+  // A picture goes to its own place in the template, or else to the free place of the other kind.
+  let inPhoto = slot.photo ? photoNode : null;
+  let inLogo = slot.photo || slot.logo ? logoNode : null;
+  if (slot.photo && !slot.logo && !inPhoto) {
+    inPhoto = logoNode;
+    inLogo = null;
+  }
+  if (slot.logo && !slot.photo && !inLogo) inLogo = photoNode;
+  if (photoNode && inPhoto !== photoNode && inLogo !== photoNode) notes.push(s.photoUnused);
+  if (logoNode && inPhoto !== logoNode && inLogo !== logoNode) notes.push(s.logoUnused);
+
+  const banner = picture(options.bannerUrl);
+  const bannerLink = banner ? address(s.bannerLink, options.bannerLink) : null;
+  const bannerImage: SigNode | null = banner
+    ? {
+        tag: 'img',
+        picture: 'banner',
+        attrs: { src: banner, alt: options.bannerAlt.trim(), width: String(BANNER_WIDTH) },
+        style: {
+          display: 'block',
+          width: `${BANNER_WIDTH}px`,
+          'max-width': '100%',
+          height: 'auto',
+          border: '0',
         },
       }
     : null;
 
-  const rows: SigNode[] = [];
-  if (image && options.layout === 'side') {
-    rows.push({
-      tag: 'tr',
-      children: [
-        {
-          tag: 'td',
-          style: { 'vertical-align': 'top', 'padding-right': '14px' },
-          children: [image],
-        },
-        details,
-      ],
-    });
-  } else {
-    if (image)
-      rows.push({
-        tag: 'tr',
-        children: [{ tag: 'td', style: { 'padding-bottom': '10px' }, children: [image] }],
-      });
-    rows.push({ tag: 'tr', children: [details] });
-  }
+  const content: Content = {
+    accent,
+    onAccent: textColorOn(accent),
+    font: FONTS[options.font],
+    name,
+    jobTitle: options.jobTitle.trim(),
+    company,
+    detail: options.detail.trim(),
+    contacts,
+    address: options.address.trim(),
+    socials,
+    socialStyle: options.socialStyle,
+    button,
+    note: options.disclaimer.trim() === '' ? [] : options.disclaimer.trim().split(/\r\n|\r|\n/u),
+    photo: inPhoto,
+    logo: inLogo,
+    initials: options.monogram ? initialsOf(name || company) : '',
+    pictureSize: size,
+    round,
+    banner:
+      bannerImage && bannerLink
+        ? { tag: 'a', attrs: { href: bannerLink }, children: [bannerImage] }
+        : bannerImage,
+  };
 
-  const disclaimer = options.disclaimer.trim();
-  if (disclaimer) {
-    const parts: (SigNode | string)[] = [];
-    disclaimer.split(/\r\n|\r|\n/u).forEach((line, index) => {
-      if (index > 0) parts.push({ tag: 'br' });
-      parts.push(line);
-    });
-    rows.push({
-      tag: 'tr',
-      children: [
-        {
-          tag: 'td',
-          attrs: image && options.layout === 'side' ? { colspan: '2' } : {},
-          style: {
-            ...base,
-            color: MUTED_COLOR,
-            'font-size': '11px',
-            'line-height': '16px',
-            'padding-top': '12px',
-          },
-          children: parts,
-        },
-      ],
-    });
-  }
-
+  const root = arrange(options.layout, content);
+  const length = toHtml(root).length;
+  if (length > GMAIL_LIMIT) warnings.push(s.tooLong(length, GMAIL_LIMIT));
   return {
-    root: {
-      tag: 'table',
-      attrs: { cellpadding: '0', cellspacing: '0', border: '0', role: 'presentation' },
-      style: { 'border-collapse': 'collapse', ...base },
-      children: [{ tag: 'tbody', children: rows }],
-    },
+    root,
+    plain: plainText(content),
     warnings,
+    notes,
     photo,
+    pictures: Boolean(inPhoto || inLogo || banner),
   };
 }
 
-function styleText(style: Readonly<Record<string, string>>): string {
-  return Object.entries(style)
-    .map(([property, value]) => `${property}:${value}`)
-    .join(';');
-}
-
-/** The signature as an HTML fragment with inline styles, every value escaped. */
-export function toHtml(node: SigNode | string): string {
-  if (typeof node === 'string') return escapeHtml(node);
-  const attributes = Object.entries(node.attrs ?? {}).map(
-    ([key, value]) => code` ${key}="${escapeHtml(value)}"`,
-  );
-  if (node.style && Object.keys(node.style).length > 0)
-    attributes.push(code` style="${escapeHtml(styleText(node.style))}"`);
-  const open = `<${node.tag}${attributes.join('')}>`;
-  if (node.tag === 'br' || node.tag === 'img') return open;
-  return `${open}${(node.children ?? []).map(toHtml).join('')}</${node.tag}>`;
-}
-
-/** A plain-text version for mail clients that send text only. */
-export function toPlainText(node: SigNode | string): string {
-  const out: string[] = [];
-  const walk = (current: SigNode | string) => {
-    if (typeof current === 'string') {
-      out.push(current);
-      return;
-    }
-    if (current.tag === 'br') {
-      out.push('\n');
-      return;
-    }
-    if (current.tag === 'tr' && out.length > 0) out.push('\n');
-    if (current.tag === 'div' && out.length > 0) out.push('\n');
-    const isBadge = current.tag === 'a' && current.attrs?.title !== undefined;
-    if (isBadge) {
-      out.push(code`${current.attrs?.title ?? ''}: ${current.attrs?.href ?? ''}  `);
-      return;
-    }
-    (current.children ?? []).forEach(walk);
-  };
-  walk(node);
-  return out
-    .join('')
-    .split('\n')
-    .map((line) => line.trimEnd())
-    .join('\n')
-    .replace(/\n{3,}/gu, '\n\n')
-    .trim();
+/** The details one to a line, in the order the templates show them. */
+function plainText(content: Content): string {
+  const blocks = [
+    [
+      content.name,
+      [content.jobTitle, content.company].filter(Boolean).join(' | '),
+      content.detail,
+      ...content.contacts.map((contact) => code`${contact.letter} ${contact.value}`),
+      content.address,
+    ],
+    content.socials.map((social) => code`${social.label}: ${social.href}`),
+    content.button ? [code`${content.button.text}: ${content.button.href}`] : [],
+    content.note.map((line) => line.trimEnd()),
+  ];
+  return blocks
+    .map((block, index) => (index < 3 ? block.filter(Boolean) : block).join('\n'))
+    .filter(Boolean)
+    .join('\n\n');
 }
