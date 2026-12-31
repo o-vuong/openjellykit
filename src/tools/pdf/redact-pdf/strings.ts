@@ -7,7 +7,7 @@ export const s = defineStrings('pdf/redact-pdf', {
   dropHint: 'or choose a file. It is opened in this tab and never uploaded.',
   emptyTitle: 'Redact a PDF without uploading it',
   emptyText:
-    'Draw boxes over what must go, or search for it. Each redacted page is saved as a picture, so the text under a box is removed, not covered.',
+    'Draw boxes over what must go, or have names, dates, numbers and other personal details found and marked. Each redacted page is saved as a picture, so the text under a box is removed, not covered.',
   opening: 'Opening the PDF…',
   loadingEditor: 'Loading the redaction desk…',
   protectedNote:
@@ -41,9 +41,18 @@ export const s = defineStrings('pdf/redact-pdf', {
   searchTitle: 'Find and mark',
   lookFor: 'Look for',
   kindText: 'Text I type',
+  kindPersonal: 'Personal details (PII)',
+  kindHealth: 'Health record identifiers (HIPAA list)',
   kindEmail: 'Email addresses',
   kindSsn: 'US Social Security numbers',
   kindNumber: 'Long numbers (8 digits or more)',
+  personalHelp:
+    'Names, addresses, birth dates, phone numbers, emails, and ID, account and card numbers.',
+  healthHelp:
+    'Looks for the 18 kinds of identifier in the HIPAA Safe Harbor list, all dates included. Faces, fingerprints, signatures and handwriting must be boxed by hand.',
+  readPictures: 'Also read pictures on every page',
+  readPicturesHelp:
+    'Slower. Scanned pages without text are always read; turn this on when a page mixes text with pictures of text.',
   query: 'Text to find',
   queryPlaceholder: 'A name, a number, a phrase',
   scope: 'In',
@@ -51,6 +60,22 @@ export const s = defineStrings('pdf/redact-pdf', {
   scopeDocument: 'Whole document',
   matchCase: 'Match upper and lower case',
   markMatches: 'Mark matches',
+  loadingReader: 'Loading the text reader…',
+  readingScan: (page: number, pages: number) => `Reading the picture on page ${page} of ${pages}…`,
+  lookingFor: 'Looking for personal details…',
+  stopSearch: 'Stop searching',
+  detailsMarked: (added: number, pages: number) =>
+    `${pluralize(added, 'box', 'boxes')} placed on ${pluralize(pages, 'page')}. Read every page before saving: names and unusual details can be missed, and boxes can fall short.`,
+  detailsAlready: 'Everything found is marked already. Read every page before saving.',
+  noDetails: 'Nothing was found. That does not mean nothing is there: read every page.',
+  notReadable: (list: string, count: number) =>
+    `Little or no text could be read on ${count === 1 ? 'page' : 'pages'} ${list}. Check ${count === 1 ? 'it' : 'them'} by eye.`,
+  leftovers: (list: string) => `Not marked, worth a look: ${list}.`,
+  healthReview:
+    'This does not make the file de-identified under HIPAA. A person has to check it and box what is left.',
+  mostBoxes: (most: number) =>
+    `The limit of ${formatNumber(most, 0)} boxes was reached, so some of what was found is not marked. Split the PDF and redact the parts.`,
+  listJoin: ', ',
   searching: (page: number, pages: number) => `Reading page ${page} of ${pages}…`,
   matchesMarked: (added: number, pages: number) =>
     `${pluralize(added, 'match', 'matches')} marked on ${pluralize(pages, 'page')}. Check each box before saving.`,
@@ -60,7 +85,7 @@ export const s = defineStrings('pdf/redact-pdf', {
   noMatchesScanned:
     'No matches found. Scanned pages hold pictures, not text: draw boxes on them by hand.',
   searchNote:
-    'Search reads the text the PDF stores. A box is placed from each match’s position, so check that it covers the whole word, and widen it where it does not.',
+    'Search reads the text the PDF stores; the searches for personal details read scanned pages as well. A box is placed from each match’s position, so check that it covers the whole word, and widen it where it does not.',
   truncated: (most: number) => `Only the first ${most} matches were marked.`,
 
   // Options.

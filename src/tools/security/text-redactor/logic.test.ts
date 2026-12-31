@@ -1,193 +1,29 @@
 import { describe, expect, it } from 'vitest';
+import { HEALTH_KINDS, type Kind } from '@/engines/personal-details';
 import { ToolError } from '@/lib/errors';
+import { defaultValues, isVisible } from '@/lib/fields';
 import { GROWTH_TIMEOUT, measureGrowth } from '@/lib/growth';
-import {
-  describeCounts,
-  findAll,
-  findCards,
-  findEmails,
-  findIps,
-  findPhones,
-  isIpv6,
-  luhnValid,
-  parseTerms,
-  redact,
-  redactForDisplay,
-} from './logic';
-import type { Options } from './options';
+import { CHOICES, kindsFor, listCounts, parseTerms, redact, redactForDisplay } from './logic';
+import { fields, type Options } from './options';
 import { s } from './strings';
 
+const PERSONAL: Options = defaultValues(fields);
+const HEALTH: Options = { ...PERSONAL, look: 'health' };
+/** Only the four kinds whose shape alone gives them away. */
 const ALL: Options = {
+  ...PERSONAL,
+  look: 'custom',
+  ...(Object.fromEntries(Object.keys(CHOICES).map((key) => [key, false])) as Record<
+    keyof typeof CHOICES,
+    boolean
+  >),
   emails: true,
   phones: true,
   cards: true,
   ips: true,
-  mask: 'label',
-  terms: '',
 };
-
-const texts = (text: string, list: { start: number; end: number }[]) =>
-  list.map((m) => text.slice(m.start, m.end));
-
-describe('luhnValid', () => {
-  it('accepts published test card numbers', () => {
-    expect(luhnValid('4111111111111111')).toBe(true);
-    expect(luhnValid('5555 5555 5555 4444')).toBe(true);
-    expect(luhnValid('378282246310005')).toBe(true);
-    expect(luhnValid('79927398713')).toBe(true);
-  });
-  it('rejects a wrong check digit and empty input', () => {
-    expect(luhnValid('4111111111111112')).toBe(false);
-    expect(luhnValid('79927398710')).toBe(false);
-    expect(luhnValid('')).toBe(false);
-  });
-});
-
-describe('findEmails', () => {
-  it('finds ordinary addresses and trims sentence punctuation', () => {
-    const text = 'Write to a.b+tag@mail.example.co.uk. Or x_y@example.org!';
-    expect(texts(text, findEmails(text))).toEqual([
-      'a.b+tag@mail.example.co.uk',
-      'x_y@example.org',
-    ]);
-  });
-  it('skips things that are not addresses', () => {
-    const text = '@handle, user@localhost, a@b.c, me@-bad.com, @@, name@ example.com';
-    expect(findEmails(text)).toEqual([]);
-  });
-  it('finds addresses with accented or non-Latin letters', () => {
-    const text = 'From josé@exämple.com, ü@x.de and 用户@例子.中国.';
-    expect(texts(text, findEmails(text))).toEqual(['josé@exämple.com', 'ü@x.de', '用户@例子.中国']);
-  });
-  it(
-    'takes time in proportion to a long run without an @',
-    () => {
-      expect(findEmails('a'.repeat(2_000_000))).toEqual([]);
-      const growth = measureGrowth((size) => 'a'.repeat(size), findEmails, {
-        start: 10_000,
-        max: 1_000_000,
-      });
-      expect(growth.ok, growth.detail).toBe(true);
-    },
-    GROWTH_TIMEOUT,
-  );
-  it(
-    'takes time in proportion to the text with many @ signs',
-    () => {
-      expect(findEmails(`${'a'.repeat(60)}@`.repeat(1_000))).toEqual([]);
-      const growth = measureGrowth((size) => `${'a'.repeat(60)}@`.repeat(size), findEmails, {
-        start: 100,
-        max: 30_000,
-      });
-      expect(growth.ok, growth.detail).toBe(true);
-    },
-    GROWTH_TIMEOUT,
-  );
-});
-
-describe('findCards', () => {
-  it('finds grouped and plain card numbers that pass Luhn', () => {
-    const text = 'Visa 4111 1111 1111 1111, MC 5555-5555-5555-4444, Amex 378282246310005.';
-    expect(texts(text, findCards(text))).toEqual([
-      '4111 1111 1111 1111',
-      '5555-5555-5555-4444',
-      '378282246310005',
-    ]);
-  });
-  it('ignores digit runs that fail Luhn, mix separators or touch letters', () => {
-    expect(findCards('Order 4111111111111112')).toEqual([]);
-    expect(findCards('4111 1111-1111 1111')).toEqual([]);
-    expect(findCards('id4111111111111111')).toEqual([]);
-    expect(findCards('123456789012')).toEqual([]);
-  });
-});
-
-describe('isIpv6', () => {
-  it('accepts full, shortened and IPv4-mapped forms', () => {
-    expect(isIpv6('2001:0db8:85a3:0000:0000:8a2e:0370:7334')).toBe(true);
-    expect(isIpv6('2001:db8::1')).toBe(true);
-    expect(isIpv6('::1')).toBe(true);
-    expect(isIpv6('::ffff:192.0.2.1')).toBe(true);
-    expect(isIpv6('fe80::')).toBe(true);
-  });
-  it('rejects times, too many groups and double ::', () => {
-    expect(isIpv6('12:30:45')).toBe(false);
-    expect(isIpv6('1:2:3:4:5:6:7:8:9')).toBe(false);
-    expect(isIpv6('1::2::3')).toBe(false);
-    expect(isIpv6('12345::1')).toBe(false);
-    expect(isIpv6('::ffff:999.0.2.1')).toBe(false);
-    expect(isIpv6('1:2:3:4:5:6:7::8')).toBe(false);
-  });
-});
-
-describe('findIps', () => {
-  it('finds IPv4 and IPv6 addresses', () => {
-    const text = 'From 203.0.113.42, then 2001:db8::8a2e:370:7334. Loopback ::1 and 10.0.0.1.';
-    expect(texts(text, findIps(text))).toEqual([
-      '2001:db8::8a2e:370:7334',
-      '::1',
-      '203.0.113.42',
-      '10.0.0.1',
-    ]);
-  });
-  it('rejects octets over 255 and longer dotted numbers', () => {
-    expect(findIps('256.1.1.1 and 1.2.3.4.5 and v1.2.3.4')).toEqual([]);
-  });
-  it('takes an IPv4-mapped IPv6 address as one match', () => {
-    const text = 'peer ::ffff:192.0.2.1 left';
-    expect(texts(text, findAll(text, ALL))).toEqual(['::ffff:192.0.2.1']);
-  });
-  it(
-    'takes time in proportion to a long hex run',
-    () => {
-      expect(findIps('ab'.repeat(100_000))).toEqual([]);
-      const growth = measureGrowth((size) => 'ab'.repeat(size), findIps, {
-        start: 5_000,
-        max: 1_000_000,
-      });
-      expect(growth.ok, growth.detail).toBe(true);
-    },
-    GROWTH_TIMEOUT,
-  );
-});
-
-describe('long digit runs', () => {
-  it(
-    'are scanned for phones and cards in time that grows with their length',
-    () => {
-      const text = '7'.repeat(1_000_000);
-      expect(findPhones(text)).toEqual([]);
-      expect(findCards(text)).toEqual([]);
-      for (const find of [findPhones, findCards]) {
-        const growth = measureGrowth((size) => '7'.repeat(size), find, {
-          start: 10_000,
-          max: 1_000_000,
-        });
-        expect(growth.ok, `${find.name}: ${growth.detail}`).toBe(true);
-      }
-    },
-    GROWTH_TIMEOUT,
-  );
-});
-
-describe('findPhones', () => {
-  it('finds formatted numbers in several national styles', () => {
-    const text =
-      'US +1 (415) 555-0132; UK +44 20 7946 0958; FR 01.23.45.67.89; DE 030 1234567; plain 4155550132.';
-    expect(texts(text, findPhones(text))).toEqual([
-      '+1 (415) 555-0132',
-      '+44 20 7946 0958',
-      '01.23.45.67.89',
-      '030 1234567',
-      '4155550132',
-    ]);
-  });
-  it('leaves dates, prices, short numbers and long IDs alone', () => {
-    expect(findPhones('2024-05-01, 01/05/2024, 3.14159, 58213, 1234567, 1234567890123456')).toEqual(
-      [],
-    );
-  });
-});
+const some = (counts: Record<Kind, number>) =>
+  Object.fromEntries(Object.entries(counts).filter(([, n]) => n > 0));
 
 describe('parseTerms', () => {
   it('trims, drops blanks and duplicates, and puts longer terms first', () => {
@@ -211,7 +47,7 @@ describe('redact', () => {
       ALL,
     );
     expect(output).toBe('Mail [EMAIL], call [PHONE], card [CARD], ip [IP].');
-    expect(counts).toEqual({ email: 1, phone: 1, card: 1, ip: 1, term: 0 });
+    expect(some(counts)).toEqual({ email: 1, phone: 1, card: 1, ip: 1 });
   });
 
   it('honours each toggle', () => {
@@ -262,7 +98,7 @@ describe('redact', () => {
   it('joins overlapping matches so nothing is left showing', () => {
     const { output, counts } = redact('ann@example.com', { ...ALL, terms: 'example' });
     expect(output).toBe('[REDACTED]');
-    expect(counts).toEqual({ email: 0, phone: 0, card: 0, ip: 0, term: 1 });
+    expect(some(counts)).toEqual({ term: 1 });
     expect(redact('Mail priya.n@example.com', { ...ALL, terms: 'Priya' }).output).toBe(
       'Mail [REDACTED]',
     );
@@ -281,7 +117,7 @@ describe('redact', () => {
     () => {
       const line = 'User ann@example.com from 10.0.0.1 paid with 4111111111111111.\n';
       const { counts } = redact(line.repeat(40_000), ALL);
-      expect(counts).toEqual({ email: 40_000, phone: 0, card: 40_000, ip: 40_000, term: 0 });
+      expect(some(counts)).toEqual({ email: 40_000, card: 40_000, ip: 40_000 });
       const growth = measureGrowth(
         (size) => line.repeat(size),
         (text) => redact(text, ALL),
@@ -293,22 +129,78 @@ describe('redact', () => {
   );
 
   it('redacts the sample completely', () => {
-    const { output, counts } = redact(s.sample, { ...ALL, terms: 'Priya Natarajan\nPriya' });
-    expect(output).not.toMatch(/4111|555-0132|natarajan@|203\.0\.113|2001:db8|Priya/i);
-    expect(counts.card).toBe(1);
-    expect(counts.phone).toBe(1);
+    const { output, counts } = redact(s.sample, HEALTH, 2026);
+    expect(output).not.toMatch(
+      /4111|555-0132|natarajan|203\.0\.113|2001:db8|Priya|Dana|Sam\b|Jane|Kowalczyk|1961|00482913|412-55|1EG4|11\/02|Mercy|Springfield|62704|Rao|95/i,
+    );
+    expect(output).toContain('[LOCATION], IL [LOCATION]');
+    expect(counts.card).toBe(2);
     expect(counts.ip).toBe(2);
+    expect(redact(s.sample, PERSONAL, 2026).output).not.toMatch(/4111|Priya|Kowalczyk|412-55|1961/);
   });
 });
 
-describe('describeCounts and redactForDisplay', () => {
-  it('lists what was redacted', () => {
-    expect(describeCounts({ email: 2, phone: 1, card: 0, ip: 0, term: 0 })).toBe(
-      s.redacted(['2 emails', '1 phone number'].join(s.listJoin)),
+describe('what is looked for', () => {
+  it('is every kind when every switch is on', () => {
+    expect(new Set(kindsFor({ ...PERSONAL, look: 'custom' }))).toEqual(new Set(HEALTH_KINDS));
+    expect(kindsFor(ALL)).toEqual(['email', 'phone', 'card', 'account', 'ip']);
+  });
+  it('shows the switches only when they count', () => {
+    for (const key of Object.keys(CHOICES) as (keyof typeof CHOICES)[]) {
+      expect(isVisible(fields[key], PERSONAL)).toBe(false);
+      expect(isVisible(fields[key], HEALTH)).toBe(false);
+      expect(isVisible(fields[key], ALL)).toBe(true);
+    }
+    expect(isVisible(fields.keepYear, PERSONAL)).toBe(false);
+    expect(isVisible(fields.keepYear, HEALTH)).toBe(true);
+    expect(isVisible(fields.keepYear, ALL)).toBe(false);
+  });
+});
+
+describe('the health list', () => {
+  const run = (text: string, change: Partial<Options> = {}) =>
+    redact(text, { ...HEALTH, ...change }, 2026).output;
+
+  it('keeps no part of an identifier, whatever the mask', () => {
+    const text = 'jane@example.org 217-555-0148 4111 1111 1111 1111';
+    expect(run(text, { mask: 'partial' })).toBe(
+      '•••••••••••••••• •••••••••••• •••• •••• •••• ••••',
     );
   });
+  it('keeps the year only when asked, and never one that shows an age over 89', () => {
+    const text = 'Admitted 11/02/2026, DOB 03/14/1931, was 95 years old.';
+    expect(run(text)).toBe('Admitted [DATE], DOB [DATE OF BIRTH], was [AGE 90 OR OLDER].');
+    expect(run(text, { keepYear: true })).toBe(
+      'Admitted [DATE, 2026], DOB [DATE OF BIRTH], was [AGE 90 OR OLDER].',
+    );
+    expect(run('on March 3, 2026', { keepYear: true, mask: 'block' })).toBe('on █████ ██ 2026');
+  });
+  it('always asks for a person to read the result, and points at what is left', () => {
+    const { notice } = redactForDisplay('Seen with Oduya, MRN 48213.', HEALTH, 2026);
+    expect(notice.tone).toBe('warn');
+    expect(notice.text).toBe(
+      `${s.redactedHealth('1 record number')} ${s.leftovers('Oduya')} ${s.healthReview}`,
+    );
+    expect(redactForDisplay('hello', HEALTH, 2026).notice.text).toBe(
+      `${s.nothingHealth} ${s.healthReview}`,
+    );
+  });
+  it('never says that the result meets HIPAA', () => {
+    const words = Object.values(s).filter((value): value is string => typeof value === 'string');
+    for (const text of words) expect(text).not.toMatch(/HIPAA[- ]compliant|compl(?:y|ies) with/i);
+  });
+});
+
+describe('redactForDisplay', () => {
+  it('lists what was redacted', () => {
+    const { counts } = redact('ann@example.com bob@example.com 415-555-0132', PERSONAL);
+    expect(listCounts(counts)).toBe(['2 emails', '1 phone number'].join(s.listJoin));
+  });
   it('warns when nothing matched', () => {
-    expect(redactForDisplay('hello', ALL).notice).toEqual({ tone: 'warn', text: s.nothingFound });
-    expect(redactForDisplay('ann@example.com', ALL).notice.tone).toBe('ok');
+    expect(redactForDisplay('hello', PERSONAL).notice).toEqual({
+      tone: 'warn',
+      text: s.nothingFound,
+    });
+    expect(redactForDisplay('ann@example.com', PERSONAL).notice.tone).toBe('ok');
   });
 });

@@ -86,6 +86,29 @@ export const s = defineStrings('image/screenshot-studio', {
   redactBlur: 'Blur',
   redactSolid: 'Solid',
 
+  // Finding personal details
+  findTitle: 'Hide personal details',
+  findKind: 'Look for',
+  findPersonal: 'Personal (PII)',
+  findHealth: 'Health (HIPAA list)',
+  findPersonalHelp:
+    'Finds names, addresses, birth dates, phone numbers, emails, and ID, account and card numbers.',
+  findHealthHelp:
+    'Finds the 18 kinds of identifier in the HIPAA Safe Harbor list that are written as text, all dates included. Faces and signatures must be covered by hand.',
+  find: 'Find and cover',
+  stopFinding: 'Stop',
+  loadingReader: 'Loading the text reader…',
+  readingPicture: 'Reading the screenshot…',
+  foundCovered: (count: number) =>
+    `${pluralize(count, 'area')} covered, with “Hide with” set to Solid. Read the picture before you share it: small or unusual text can be missed.`,
+  foundAlready: 'Everything found is covered already. Read the picture before you share it.',
+  foundNothing: 'Nothing was found. That does not mean nothing is there: read the picture.',
+  noWords: 'No text could be read in this picture. Cover what is private by hand.',
+  leftovers: (list: string) => `Not covered, worth a look: ${list}.`,
+  healthReview:
+    'This does not make the picture de-identified under HIPAA. A person has to check it and cover what is left.',
+  listJoin: ', ',
+
   // Background
   backgroundTitle: 'Background',
   background: 'Background type',

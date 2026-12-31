@@ -12,12 +12,15 @@ import { describe, expect, it, vi } from 'vitest';
 import type { PlacedRun } from '@/engines/pdf-text';
 import { ToolError } from '@/lib/errors';
 import {
+  annotationRuns,
   buildRedacted,
   checkBoxes,
   chosenDpi,
   cleanLabel,
+  detailBoxes,
   fillColors,
   findMarks,
+  isScan,
   labelSize,
   linesOf,
   MOST_BOXES,
@@ -1151,5 +1154,56 @@ describe('buildRedacted', () => {
     expect(all).toContain('MK-ROLLOVER-ICON-KEPT');
     expect(all).toContain('MK-ALTERNATE-ICON-KEPT');
     expect(all).not.toContain('MK-LEAKED-PAGE2-SECRET');
+  });
+});
+
+// Every person and number here is made up.
+describe('personal details', () => {
+  const shown = { width: 1000, height: 1000 };
+
+  it('boxes details on the page they stand on, in fractions of it', () => {
+    const { boxes } = detailBoxes(
+      [
+        { page: 3, runs: [run('Patient: Jane Kowalczyk', 0, 100)], shown },
+        { page: 5, runs: [run('Kowalczyk was seen 11/02/2026', 0, 100)], shown },
+      ],
+      'health',
+      uniformMeasure,
+      2026,
+    );
+    expect(boxes.map((box) => box.page)).toEqual([3, 5, 5]);
+    // Fourteen letters from the tenth on, with a little room at each side.
+    expect(boxes[0]?.mark.x).toBeLessThan(0.09);
+    expect((boxes[0]?.mark.x ?? 0) + (boxes[0]?.mark.width ?? 0)).toBeGreaterThan(0.23);
+  });
+
+  it('leaves dates of visits alone when looking for personal details only', () => {
+    const page = { page: 1, runs: [run('Seen 11/02/2026, SSN 412-55-9083', 0, 100)], shown };
+    expect(detailBoxes([page], 'personal', uniformMeasure, 2026).boxes).toHaveLength(1);
+    expect(detailBoxes([page], 'health', uniformMeasure, 2026).boxes).toHaveLength(2);
+  });
+
+  it('knows a page without text of its own', () => {
+    expect(isScan([run('Page 4', 0, 100)])).toBe(true);
+    expect(isScan([run('Statement for the month of May', 0, 100)])).toBe(false);
+  });
+
+  it('reads what is typed into fields and notes, as boxes of their own', () => {
+    // A page 500 high: the file counts up from the bottom, the page as shown down from the top.
+    const runs = annotationRuns(
+      [
+        { subtype: 'Widget', rect: [100, 400, 300, 420], fieldValue: 'Jane Kowalczyk' },
+        { subtype: 'FreeText', rect: [100, 300, 300, 320], contentsObj: { str: 'call Jane' } },
+        { subtype: 'Widget', rect: [0, 0, 10, 10], fieldValue: '' },
+        { subtype: 'Widget', rect: [0, 0, 10, 10], fieldValue: 'x', hidden: true },
+        { subtype: 'Link', rect: [0, 0, 10, 10] },
+        null,
+      ],
+      [1, 0, 0, -1, 0, 500],
+    );
+    expect(runs.map((r) => [r.text, r.x0, r.x1, r.top, r.bottom, r.whole])).toEqual([
+      ['Jane Kowalczyk', 100, 300, 80, 100, true],
+      ['call Jane', 100, 300, 180, 200, true],
+    ]);
   });
 });

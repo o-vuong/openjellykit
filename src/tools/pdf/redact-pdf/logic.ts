@@ -1,6 +1,15 @@
 import { clampMark, markFromEdges, markToPixels, type Mark, type Size } from '@/engines/page-marks';
+import type { Matrix, PlacedRun } from '@/engines/pdf-text';
 import { assemblePages, openPdf, pdfFileName, savePdf } from '@/engines/pdf-pages';
-import type { PlacedRun } from '@/engines/pdf-text';
+import {
+  edgesOf,
+  linesOf,
+  uniformMeasure,
+  type Edges,
+  type Measure,
+  type TextRun,
+} from '@/engines/placed-text';
+import { detectPlaced, HEALTH_KINDS, PERSONAL_KINDS } from '@/engines/personal-details';
 import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import type { Options } from './options';
@@ -12,6 +21,9 @@ import { s } from './strings';
 /* ------------------------------------------------------------------------ */
 
 /** One redaction: a rectangle on one page. */
+export { linesOf, uniformMeasure };
+export type { Measure };
+
 export type RedactBox = {
   id: string;
   /** One-based. */
@@ -61,6 +73,10 @@ export function newMarks(
 /* ------------------------------------------------------------------------ */
 
 export type SearchKind = 'text' | 'email' | 'ssn' | 'number';
+/** The two that look for every kind of personal detail at once, over all pages together. */
+export type DetailKind = 'personal' | 'health';
+export const isDetailKind = (kind: SearchKind | DetailKind): kind is DetailKind =>
+  kind === 'personal' || kind === 'health';
 
 /** Longest text searched for, in UTF-16 units. */
 export const MOST_QUERY = 200;
@@ -116,59 +132,22 @@ export function searchFor(
   }
 }
 
-/** Runs on one baseline, joined into the text a person reads, with where each run sits in it. */
-type Line = { text: string; spans: { start: number; end: number; run: PlacedRun }[] };
-
-/**
- * Rebuilds lines from a page's runs: horizontal runs whose baselines are
- * within 40% of the font size share a line, left to right, with a space where
- * a gap is wider than 15% of the size. A phrase split across runs (one per
- * word, as many files store text) is then one string to search.
- */
-export function linesOf(runs: readonly PlacedRun[]): Line[] {
-  const flat = runs
-    .filter((run) => run.horizontal && run.text !== '')
-    .map((run) => {
-      const text = run.text.normalize('NFC');
-      return text === run.text ? run : { ...run, text };
-    });
-  const sorted = [...flat].sort((a, b) => a.baseline - b.baseline || a.x0 - b.x0);
-  const groups: PlacedRun[][] = [];
-  for (const run of sorted) {
-    const last = groups[groups.length - 1];
-    const anchor = last?.[0];
-    // Measured against the larger of the two, so a small superscript stays with its line.
-    const reach = anchor ? 0.4 * Math.max(anchor.size, run.size) : 0;
-    if (last && anchor && Math.abs(run.baseline - anchor.baseline) <= reach) {
-      last.push(run);
-    } else groups.push([run]);
-  }
-  return groups.map((group) => {
-    group.sort((a, b) => a.x0 - b.x0);
-    let text = '';
-    const spans: Line['spans'] = [];
-    let previous: PlacedRun | undefined;
-    for (const run of group) {
-      const gap = previous ? run.x0 - previous.x1 : 0;
-      const spaced = text.endsWith(' ') || run.text.startsWith(' ');
-      if (previous && gap > 0.15 * Math.max(previous.size, run.size) && !spaced) text += ' ';
-      spans.push({ start: text.length, end: text.length + run.text.length, run });
-      text += run.text;
-      previous = run;
-    }
-    return { text, spans };
-  });
-}
-
-/** How wide a piece of text is drawn, in any unit: only proportions are used. */
-export type Measure = (text: string) => number;
-
-/** One unit a character: right for fixed-width type, a fair guess for the rest. */
-export const uniformMeasure: Measure = (text) => [...text].length;
-
 /** Extra room around a match, as shares of the font size: positions inside a run are estimated. */
 const PAD_ACROSS = 0.18;
 const PAD_UPRIGHT = 0.08;
+
+/** The mark that covers what stands between these edges, with a little room around it. */
+function paddedMark(edges: Edges, shown: Size): Mark | null {
+  return markFromEdges(
+    {
+      left: edges.left - PAD_ACROSS * edges.size,
+      right: edges.right + PAD_ACROSS * edges.size,
+      top: edges.top - PAD_UPRIGHT * edges.size,
+      bottom: edges.bottom + PAD_UPRIGHT * edges.size,
+    },
+    shown,
+  );
+}
 
 /**
  * Marks over every match of `search` on one page, in fractions of the page
@@ -192,20 +171,9 @@ export function findMarks(
     pattern.source,
     pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`,
   );
-  const add = (
-    edges: { left: number; top: number; right: number; bottom: number },
-    size: number,
-  ) => {
+  const add = (edges: Omit<Edges, 'size'>, size: number) => {
     if (marks.length >= limit) return;
-    const mark = markFromEdges(
-      {
-        left: edges.left - PAD_ACROSS * size,
-        right: edges.right + PAD_ACROSS * size,
-        top: edges.top - PAD_UPRIGHT * size,
-        bottom: edges.bottom + PAD_UPRIGHT * size,
-      },
-      shown,
-    );
+    const mark = paddedMark({ ...edges, size }, shown);
     if (mark) marks.push(mark);
   };
 
@@ -215,28 +183,8 @@ export function findMarks(
       const from = match.index;
       const to = from + match[0].length;
       if (accept && !accept(line.text, from, to)) continue;
-      let left = Number.POSITIVE_INFINITY;
-      let right = Number.NEGATIVE_INFINITY;
-      let top = Number.POSITIVE_INFINITY;
-      let bottom = Number.NEGATIVE_INFINITY;
-      let size = 0;
-      for (const span of line.spans) {
-        if (span.end <= from || span.start >= to) continue;
-        const { run } = span;
-        const whole = measure(run.text);
-        const across = run.x1 - run.x0;
-        const at = (index: number) =>
-          whole > 0 ? (measure(run.text.slice(0, index)) / whole) * across : 0;
-        const a = at(Math.max(0, from - span.start));
-        const b = at(Math.min(run.text.length, to - span.start));
-        // Right-to-left text runs from the run's right edge.
-        left = Math.min(left, run.rtl ? run.x1 - b : run.x0 + a);
-        right = Math.max(right, run.rtl ? run.x1 - a : run.x0 + b);
-        top = Math.min(top, run.top);
-        bottom = Math.max(bottom, run.bottom);
-        size = Math.max(size, run.size);
-      }
-      if (right > left) add({ left, top, right, bottom }, size);
+      const edges = edgesOf(line, from, to, measure);
+      if (edges) add(edges, edges.size);
     }
   }
   for (const run of runs) {
@@ -249,6 +197,84 @@ export function findMarks(
     if (hit) add({ left: run.x0, top: run.top, right: run.x1, bottom: run.bottom }, run.size);
   }
   return marks;
+}
+
+/** One page as the search for personal details reads it. */
+export type ReadPage = { page: number; runs: readonly TextRun[]; shown: Size };
+
+/**
+ * Boxes over every personal detail on the given pages. The pages are read as one text, so a name
+ * that page 1 gives away ("Patient: …") is found on page 7 as well.
+ */
+export function detailBoxes(
+  pages: readonly ReadPage[],
+  kind: DetailKind,
+  measure: Measure = uniformMeasure,
+  year?: number,
+): { boxes: Omit<RedactBox, 'id'>[]; left: string[] } {
+  const { details, left } = detectPlaced(
+    pages.map((page) => page.runs),
+    { kinds: kind === 'health' ? HEALTH_KINDS : PERSONAL_KINDS, year },
+    measure,
+  );
+  const boxes = details.flatMap(({ page, edges }) => {
+    const on = pages[page];
+    const mark = on && paddedMark(edges, on.shown);
+    return on && mark ? [{ page: on.page, mark }] : [];
+  });
+  return { boxes, left };
+}
+
+/** Fewer characters than this on a page is a page number or a stamp: the page itself is a scan. */
+const LEAST_TEXT = 20;
+export const isScan = (runs: readonly TextRun[]): boolean =>
+  runs.reduce((sum, run) => sum + run.text.trim().length, 0) < LEAST_TEXT;
+
+/** What a form field or a typed note shows, which a page's own text leaves out. */
+export function annotationRuns(annotations: readonly unknown[], transform: Matrix): TextRun[] {
+  const runs: TextRun[] = [];
+  for (const item of annotations) {
+    if (typeof item !== 'object' || item === null) continue;
+    const { rect, fieldValue, contentsObj, subtype, hidden } = item as {
+      rect?: unknown;
+      fieldValue?: unknown;
+      contentsObj?: { str?: unknown };
+      subtype?: unknown;
+      hidden?: unknown;
+    };
+    const values = Array.isArray(fieldValue) ? fieldValue : [fieldValue];
+    const text =
+      subtype === 'FreeText'
+        ? String(contentsObj?.str ?? '')
+        : subtype === 'Widget'
+          ? values.filter((value) => typeof value === 'string').join(' ')
+          : '';
+    if (hidden || text.trim() === '' || !Array.isArray(rect) || rect.length !== 4) continue;
+    const [a = 0, b = 0, c = 0, d = 0] = rect as number[];
+    const [ma, mb, mc, md, me, mf] = transform;
+    const xs = [ma * a + mc * b + me, ma * c + mc * d + me];
+    const ys = [mb * a + md * b + mf, mb * c + md * d + mf];
+    const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
+    const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
+    if (!(x1 > x0) || !(bottom > top)) continue;
+    // Where in the field its words stand is not known: they are taken to stand in its middle, on
+    // one line with the label beside it, or at the top of a tall one.
+    const tall = bottom - top > 30;
+    const size = Math.min(bottom - top, 12);
+    runs.push({
+      text: text.replace(/\s+/g, ' ').trim(),
+      x0,
+      x1,
+      top,
+      bottom,
+      baseline: tall ? top + size : (top + bottom) / 2 + 0.35 * size,
+      size,
+      horizontal: true,
+      rtl: false,
+      whole: true,
+    });
+  }
+  return runs;
 }
 
 /* ------------------------------------------------------------------------ */

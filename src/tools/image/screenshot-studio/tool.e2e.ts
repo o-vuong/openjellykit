@@ -311,3 +311,22 @@ test('frames an iPhone HEIC screenshot in every browser, the right way up', asyn
   expect(pngSize(file.bytes)).toEqual({ width: 38, height: 54 });
   watch.assertClean();
 });
+
+test('finds the address and the key in the sample, covers them, and undoes that', async ({
+  page,
+}) => {
+  // Reading the picture runs in every browser project on a shared machine: give it room.
+  test.setTimeout(300_000);
+  await openTool(page, ID);
+  await expect(size(page)).toBeVisible();
+  await tool(page, 'Find and cover').click();
+  await expect(page.getByText(/2 areas covered, with “Hide with” set to Solid/)).toBeVisible({
+    timeout: 240_000,
+  });
+  await expect(count(page)).not.toHaveText('No annotations');
+  await tool(page, 'Blur or redact an area').click();
+  await expect(page.getByRole('radio', { name: 'Solid', exact: true }).first()).toBeChecked();
+  await expectAccessible(page, 'the studio with details covered');
+  await tool(page, 'Undo the last change').click();
+  await expect(count(page)).toHaveText('No annotations');
+});
