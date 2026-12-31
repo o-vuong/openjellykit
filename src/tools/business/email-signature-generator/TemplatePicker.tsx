@@ -51,11 +51,13 @@ export function TemplatePicker({
   return (
     <fieldset className="min-w-0">
       <legend className="mb-2 text-[13px] font-medium text-ink">{s.layout}</legend>
-      <div className="flex scrollbar-slim gap-2.5 max-sm:overflow-x-auto max-sm:p-0.5 max-sm:pb-2 sm:grid sm:grid-cols-3 xl:grid-cols-4">
+      {/* A strip to scroll where the column is narrow, a grid where it is wide. Either way a card
+          is never narrower than its picture. */}
+      <div className="flex scrollbar-slim gap-2.5 overflow-x-auto p-0.5 pb-2 sm:max-lg:grid sm:max-lg:grid-cols-[repeat(auto-fill,minmax(9.75rem,1fr))] xl:grid xl:grid-cols-[repeat(auto-fill,minmax(9.75rem,1fr))]">
         {pictures.map(({ layout, picture }) => (
           <label
             key={layout}
-            className="relative flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-md border border-line-strong bg-surface shade hover:border-accent-line has-checked:border-accent has-checked:ring-1 has-checked:ring-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent max-sm:w-40 max-sm:shrink-0"
+            className="relative flex w-40 min-w-0 shrink-0 cursor-pointer flex-col overflow-hidden rounded-md border border-line-strong bg-surface shade hover:border-accent-line has-checked:border-accent has-checked:ring-1 has-checked:ring-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent sm:max-lg:w-auto xl:w-auto"
           >
             <input
               type="radio"
@@ -70,7 +72,7 @@ export function TemplatePicker({
               className="pointer-events-none flex h-24 items-center justify-center overflow-hidden"
               style={{ backgroundColor: '#ffffff' }}
             >
-              <span className="block shrink-0" style={{ zoom: 0.37 }}>
+              <span className="block shrink-0" style={{ zoom: 0.35 }}>
                 {picture}
               </span>
             </span>
