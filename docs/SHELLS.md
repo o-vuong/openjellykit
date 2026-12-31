@@ -416,6 +416,11 @@ per source is better kept in a `WeakMap` keyed by the source (see
 may hold something private. `initialValues` gives the controls a starting point other than the
 field defaults.
 
+An artwork with a real printed size returns its pixels per inch from `canvas.dpi`; the saved PNG and
+JPEG then record it. `controls` adds the tool's own controls after the fields, for options that
+depend on each other (`business/wifi-qr-code` shows one label size in inches and millimetres). Keep
+their values in `fields`, hidden with `when: () => false`.
+
 Only the formats this browser really writes are offered (no WebP in Safari): the shell asks the
 `image-formats` area. Put the format every browser writes first in `formats`: it is what Save
 saves. Copy starts the clipboard write inside the click, as Safari requires. `headline`

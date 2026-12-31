@@ -1,4 +1,5 @@
 import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { DEFAULT_HEIGHT_MM, DEFAULT_WIDTH_MM } from './size';
 import { s } from './strings';
 
 export const fields = {
@@ -10,10 +11,10 @@ export const fields = {
     when: (values) => values.security !== 'nopass',
   }),
   hidden: field.toggle(s.hidden, false, { help: s.hiddenHelp }),
-  layout: field.segmented(s.layout, { card: s.card, code: s.codeOnly }, 'card'),
+  layout: field.segmented(s.layout, { label: s.printable, code: s.codeOnly }, 'label'),
   showPassword: field.toggle(s.showPassword, true, {
     help: s.showPasswordHelp,
-    when: (values) => values.layout === 'card' && values.security !== 'nopass',
+    when: (values) => values.layout === 'label' && values.security !== 'nopass',
   }),
   errorCorrection: field.select(
     s.errorCorrection,
@@ -26,6 +27,9 @@ export const fields = {
     { min: 128, max: 2048, step: 32, unit: s.px },
     { when: (values) => values.layout === 'code' },
   ),
+  // In millimetres. Drawn by SizeFields, which shows each side in inches too.
+  width: field.number(s.widthMm, DEFAULT_WIDTH_MM, { when: () => false }),
+  height: field.number(s.heightMm, DEFAULT_HEIGHT_MM, { when: () => false }),
 } satisfies Fields;
 
 export type Options = FieldValues<typeof fields>;

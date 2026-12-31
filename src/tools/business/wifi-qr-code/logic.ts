@@ -1,4 +1,4 @@
-import { encodeQr, layoutQr, type ErrorCorrection, type QrMatrix } from '@/engines/qr-matrix';
+import { encodeQr, type ErrorCorrection, type QrMatrix } from '@/engines/qr-matrix';
 import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import { s } from './strings';
@@ -59,35 +59,6 @@ export function wifiPayload(network: Network): string {
 
 export function networkMatrix(network: Network, level: ErrorCorrection): QrMatrix {
   return encodeQr(wifiPayload(network), level);
-}
-
-/** The card is 4 × 5.6 in at 250 dpi: large enough to print sharply, small enough for any canvas. */
-export const CARD = { width: 1000, height: 1400, padding: 70, codeSide: 720 } as const;
-
-export type CardLayout = {
-  cell: number;
-  codeX: number;
-  codeY: number;
-  codeSide: number;
-  titleY: number;
-  textTop: number;
-  textWidth: number;
-};
-
-/** Where the parts of the printable card go, for a code with `modules` modules a side. */
-export function cardLayout(modules: number): CardLayout {
-  const { cell, pixels } = layoutQr(modules, 0, CARD.codeSide);
-  const codeX = Math.round((CARD.width - pixels) / 2);
-  const codeY = 200;
-  return {
-    cell,
-    codeX,
-    codeY,
-    codeSide: pixels,
-    titleY: 130,
-    textTop: codeY + pixels + 90,
-    textWidth: CARD.width - CARD.padding * 2,
-  };
 }
 
 /** Characters as people see them, so a line break never splits an emoji or an accent. */
